@@ -1,5 +1,7 @@
 -- SoloSmart | Initial schema for Turso (libSQL / SQLite)
--- Authentication is handled by an external identity provider.
+-- Authentication is handled by Better Auth in its own tables:
+-- user, session, account and verification.
+-- This migration creates the SoloSmart business profile and domain tables.
 -- Never store passwords or Turso credentials in this database or frontend.
 
 PRAGMA foreign_keys = ON;
@@ -19,15 +21,13 @@ CREATE TABLE IF NOT EXISTS companies (
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
-  auth_provider TEXT NOT NULL,
-  auth_subject TEXT NOT NULL,
+  auth_user_id TEXT NOT NULL UNIQUE,
   full_name TEXT NOT NULL,
   email TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'active'
     CHECK (status IN ('active', 'invited', 'blocked')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  UNIQUE (auth_provider, auth_subject),
   UNIQUE (email)
 );
 
