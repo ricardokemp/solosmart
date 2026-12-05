@@ -44,3 +44,7 @@ Company onboarding is implemented in `src/index.ts`. After registration, a Bette
 - Never expose the Turso auth token in frontend code.
 - Do not return SQL errors, tokens, or internal stack traces to clients.
 - Add rate limiting, request validation, and audit logging before production use.
+
+## Continuous integration
+
+GitHub Actions runs `npm install` and `npm run typecheck` for backend changes. Check the **Backend CI** workflow before deploying.
