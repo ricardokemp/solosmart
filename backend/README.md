@@ -58,4 +58,4 @@ Email verification is currently disabled until an email delivery provider is con
 
 ## Continuous integration
 
-GitHub Actions runs dependency installation, `npm run typecheck`, and `npm run build` for backend changes. The current backend CI run has passed. This validates TypeScript and Worker bundling, but does not replace integration tests against Turso or real-browser authentication tests.
+GitHub Actions runs dependency installation, local schema tests, TypeScript typecheck, and Worker bundling for backend changes. The opt-in API integration test in `tests/api.integration.test.mjs` validates signup, sign-in, profile bootstrap, company onboarding, property/field/campaign/point creation, and cross-tenant denial against an isolated development Worker and database. Set `SOLOSMART_API_URL` and `SOLOSMART_APP_ORIGIN` before running `npm test` to enable it. Without those variables, the remote API test is skipped. Never point it at production because it creates test users and business records.
