@@ -223,3 +223,26 @@ For JSON mutations, also send `Content-Type: application/json` and `credentials:
 **Production deployment warning:** CORS permission alone does not make cross-site cookies work. Better Auth uses `SameSite=Lax` by default. Prefer deploying the frontend and API on the same site under controlled domains, for example `app.example.com` and `api.example.com`. If they must be on different sites, cookie policy and browser third-party-cookie restrictions need a deliberate deployment decision and real-browser testing. Do not disable CSRF protections to work around cookie problems.
 
 Set `APP_ORIGIN` to the exact frontend origin, including protocol and port where applicable. Do not use a wildcard origin when credentials are enabled.
+
+## Automated API integration test
+
+An opt-in integration test is available at `backend/tests/api.integration.test.mjs`. It creates two disposable test accounts and verifies sign-up, sign-in, session retrieval, profile bootstrap, company creation, property/field/campaign/point creation, and cross-company read denial.
+
+Run it only against a separate development Worker and a dedicated development Turso database:
+
+```sh
+cd backend
+SOLOSMART_API_URL="https://your-development-worker.example.workers.dev" \
+SOLOSMART_APP_ORIGIN="https://your-development-frontend.example.com" \
+npm test
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:SOLOSMART_API_URL = "https://your-development-worker.example.workers.dev"
+$env:SOLOSMART_APP_ORIGIN = "https://your-development-frontend.example.com"
+npm test
+```
+
+If either variable is absent, the API integration test is skipped while local schema tests still run. The integration test creates accounts and business records and does not clean them up, so use a disposable development database only. It does not replace real-browser cookie testing.
