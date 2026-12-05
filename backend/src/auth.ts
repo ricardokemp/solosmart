@@ -32,23 +32,6 @@ export function createAuth(env: AuthEnv) {
       enabled: true,
       requireEmailVerification: false
     },
-    databaseHooks: {
-      user: {
-        create: {
-          after: async (user) => {
-            await client.execute({
-              sql: `INSERT INTO users (id, auth_user_id, full_name, email, status)
-                    VALUES (?, ?, ?, ?, 'active')
-                    ON CONFLICT(auth_user_id) DO UPDATE SET
-                      full_name = excluded.full_name,
-                      email = excluded.email,
-                      updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
-              args: [crypto.randomUUID(), user.id, user.name, user.email]
-            });
-          }
-        }
-      }
-    }
   });
 
   return { auth, client };
