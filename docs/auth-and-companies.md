@@ -107,3 +107,74 @@ Example request:
 ```
 
 Only users with the `owner`, `admin`, or `agronomist` role can create properties. The API checks the membership on the server before every request. Coordinates and area are validated before insertion.
+
+## Fields (talhões)
+
+### List fields in a property
+
+`GET /api/companies/{companyId}/properties/{propertyId}/fields`
+
+### Create a field
+
+`POST /api/companies/{companyId}/properties/{propertyId}/fields`
+
+Example:
+
+```json
+{
+  "name": "Talhão Norte",
+  "code": "TN-01",
+  "area_ha": 18.75,
+  "notes": "Área de cultivo experimental"
+}
+```
+
+Only owner, admin, and agronomist members can create fields. The property must belong to the company in the URL.
+
+## Sampling campaigns
+
+### List campaigns
+
+`GET /api/companies/{companyId}/campaigns`
+
+### Create a campaign
+
+`POST /api/companies/{companyId}/campaigns`
+
+Example:
+
+```json
+{
+  "property_id": "PROPERTY_ID",
+  "field_id": "FIELD_ID",
+  "name": "Amostragem de verão 2027",
+  "campaign_type": "soil_sampling",
+  "planned_date": "2027-01-15"
+}
+```
+
+The property and optional field are checked against the company before the campaign is inserted.
+
+## GPS sampling points
+
+### List points
+
+`GET /api/companies/{companyId}/campaigns/{campaignId}/points`
+
+### Create a point
+
+`POST /api/companies/{companyId}/campaigns/{campaignId}/points`
+
+Example:
+
+```json
+{
+  "point_code": "P-001",
+  "latitude": -23.45,
+  "longitude": -46.52,
+  "altitude_m": 760,
+  "accuracy_m": 4.5
+}
+```
+
+Coordinates are validated for latitude and longitude ranges. The point code must be unique within the campaign. Owner, admin, agronomist, and field_operator members can add points.
