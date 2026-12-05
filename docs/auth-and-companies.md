@@ -179,6 +179,14 @@ Example:
 
 Coordinates are validated for latitude and longitude ranges. The point code must be unique within the campaign. Owner, admin, agronomist, and field_operator members can add points.
 
+## Business profile provisioning
+
+The Better Auth account is the identity record. The SoloSmart `users` row is a separate business profile and is provisioned idempotently on the first authenticated request to the business API.
+
+This avoids depending on a post-create database hook for a second write. Better Auth's after hooks run after the original entity has been created, so a failure in a separate profile write can otherwise leave an account without its business profile. The API now uses an `INSERT ... ON CONFLICT(auth_user_id) DO UPDATE` operation followed by an active-profile lookup. A blocked profile remains blocked and is not reactivated by a login.
+
+A successful sign-up alone does not create a company. After sign-up or sign-in, the frontend should call `GET /api/companies` with `credentials: "include"`; that authenticated request provisions the profile and returns the user's active company memberships.
+
 ## Frontend integration, CORS and browser sessions
 
 The Worker allows credentialed browser requests only from the exact `APP_ORIGIN` configured in its environment. Preflight requests are answered with `OPTIONS`; requests with a different browser origin are rejected for state-changing API routes.
