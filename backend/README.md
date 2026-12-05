@@ -9,6 +9,8 @@ Cloudflare Workers API foundation for SoloSmart.
 - `/api/auth/*`: Better Auth handler for email and password authentication.
 - `GET /api/companies`: lists companies where the signed-in user has an active membership.
 - `POST /api/companies`: creates a company and assigns the signed-in user the owner role.
+- `GET /api/companies/{companyId}/properties`: lists properties after membership validation.
+- `POST /api/companies/{companyId}/properties`: creates a property for owner, admin, or agronomist members.
 
 ## Configuration
 
