@@ -22,13 +22,35 @@ function normalizeCompanyName(value: unknown): string | null {
   return name;
 }
 
+async function ensureUserProfile(
+  client: ReturnType<typeof createClient>,
+  user: { id: string; name: string; email: string }
+) {
+  await client.execute({
+    sql: `INSERT INTO users (id, auth_user_id, full_name, email, status)
+          VALUES (?, ?, ?, ?, 'active')
+          ON CONFLICT(auth_user_id) DO UPDATE SET
+            full_name = excluded.full_name,
+            email = excluded.email,
+            updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
+    args: [crypto.randomUUID(), user.id, user.name || user.email, user.email]
+  });
+
+  const result = await client.execute({
+    sql: "SELECT id, full_name, email, status FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
+    args: [user.id]
+  });
+
+  return result.rows[0] ?? null;
+}
+
 async function handleRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const requestOrigin = request.headers.get("Origin");
 
     // Custom cookie-authenticated POST routes call auth.api directly, so enforce
     // the configured browser origin here rather than relying on auth.handler.
-    if (request.method === "POST" && requestOrigin && requestOrigin !== env.APP_ORIGIN) {
+    if (request.method === "POST" && requestOrigin !== env.APP_ORIGIN) {
       return json({ error: "untrusted_origin" }, 403);
     }
 
@@ -86,11 +108,11 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
         const db = authClient;
 
-        const profileResult = await db.execute({
-          sql: "SELECT id, full_name, email, status FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
-          args: [session.user.id]
+        const profile = await ensureUserProfile(db, {
+          id: session.user.id,
+          name: session.user.name,
+          email: session.user.email
         });
-        const profile = profileResult.rows[0];
         if (!profile) {
           return json({ error: "user_profile_not_found" }, 403);
         }
@@ -163,11 +185,11 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
           return json({ error: "unauthorized" }, 401);
         }
 
-        const profileResult = await client.execute({
-          sql: "SELECT id FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
-          args: [session.user.id]
+        const profile = await ensureUserProfile(client, {
+          id: session.user.id,
+          name: session.user.name,
+          email: session.user.email
         });
-        const profile = profileResult.rows[0];
         if (!profile) {
           return json({ error: "user_profile_not_found" }, 403);
         }
@@ -284,11 +306,11 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         const session = await auth.api.getSession({ headers: request.headers });
         if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
 
-        const profileResult = await client.execute({
-          sql: "SELECT id FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
-          args: [session.user.id]
+        const profile = await ensureUserProfile(client, {
+          id: session.user.id,
+          name: session.user.name,
+          email: session.user.email
         });
-        const profile = profileResult.rows[0];
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
@@ -360,11 +382,11 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         const session = await auth.api.getSession({ headers: request.headers });
         if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
 
-        const profileResult = await client.execute({
-          sql: "SELECT id FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
-          args: [session.user.id]
+        const profile = await ensureUserProfile(client, {
+          id: session.user.id,
+          name: session.user.name,
+          email: session.user.email
         });
-        const profile = profileResult.rows[0];
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
@@ -447,11 +469,11 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         const session = await auth.api.getSession({ headers: request.headers });
         if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
 
-        const profileResult = await client.execute({
-          sql: "SELECT id FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
-          args: [session.user.id]
+        const profile = await ensureUserProfile(client, {
+          id: session.user.id,
+          name: session.user.name,
+          email: session.user.email
         });
-        const profile = profileResult.rows[0];
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
