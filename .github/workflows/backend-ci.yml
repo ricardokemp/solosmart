@@ -31,3 +31,6 @@ jobs:
 
       - name: TypeScript typecheck
         run: npm run typecheck
+
+      - name: Build Worker bundle
+        run: npm run build
