@@ -22,9 +22,15 @@ function normalizeCompanyName(value: unknown): string | null {
   return name;
 }
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+async function handleRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (request.method === "OPTIONS") {
+      if (request.headers.get("Origin") !== env.APP_ORIGIN) {
+        return new Response(null, { status: 403 });
+      }
+      return new Response(null, { status: 204 });
+    }
 
     if (url.pathname.startsWith("/api/auth/")) {
       const { auth, client } = createAuth(env);
@@ -532,5 +538,31 @@ export default {
     }
 
     return json({ error: "not_found" }, 404);
+}
+
+function withCors(request: Request, env: Env, response: Response): Response {
+  const origin = request.headers.get("Origin");
+  const headers = new Headers(response.headers);
+  headers.set("Vary", "Origin");
+
+  if (origin && origin === env.APP_ORIGIN) {
+    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Access-Control-Allow-Credentials", "true");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    headers.set("Access-Control-Max-Age", "86400");
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const response = await handleRequest(request, env);
+    return withCors(request, env, response);
   }
 };
