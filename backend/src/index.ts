@@ -140,6 +140,128 @@ export default {
       }
     }
 
+    const propertiesMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/properties$/);
+    if (propertiesMatch && (request.method === "GET" || request.method === "POST")) {
+      const companyId = propertiesMatch[1];
+      const { auth, client } = createAuth(env);
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session?.user?.id) {
+          return json({ error: "unauthorized" }, 401);
+        }
+
+        const profileResult = await client.execute({
+          sql: "SELECT id FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
+          args: [session.user.id]
+        });
+        const profile = profileResult.rows[0];
+        if (!profile) {
+          return json({ error: "user_profile_not_found" }, 403);
+        }
+
+        const membershipResult = await client.execute({
+          sql: `SELECT role FROM company_memberships
+                WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1`,
+          args: [companyId, profile.id]
+        });
+        const membership = membershipResult.rows[0];
+        if (!membership) {
+          return json({ error: "company_access_denied" }, 403);
+        }
+
+        if (request.method === "GET") {
+          const result = await client.execute({
+            sql: `SELECT id, name, registration_code, description, municipality,
+                         state_code, country_code, total_area_ha, centroid_lat,
+                         centroid_lon, status, created_at
+                  FROM properties
+                  WHERE company_id = ? AND status != 'archived'
+                  ORDER BY name COLLATE NOCASE`,
+            args: [companyId]
+          });
+          return json({ properties: result.rows });
+        }
+
+        const role = String(membership.role);
+        if (!["owner", "admin", "agronomist"].includes(role)) {
+          return json({ error: "insufficient_permissions" }, 403);
+        }
+
+        let body: unknown;
+        try {
+          body = await request.json();
+        } catch {
+          return json({ error: "invalid_json" }, 400);
+        }
+
+        const input = body as {
+          name?: unknown;
+          registration_code?: unknown;
+          description?: unknown;
+          municipality?: unknown;
+          state_code?: unknown;
+          total_area_ha?: unknown;
+          centroid_lat?: unknown;
+          centroid_lon?: unknown;
+        } | null;
+
+        const name = normalizeCompanyName(input?.name);
+        if (!name) {
+          return json({ error: "invalid_property_name", message: "Property name must contain 2 to 120 characters." }, 400);
+        }
+
+        const area = input?.total_area_ha;
+        if (area !== undefined && area !== null &&
+            (typeof area !== "number" || !Number.isFinite(area) || area < 0)) {
+          return json({ error: "invalid_total_area_ha" }, 400);
+        }
+
+        const lat = input?.centroid_lat;
+        const lon = input?.centroid_lon;
+        if ((lat !== undefined && lat !== null &&
+              (typeof lat !== "number" || lat < -90 || lat > 90)) ||
+            (lon !== undefined && lon !== null &&
+              (typeof lon !== "number" || lon < -180 || lon > 180))) {
+          return json({ error: "invalid_coordinates" }, 400);
+        }
+
+        const propertyId = crypto.randomUUID();
+        await client.execute({
+          sql: `INSERT INTO properties
+                (id, company_id, name, registration_code, description,
+                 municipality, state_code, total_area_ha, centroid_lat, centroid_lon)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          args: [
+            propertyId,
+            companyId,
+            name,
+            typeof input?.registration_code === "string" ? input.registration_code.trim().slice(0, 80) : null,
+            typeof input?.description === "string" ? input.description.trim().slice(0, 2000) : null,
+            typeof input?.municipality === "string" ? input.municipality.trim().slice(0, 120) : null,
+            typeof input?.state_code === "string" ? input.state_code.trim().slice(0, 2).toUpperCase() : null,
+            area ?? null,
+            lat ?? null,
+            lon ?? null
+          ]
+        });
+
+        return json({
+          property: {
+            id: propertyId,
+            company_id: companyId,
+            name,
+            total_area_ha: area ?? null,
+            centroid_lat: lat ?? null,
+            centroid_lon: lon ?? null
+          }
+        }, 201);
+      } catch {
+        return json({ error: "property_operation_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
     return json({ error: "not_found" }, 404);
   }
 };
