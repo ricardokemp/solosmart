@@ -1,0 +1,10 @@
+name = "solosmart-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-05"
+workers_dev = true
+
+[vars]
+APP_ENV = "development"
+
+# Configure TURSO_DATABASE_URL and TURSO_AUTH_TOKEN as Worker secrets.
+# Do not commit real credentials to this repository.
