@@ -8,7 +8,8 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "drizzle-kit migrate"
+    "db:migrate:local": "drizzle-kit migrate",
+    "build": "wrangler deploy --dry-run"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
