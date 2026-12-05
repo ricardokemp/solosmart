@@ -30,11 +30,8 @@ export function createAuth(env: AuthEnv) {
     trustedOrigins: [env.APP_ORIGIN],
     emailAndPassword: {
       enabled: true,
-      requireEmailVerification: true
+      requireEmailVerification: false
     },
-    advanced: {
-      useSecureCookies: true
-    }
   });
 
   return { auth, client };
