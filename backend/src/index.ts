@@ -421,6 +421,109 @@ export default {
       }
     }
 
+    const pointsMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/campaigns\/([^/]+)\/points$/);
+    if (pointsMatch && (request.method === "GET" || request.method === "POST")) {
+      const [, companyId, campaignId] = pointsMatch;
+      const { auth, client } = createAuth(env);
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
+
+        const profileResult = await client.execute({
+          sql: "SELECT id FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
+          args: [session.user.id]
+        });
+        const profile = profileResult.rows[0];
+        if (!profile) return json({ error: "user_profile_not_found" }, 403);
+
+        const membershipResult = await client.execute({
+          sql: "SELECT role FROM company_memberships WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1",
+          args: [companyId, profile.id]
+        });
+        const membership = membershipResult.rows[0];
+        if (!membership) return json({ error: "company_access_denied" }, 403);
+
+        const campaignResult = await client.execute({
+          sql: "SELECT id FROM sampling_campaigns WHERE id = ? AND company_id = ? LIMIT 1",
+          args: [campaignId, companyId]
+        });
+        if (!campaignResult.rows.length) return json({ error: "campaign_not_found" }, 404);
+
+        if (request.method === "GET") {
+          const result = await client.execute({
+            sql: `SELECT id, point_code, field_id, latitude, longitude, altitude_m,
+                         accuracy_m, collection_status, notes, created_at
+                  FROM sampling_points WHERE company_id = ? AND campaign_id = ?
+                  ORDER BY point_code COLLATE NOCASE`,
+            args: [companyId, campaignId]
+          });
+          return json({ points: result.rows });
+        }
+
+        if (!["owner", "admin", "agronomist", "field_operator"].includes(String(membership.role))) {
+          return json({ error: "insufficient_permissions" }, 403);
+        }
+
+        let body: unknown;
+        try { body = await request.json(); }
+        catch { return json({ error: "invalid_json" }, 400); }
+
+        const input = body as {
+          point_code?: unknown; latitude?: unknown; longitude?: unknown;
+          field_id?: unknown; altitude_m?: unknown; accuracy_m?: unknown; notes?: unknown;
+        } | null;
+
+        const pointCode = typeof input?.point_code === "string" ? input.point_code.trim().slice(0, 60) : "";
+        const lat = input?.latitude;
+        const lon = input?.longitude;
+        if (!pointCode || typeof lat !== "number" || !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+            typeof lon !== "number" || !Number.isFinite(lon) || lon < -180 || lon > 180) {
+          return json({ error: "invalid_point_data" }, 400);
+        }
+
+        const fieldId = typeof input?.field_id === "string" && input.field_id.trim() ? input.field_id.trim() : null;
+        if (fieldId) {
+          const field = await client.execute({
+            sql: `SELECT f.id FROM fields f
+                  INNER JOIN sampling_campaigns c ON c.company_id = f.company_id AND c.property_id = f.property_id
+                  WHERE f.id = ? AND f.company_id = ? AND c.id = ? AND f.status = 'active' LIMIT 1`,
+            args: [fieldId, companyId, campaignId]
+          });
+          if (!field.rows.length) return json({ error: "field_not_found_for_campaign" }, 400);
+        }
+
+        const altitude = input?.altitude_m;
+        const accuracy = input?.accuracy_m;
+        if (altitude !== undefined && altitude !== null && (typeof altitude !== "number" || !Number.isFinite(altitude))) {
+          return json({ error: "invalid_altitude" }, 400);
+        }
+        if (accuracy !== undefined && accuracy !== null && (typeof accuracy !== "number" || !Number.isFinite(accuracy) || accuracy < 0)) {
+          return json({ error: "invalid_accuracy" }, 400);
+        }
+
+        const pointId = crypto.randomUUID();
+        try {
+          await client.execute({
+            sql: `INSERT INTO sampling_points
+                  (id, company_id, campaign_id, field_id, point_code, latitude, longitude, altitude_m, accuracy_m, notes)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            args: [pointId, companyId, campaignId, fieldId, pointCode, lat, lon, altitude ?? null, accuracy ?? null,
+              typeof input?.notes === "string" ? input.notes.trim().slice(0, 2000) : null]
+          });
+        } catch {
+          return json({ error: "point_code_already_exists_or_invalid" }, 409);
+        }
+
+        return json({
+          point: { id: pointId, company_id: companyId, campaign_id: campaignId, field_id: fieldId, point_code: pointCode, latitude: lat, longitude: lon, altitude_m: altitude ?? null, accuracy_m: accuracy ?? null, collection_status: "pending" }
+        }, 201);
+      } catch {
+        return json({ error: "sampling_point_operation_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
     return json({ error: "not_found" }, 404);
   }
 };
