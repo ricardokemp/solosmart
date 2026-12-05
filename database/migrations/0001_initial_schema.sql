@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS company_memberships (
   id TEXT PRIMARY KEY,
   company_id TEXT NOT NULL,
   user_id TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'member'
+  role TEXT NOT NULL DEFAULT 'viewer'
     CHECK (role IN ('owner', 'admin', 'agronomist', 'field_operator', 'viewer')),
   status TEXT NOT NULL DEFAULT 'active'
     CHECK (status IN ('active', 'invited', 'revoked')),
