@@ -1,40 +1,65 @@
 // ============================================================
-//  SoloSmart — Módulo de Autenticação (reutilizável)
+//  SoloSmart — Módulo de Autenticação (v2)
+//  Backend: Cloudflare Worker + Turso (Better Auth)
 //  Uso: <script src="auth.js"></script> antes de outros scripts
 // ============================================================
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBzt9NrZaX24HP9husP9iwTjUHsUEtBrWc",
-  authDomain: "solosmart.firebaseapp.com",
-  projectId: "solosmart",
-  storageBucket: "solosmart.firebasestorage.app",
-  messagingSenderId: "684064638812",
-  appId: "1:684064638812:web:e3e038664a47a5701b2399",
-  measurementId: "G-9G79YVZ2XM"
-};
-
-// URL DEFINITIVA DO APPS SCRIPT (Com permissão de Drive)
-const URL_API = "https://script.google.com/macros/s/AKfycbziQKZNIJvsAv8vGFgNpkl9wSJ3lki0TuwterbuuLPAQAFUX7DSRkAttmn-RbjoPSf4/exec";
-
-if (typeof firebase !== "undefined") {
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-}
-
 const SoloSmart = (function () {
-  const CHAVE_SESSAO = "solosmart_usuario";
-  const CHAVE_LOGIN_TS = "solosmart_login_ts";
-  const DURACAO_MAX_SESSAO_MS = 8 * 60 * 60 * 1000; // 8 horas
+  // ----------------------------------------------------------
+  // Configuração da API
+  // ----------------------------------------------------------
+  // Detecção automática de ambiente:
+  // - localhost / 127.0.0.1 -> Worker local (wrangler dev)
+  // - github.io -> Worker de produção
+  const API_URL =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+      ? "http://localhost:8787"
+      : "https://solosmart-api.SEUDOMINIO.workers.dev"; // <-- ajustar após deploy
 
-  function obterAuth() {
-    return firebase.auth();
+  const CHAVE_USUARIO = "solosmart_usuario";
+
+  // ----------------------------------------------------------
+  // Wrapper de fetch
+  // ----------------------------------------------------------
+  async function api(path, options = {}) {
+    const response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      credentials: "include", // ESSENCIAL para cookie cross-origin
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.headers || {})
+      }
+    });
+    return response;
   }
 
-  // ---------- Sessão local (cache de UI) ----------
+  async function parseJson(response) {
+    try {
+      return await response.json();
+    } catch {
+      return null;
+    }
+  }
 
+  function extrairMensagemErro(body, fallback) {
+    if (!body) return fallback;
+    return (
+      body.message ||
+      body.error ||
+      body.mensagem ||
+      fallback
+    );
+  }
+
+  // ----------------------------------------------------------
+  // Cache local de UI (sessionStorage)
+  // ----------------------------------------------------------
+  // A fonte de verdade é o cookie HttpOnly do Better Auth.
+  // Este cache serve apenas para renderização rápida da UI.
   function salvarUsuarioLocal(usuario) {
     try {
-      sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(usuario));
-      sessionStorage.setItem(CHAVE_LOGIN_TS, String(Date.now()));
+      sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
     } catch (e) {
       console.warn("Não foi possível salvar sessão local:", e);
     }
@@ -42,115 +67,133 @@ const SoloSmart = (function () {
 
   function obterUsuarioLocal() {
     try {
-      const bruto = sessionStorage.getItem(CHAVE_SESSAO);
-      if (!bruto) return null;
-
-      const ts = Number(sessionStorage.getItem(CHAVE_LOGIN_TS) || 0);
-      if (!ts || Date.now() - ts > DURACAO_MAX_SESSAO_MS) {
-        limparSessaoLocal();
-        return null;
-      }
-
-      return JSON.parse(bruto);
-    } catch (e) {
+      const bruto = sessionStorage.getItem(CHAVE_USUARIO);
+      return bruto ? JSON.parse(bruto) : null;
+    } catch {
       limparSessaoLocal();
       return null;
     }
   }
 
   function limparSessaoLocal() {
-    sessionStorage.removeItem(CHAVE_SESSAO);
-    sessionStorage.removeItem(CHAVE_LOGIN_TS);
+    try {
+      sessionStorage.removeItem(CHAVE_USUARIO);
+    } catch {
+      /* ignora */
+    }
   }
 
-  // ---------- Validação no backend (SoloSmart) ----------
-
-  async function validarAcessoNoBackend(usuarioFirebase) {
-    const idToken = await usuarioFirebase.getIdToken();
-    const url = `${URL_API}?action=validarAcesso&idToken=${encodeURIComponent(idToken)}`;
-    const resposta = await fetch(url, { method: "GET" });
-
-    if (!resposta.ok) {
-      throw new Error(`Falha na API (${resposta.status}).`);
-    }
-
-    const dados = await resposta.json();
-
-    if (!dados || dados.sucesso !== true || !dados.usuario) {
-      const msg = (dados && dados.mensagem) || "Acesso não autorizado.";
-      const erro = new Error(msg);
-      erro.codigoBackend = dados && dados.codigo;
-      throw erro;
-    }
-
-    return dados.usuario;
+  // ----------------------------------------------------------
+  // Sessão
+  // ----------------------------------------------------------
+  async function getSession() {
+    const response = await api("/api/auth/get-session");
+    if (!response.ok) return null;
+    const body = await parseJson(response);
+    return body && body.user ? body : null;
   }
 
-  // ---------- Proteção de páginas privadas ----------
-
-  function protegerPagina(opcoes = {}) {
-    const paginaLogin = opcoes.paginaLogin || "login.html";
-
-    return new Promise((resolve, reject) => {
-      const auth = obterAuth();
-
-      const cancelar = auth.onAuthStateChanged(async (usuarioFirebase) => {
-        cancelar(); // não precisamos mais do listener
-
-        if (!usuarioFirebase) {
-          limparSessaoLocal();
-          window.location.href = paginaLogin;
-          return reject(new Error("Não autenticado."));
-        }
-
-        try {
-          await usuarioFirebase.reload();
-
-          if (!usuarioFirebase.emailVerified) {
-            limparSessaoLocal();
-            window.location.href = paginaLogin;
-            return reject(new Error("E-mail não verificado."));
-          }
-
-          const local = obterUsuarioLocal();
-
-          if (local && !opcoes.forcarRevalidacaoBackend) {
-            return resolve(local);
-          }
-
-          const usuario = await validarAcessoNoBackend(usuarioFirebase);
-          salvarUsuarioLocal(usuario);
-          resolve(usuario);
-        } catch (erro) {
-          console.error("Falha ao proteger página:", erro);
-          limparSessaoLocal();
-          const motivo = encodeURIComponent(erro.message || "Acesso não autorizado.");
-          window.location.href = `${paginaLogin}?erro=${motivo}`;
-          reject(erro);
-        }
-      });
+  async function login(email, senha) {
+    const response = await api("/api/auth/sign-in/email", {
+      method: "POST",
+      body: JSON.stringify({ email, password: senha })
     });
+    const body = await parseJson(response);
+
+    if (!response.ok || !body?.user) {
+      throw new Error(
+        extrairMensagemErro(body, "E-mail ou senha incorretos.")
+      );
+    }
+
+    salvarUsuarioLocal(body.user);
+    return body.user;
   }
 
-  // ---------- Logout ----------
+  async function cadastrar(dados) {
+    // dados = { empresa: {nome, cnpj, email, telefone, cidade, estado},
+    //           responsavel: {nome, email, senha} }
+    const response = await api("/api/onboarding", {
+      method: "POST",
+      body: JSON.stringify(dados)
+    });
+    const body = await parseJson(response);
+
+    if (!response.ok || !body?.user) {
+      throw new Error(
+        extrairMensagemErro(body, "Não foi possível criar sua conta.")
+      );
+    }
+
+    // Após onboarding, faz login automático para obter cookie de sessão
+    await login(dados.responsavel.email, dados.responsavel.senha);
+
+    return body;
+  }
 
   async function sair() {
     try {
-      await obterAuth().signOut();
+      await api("/api/auth/sign-out", { method: "POST" });
     } catch (e) {
-      console.warn("Erro no signOut:", e);
+      console.warn("Erro no sign-out:", e);
     }
     limparSessaoLocal();
     window.location.href = "login.html";
   }
 
+  // ----------------------------------------------------------
+  // Proteção de páginas
+  // ----------------------------------------------------------
+  async function protegerPagina(opcoes = {}) {
+    const paginaLogin = opcoes.paginaLogin || "login.html";
+
+    const sessao = await getSession();
+
+    if (!sessao) {
+      limparSessaoLocal();
+      window.location.href = paginaLogin;
+      throw new Error("Não autenticado.");
+    }
+
+    // Atualiza o cache local com os dados atuais
+    salvarUsuarioLocal(sessao.user);
+    return sessao.user;
+  }
+
+  // ----------------------------------------------------------
+  // Perfil de negócio
+  // ----------------------------------------------------------
+  async function bootstrapProfile() {
+    const response = await api("/api/profile/bootstrap", { method: "POST" });
+    const body = await parseJson(response);
+
+    if (!response.ok) {
+      throw new Error(
+        extrairMensagemErro(body, "Falha ao criar perfil de negócio.")
+      );
+    }
+    return body;
+  }
+
+  // ----------------------------------------------------------
+  // API pública
+  // ----------------------------------------------------------
   return {
+    // Configuração
+    API_URL,
+    // Sessão
+    getSession,
+    login,
+    cadastrar,
+    sair,
+    protegerPagina,
+    // Perfil
+    bootstrapProfile,
+    // Cache local
     salvarUsuarioLocal,
     obterUsuarioLocal,
     limparSessaoLocal,
-    validarAcessoNoBackend,
-    protegerPagina,
-    sair,
-    URL_API
+    // Fetch genérico
+    api
   };
 })();

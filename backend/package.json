@@ -23,5 +23,11 @@
     "drizzle-kit": "^0.31.0",
     "typescript": "^5.8.0",
     "wrangler": "^4.171.0"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261201.1": true
   }
 }

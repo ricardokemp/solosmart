@@ -3,6 +3,7 @@ import { createAuth, type AuthEnv } from "./auth";
 
 interface Env extends AuthEnv {
   APP_ENV?: string;
+  APP_ORIGIN: string;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -20,6 +21,19 @@ function normalizeCompanyName(value: unknown): string | null {
   const name = value.trim();
   if (name.length < 2 || name.length > 120) return null;
   return name;
+}
+
+function parseAllowedOrigins(raw: string | undefined): string[] {
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map(o => o.trim())
+    .filter(o => o.length > 0);
+}
+
+function isAllowedOrigin(origin: string | null, allowed: string[]): boolean {
+  if (!origin) return false;
+  return allowed.includes(origin);
 }
 
 async function ensureUserProfile(
@@ -58,17 +72,18 @@ async function getUserProfile(
 async function handleRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const requestOrigin = request.headers.get("Origin");
+    const allowedOrigins = parseAllowedOrigins(env.APP_ORIGIN);
 
     // Custom cookie-authenticated POST routes call auth.api directly, so enforce
     // the configured browser origin here rather than relying on auth.handler.
     if (!url.pathname.startsWith("/api/auth/") &&
         request.method === "POST" &&
-        requestOrigin !== env.APP_ORIGIN) {
+        !isAllowedOrigin(requestOrigin, allowedOrigins)) {
       return json({ error: "untrusted_origin" }, 403);
     }
 
     if (request.method === "OPTIONS") {
-      if (request.headers.get("Origin") !== env.APP_ORIGIN) {
+      if (!isAllowedOrigin(requestOrigin, allowedOrigins)) {
         return new Response(null, { status: 403 });
       }
       return new Response(null, { status: 204 });
@@ -104,7 +119,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       try {
         await db.execute("SELECT 1");
         return json({ status: "ok", database: "turso" });
-      } catch {
+      } catch (error) {
+        console.error("health_database_error:", error);
         return json({ status: "error", message: "Database connectivity check failed." }, 503);
       } finally {
         db.close();
@@ -125,8 +141,126 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         return json({ profile });
-      } catch {
+      } catch (error) {
+        console.error("profile_bootstrap_error:", error);
         return json({ error: "profile_bootstrap_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
+    // ----- Onboarding: cadastro completo (usuário + perfil + empresa) -----
+
+    if (request.method === "POST" && url.pathname === "/api/onboarding") {
+      const { auth, client } = createAuth(env);
+      try {
+        let body: unknown;
+        try { body = await request.json(); }
+        catch { return json({ error: "invalid_json" }, 400); }
+
+        const input = body as {
+          empresa?: {
+            nome?: unknown;
+            cnpj?: unknown;
+            email?: unknown;
+            telefone?: unknown;
+            cidade?: unknown;
+            estado?: unknown;
+          };
+          responsavel?: {
+            nome?: unknown;
+            email?: unknown;
+            senha?: unknown;
+          };
+        } | null;
+
+        const empresaNome = typeof input?.empresa?.nome === "string" ? input.empresa.nome.trim() : "";
+        const responsavelNome = typeof input?.responsavel?.nome === "string" ? input.responsavel.nome.trim() : "";
+        const responsavelEmail = typeof input?.responsavel?.email === "string" ? input.responsavel.email.trim().toLowerCase() : "";
+        const responsavelSenha = typeof input?.responsavel?.senha === "string" ? input.responsavel.senha : "";
+
+        if (empresaNome.length < 2 || empresaNome.length > 120) {
+          return json({ error: "invalid_company_name", message: "Nome da empresa deve ter entre 2 e 120 caracteres." }, 400);
+        }
+        if (responsavelNome.length < 2) {
+          return json({ error: "invalid_responsavel_name" }, 400);
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(responsavelEmail)) {
+          return json({ error: "invalid_email" }, 400);
+        }
+        if (responsavelSenha.length < 8) {
+          return json({ error: "invalid_password", message: "Senha deve ter pelo menos 8 caracteres." }, 400);
+        }
+
+        // 1. Criar usuário no Better Auth
+        let signUpResult;
+        try {
+          signUpResult = await auth.api.signUpEmail({
+            body: {
+              email: responsavelEmail,
+              password: responsavelSenha,
+              name: responsavelNome
+            }
+          });
+        } catch (e: any) {
+          const msg = String(e?.message || "");
+          if (msg.includes("already") || msg.includes("exists")) {
+            return json({ error: "email_already_registered" }, 409);
+          }
+          console.error("onboarding_signup_error:", e);
+          return json({ error: "signup_failed", message: msg }, 500);
+        }
+
+        if (!signUpResult?.user?.id) {
+          return json({ error: "signup_failed" }, 500);
+        }
+
+        const authUserId = signUpResult.user.id;
+
+        // 2. Criar perfil de negócio
+        const profileId = crypto.randomUUID();
+        await client.execute({
+          sql: `INSERT INTO users (id, auth_user_id, full_name, email, status)
+                VALUES (?, ?, ?, ?, 'active')`,
+          args: [profileId, authUserId, responsavelNome, responsavelEmail]
+        });
+
+        // 3. Criar empresa + membership em transação
+        const companyId = crypto.randomUUID();
+        const membershipId = crypto.randomUUID();
+        const cnpj = typeof input?.empresa?.cnpj === "string" ? input.empresa.cnpj.trim().slice(0, 20) : null;
+        const emailEmpresa = typeof input?.empresa?.email === "string" ? input.empresa.email.trim().toLowerCase().slice(0, 120) : null;
+        const telefone = typeof input?.empresa?.telefone === "string" ? input.empresa.telefone.trim().slice(0, 30) : null;
+        const cidade = typeof input?.empresa?.cidade === "string" ? input.empresa.cidade.trim().slice(0, 120) : null;
+        const estado = typeof input?.empresa?.estado === "string" ? input.empresa.estado.trim().slice(0, 2).toUpperCase() : null;
+
+        const tx = await client.transaction("write");
+        try {
+          await tx.execute({
+            sql: `INSERT INTO companies (id, name, cnpj, email, phone, city, state_code)
+                  VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            args: [companyId, empresaNome, cnpj, emailEmpresa, telefone, cidade, estado]
+          });
+          await tx.execute({
+            sql: `INSERT INTO company_memberships (id, company_id, user_id, role, status)
+                  VALUES (?, ?, ?, 'owner', 'active')`,
+            args: [membershipId, companyId, profileId]
+          });
+          await tx.commit();
+        } catch (error) {
+          await tx.rollback();
+          console.error("onboarding_company_error:", error);
+          return json({ error: "company_creation_failed" }, 500);
+        }
+
+        return json({
+          user: { id: authUserId, email: responsavelEmail, name: responsavelNome },
+          profile: { id: profileId, full_name: responsavelNome, email: responsavelEmail },
+          company: { id: companyId, name: empresaNome, role: "owner" }
+        }, 201);
+      } catch (error) {
+        console.error("onboarding_error:", error);
+        return json({ error: "onboarding_failed" }, 500);
       } finally {
         client.close();
       }
@@ -198,7 +332,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
             status: "active"
           }
         }, 201);
-      } catch {
+      } catch (error) {
+        console.error("company_operation_error:", error);
         return json({ error: "company_operation_failed" }, 500);
       } finally {
         authClient.close();
@@ -317,7 +452,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
             centroid_lon: lon ?? null
           }
         }, 201);
-      } catch {
+      } catch (error) {
+        console.error("property_operation_error:", error);
         return json({ error: "property_operation_failed" }, 500);
       } finally {
         client.close();
@@ -389,7 +525,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
           ]
         });
         return json({ field: { id: fieldId, company_id: companyId, property_id: propertyId, name, area_ha: area ?? null } }, 201);
-      } catch {
+      } catch (error) {
+        console.error("field_operation_error:", error);
         return json({ error: "field_operation_failed" }, 500);
       } finally {
         client.close();
@@ -472,7 +609,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         return json({
           campaign: { id: campaignId, company_id: companyId, property_id: propertyId, field_id: fieldId, name, campaign_type: campaignType || "soil_sampling", planned_date: plannedDate, status: "planned" }
         }, 201);
-      } catch {
+      } catch (error) {
+        console.error("campaign_operation_error:", error);
         return json({ error: "campaign_operation_failed" }, 500);
       } finally {
         client.close();
@@ -566,14 +704,16 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
             args: [pointId, companyId, campaignId, fieldId, pointCode, lat, lon, altitude ?? null, accuracy ?? null,
               typeof input?.notes === "string" ? input.notes.trim().slice(0, 2000) : null]
           });
-        } catch {
+        } catch (error) {
+          console.error("sampling_point_insert_error:", error);
           return json({ error: "point_code_already_exists_or_invalid" }, 409);
         }
 
         return json({
           point: { id: pointId, company_id: companyId, campaign_id: campaignId, field_id: fieldId, point_code: pointCode, latitude: lat, longitude: lon, altitude_m: altitude ?? null, accuracy_m: accuracy ?? null, collection_status: "pending" }
         }, 201);
-      } catch {
+      } catch (error) {
+        console.error("sampling_point_operation_error:", error);
         return json({ error: "sampling_point_operation_failed" }, 500);
       } finally {
         client.close();
@@ -585,14 +725,15 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
 function withCors(request: Request, env: Env, response: Response): Response {
   const origin = request.headers.get("Origin");
+  const allowedOrigins = parseAllowedOrigins(env.APP_ORIGIN);
   const headers = new Headers(response.headers);
   headers.set("Vary", "Origin");
 
-  if (origin && origin === env.APP_ORIGIN) {
+  if (isAllowedOrigin(origin, allowedOrigins) && origin) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Credentials", "true");
     headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, Cookie");
     headers.set("Access-Control-Max-Age", "86400");
   }
 

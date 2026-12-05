@@ -1096,10 +1096,8 @@
 
 </main>
 
-<!-- FIREBASE E AUTENTICAÇÃO -->
+<!-- MÓDULO DE AUTENTICAÇÃO SOLOSMART -->
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="auth.js"></script>
 
 <script>
@@ -1175,49 +1173,12 @@
             }
         };
 
-        const payload = {
-            action: "cadastrarEmpresa",
-            dados: dados
-        };
-
         try {
-            // Verifica se auth.js disponibilizou a URL da API.
-
-            if (
-                typeof SoloSmart === "undefined" ||
-                !SoloSmart.URL_API
-            ) {
-                throw new Error(
-                    "Não foi possível localizar o endereço da API. Atualize a página e tente novamente."
-                );
+            if (typeof SoloSmart === "undefined" || typeof SoloSmart.cadastrar !== "function") {
+                throw new Error("O módulo de autenticação não foi carregado corretamente. Atualize a página.");
             }
 
-            // Mantém o formato de envio original para o Apps Script.
-
-            const resposta = await fetch(SoloSmart.URL_API, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "text/plain;charset=utf-8"
-                },
-                body: JSON.stringify(payload)
-            });
-
-            if (!resposta.ok) {
-                throw new Error(
-                    "Não foi possível concluir a solicitação. Código HTTP: " +
-                    resposta.status
-                );
-            }
-
-            const json = await resposta.json();
-
-            if (!json || !json.sucesso) {
-                throw new Error(
-                    json && json.mensagem
-                        ? json.mensagem
-                        : "Erro ao criar conta."
-                );
-            }
+            await SoloSmart.cadastrar(dados);
 
             // CONFETES DE SUCESSO
 
@@ -1231,22 +1192,19 @@
             }
 
             mostrarMensagem(
-                "Conta criada com sucesso! Redirecionando para a página principal...",
+                "Conta criada com sucesso! Redirecionando para o painel...",
                 "success"
             );
 
             formulario.reset();
 
-            // Evita novo envio durante o redirecionamento.
-
             setTimeout(function () {
-                window.location.href = "../index.html";
-            }, 3000);
+                window.location.href = "painel.html";
+            }, 2500);
 
         } catch (erro) {
             mostrarMensagem(
-                erro.message ||
-                "Ocorreu um erro inesperado ao criar sua conta.",
+                erro.message || "Ocorreu um erro inesperado ao criar sua conta.",
                 "error"
             );
 

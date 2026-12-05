@@ -1585,10 +1585,8 @@
     </div>
 </footer>
 
-<!-- FIREBASE E AUTENTICAÇÃO -->
+<!-- AUTENTICAÇÃO -->
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="pages/auth.js"></script>
 
 <script>
@@ -1684,64 +1682,40 @@
     // ============================================================
 
     function atualizarStatusAPI(status, mensagem) {
-
         const indicador = document.getElementById("apiStatus");
-
         if (!indicador) return;
-
         indicador.className = "api-status " + status;
-
         indicador.innerHTML =
             '<span class="api-status-dot"></span>' + mensagem;
     }
 
     async function verificarAPI() {
-
         atualizarStatusAPI("", "Verificando conexão");
 
         try {
-
-            // Mantém a URL definida pelo módulo de autenticação.
-            if (
-                typeof SoloSmart === "undefined" ||
-                !SoloSmart.URL_API
-            ) {
-                throw new Error(
-                    "URL da API não encontrada em pages/auth.js."
-                );
+            // Verifica se o módulo do SoloSmart carregou
+            if (typeof SoloSmart === "undefined" || typeof SoloSmart.api !== "function") {
+                throw new Error("Módulo SoloSmart não encontrado em pages/auth.js.");
             }
 
-            const response = await fetch(
-                SoloSmart.URL_API +
-                "?action=status&_=" + Date.now(),
-                {
-                    method: "GET",
-                    redirect: "follow"
-                }
-            );
-
+            // Faz o health check usando a nova rota do Worker
+            const response = await SoloSmart.api("/api/health");
+            
             if (!response.ok) {
                 throw new Error("Erro HTTP: " + response.status);
             }
 
-            const resposta = await response.json();
-
-            if (
-                resposta &&
-                resposta.sistema === "SoloSmart" &&
-                resposta.status === "online"
-            ) {
+            const dados = await response.json();
+            
+            if (dados && dados.status === "ok") {
                 atualizarStatusAPI("online", "Sistema online");
             } else {
                 atualizarStatusAPI("offline", "Resposta inválida");
             }
 
         } catch (erro) {
-
             console.error("Erro na conexão com a API:", erro);
-
             atualizarStatusAPI("offline", "Falha na conexão");
-
         }
     }
 
