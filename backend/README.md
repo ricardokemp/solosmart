@@ -7,6 +7,8 @@ Cloudflare Workers API foundation for SoloSmart.
 - `GET /api/health`: confirms the Worker is responding.
 - `GET /api/health/database`: checks connectivity to Turso using the libSQL web client.
 - `/api/auth/*`: Better Auth handler for email and password authentication.
+- `GET /api/companies`: lists companies where the signed-in user has an active membership.
+- `POST /api/companies`: creates a company and assigns the signed-in user the owner role.
 
 ## Configuration
 
@@ -29,7 +31,7 @@ npx wrangler secret put APP_ORIGIN
 
 Better Auth is wired to the Worker at `/api/auth/*` using the Drizzle adapter. Its core tables are defined in `src/db/schema.ts` and the SQL migration is `database/0002_better_auth.sql`. Email verification is currently optional until an email delivery provider is configured. The SoloSmart `users` table is a business profile linked by `auth_user_id`, not an authentication credential store. Apply both SQL migrations to the Turso database before using authentication.
 
-Every business-data query must derive the authenticated user from a verified session and validate an active `company_memberships` row. Never accept a trusted `company_id` directly from an unverified browser request.
+Company onboarding is implemented in `src/index.ts`. After registration, a Better Auth database hook creates the corresponding SoloSmart profile. Company creation writes the company and owner membership in one transaction. Every future business-data query must derive the authenticated user from a verified session and validate an active `company_memberships` row. Never accept a trusted `company_id` directly from an unverified browser request. See `../docs/auth-and-companies.md` for API examples and manual test steps.
 
 ## Security
 
