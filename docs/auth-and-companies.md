@@ -80,3 +80,30 @@ The API creates the company and an active `owner` membership in one database tra
 6. Call `POST /api/companies` with a valid company name.
 7. Call `GET /api/companies` again and confirm the new company appears with role `owner`.
 8. Try the endpoints without a session and confirm they return HTTP 401.
+
+## Property endpoints
+
+Property data is scoped to a company and requires an active membership.
+
+### List properties
+
+`GET /api/companies/{companyId}/properties`
+
+### Create a property
+
+`POST /api/companies/{companyId}/properties`
+
+Example request:
+
+```json
+{
+  "name": "Fazenda Santa Maria",
+  "municipality": "Guarulhos",
+  "state_code": "SP",
+  "total_area_ha": 125.5,
+  "centroid_lat": -23.45,
+  "centroid_lon": -46.52
+}
+```
+
+Only users with the `owner`, `admin`, or `agronomist` role can create properties. The API checks the membership on the server before every request. Coordinates and area are validated before insertion.
