@@ -160,8 +160,9 @@ export default {
         }
 
         const membershipResult = await client.execute({
-          sql: `SELECT role FROM company_memberships
-                WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1`,
+          sql: `SELECT cm.role FROM company_memberships cm
+                INNER JOIN companies co ON co.id = cm.company_id AND co.status = 'active'
+                WHERE cm.company_id = ? AND cm.user_id = ? AND cm.status = 'active' LIMIT 1`,
           args: [companyId, profile.id]
         });
         const membership = membershipResult.rows[0];
@@ -278,7 +279,9 @@ export default {
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
-          sql: "SELECT role FROM company_memberships WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1",
+          sql: `SELECT cm.role FROM company_memberships cm
+                INNER JOIN companies co ON co.id = cm.company_id AND co.status = 'active'
+                WHERE cm.company_id = ? AND cm.user_id = ? AND cm.status = 'active' LIMIT 1`,
           args: [companyId, profile.id]
         });
         const membership = membershipResult.rows[0];
@@ -352,7 +355,9 @@ export default {
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
-          sql: "SELECT role FROM company_memberships WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1",
+          sql: `SELECT cm.role FROM company_memberships cm
+                INNER JOIN companies co ON co.id = cm.company_id AND co.status = 'active'
+                WHERE cm.company_id = ? AND cm.user_id = ? AND cm.status = 'active' LIMIT 1`,
           args: [companyId, profile.id]
         });
         const membership = membershipResult.rows[0];
@@ -437,7 +442,9 @@ export default {
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
-          sql: "SELECT role FROM company_memberships WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1",
+          sql: `SELECT cm.role FROM company_memberships cm
+                INNER JOIN companies co ON co.id = cm.company_id AND co.status = 'active'
+                WHERE cm.company_id = ? AND cm.user_id = ? AND cm.status = 'active' LIMIT 1`,
           args: [companyId, profile.id]
         });
         const membership = membershipResult.rows[0];
