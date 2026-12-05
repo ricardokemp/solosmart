@@ -11,6 +11,9 @@ Cloudflare Workers API foundation for SoloSmart.
 - `POST /api/companies`: creates a company and assigns the signed-in user the owner role.
 - `GET /api/companies/{companyId}/properties`: lists properties after membership validation.
 - `POST /api/companies/{companyId}/properties`: creates a property for owner, admin, or agronomist members.
+- `GET/POST /api/companies/{companyId}/properties/{propertyId}/fields`: lists and creates talhões.
+- `GET/POST /api/companies/{companyId}/campaigns`: lists and creates sampling campaigns.
+- `GET/POST /api/companies/{companyId}/campaigns/{campaignId}/points`: lists and creates GPS sampling points.
 
 ## Configuration
 
