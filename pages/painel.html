@@ -1393,62 +1393,37 @@
 
   </main>
 
-  <!-- AUTENTICAÇÃO (Inbutido para garantir que funcione) -->
+  <!-- SCRIPT DE AUTENTICAÇÃO E DADOS (INTEGRADO) -->
   <script>
-    const SoloSmart = (function () {
-      const API_URL = "http://localhost:8787"; 
-      const CHAVE_USUARIO = "solosmart_usuario";
+    // Define a URL da API diretamente aqui para evitar problemas de importação
+    const API_URL = "http://localhost:8787";
 
-      async function api(path, options = {}) {
-        const response = await fetch(`${API_URL}${path}`, {
-          ...options,
-          credentials: "include",
-          headers: {
-            ...(options.body ? { "Content-Type": "application/json" } : {}),
-            ...(options.headers || {})
-          }
-        });
-        return response;
-      }
+    // Funções de API
+    async function api(path, options = {}) {
+      const response = await fetch(`${API_URL}${path}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+      return response;
+    }
 
-      async function parseJson(response) {
-        try { return await response.json(); } catch { return null; }
-      }
+    async function getSession() {
+      const response = await api("/api/auth/get-session");
+      if (!response.ok) return null;
+      const body = await response.json();
+      return body && body.user ? body : null;
+    }
 
-      function extrairMensagemErro(body, fallback) {
-        if (!body) return fallback;
-        return body.message || body.error || body.mensagem || fallback;
-      }
+    async function sair() {
+      try { await api("/api/auth/sign-out", { method: "POST" }); } catch (e) {}
+      window.location.href = "login.html";
+    }
 
-      function salvarUsuarioLocal(usuario) {
-        try { sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario)); } catch (e) {}
-      }
-
-      function limparSessaoLocal() {
-        try { sessionStorage.removeItem(CHAVE_USUARIO); } catch {}
-      }
-
-      async function getSession() {
-        const response = await api("/api/auth/get-session");
-        if (!response.ok) return null;
-        const body = await parseJson(response);
-        return body && body.user ? body : null;
-      }
-
-      async function sair() {
-        try { await api("/api/auth/sign-out", { method: "POST" }); } catch (e) {}
-        limparSessaoLocal();
-        window.location.href = "login.html";
-      }
-
-      return { API_URL, getSession, sair, api, salvarUsuarioLocal, limparSessaoLocal };
-    })();
-  </script>
-
-  <script>
-    "use strict";
-
-    /* ELEMENTOS DA INTERFACE */
+    // Elementos da Interface
     const elementos = {
       loading: document.getElementById("loadingOverlay"),
       conteudo: document.getElementById("conteudoPrincipal"),
@@ -1470,7 +1445,7 @@
       }
     };
 
-    /* FUNÇÕES AUXILIARES */
+    // Funções Auxiliares
     function valorSeguro(valor, padrao = "-") {
       if (valor === null || valor === undefined || valor === "") return padrao;
       return String(valor);
@@ -1490,7 +1465,6 @@
       }, 300);
     }
 
-    /* DADOS DO USUÁRIO */
     function preencherDadosUsuario(usuarioAuth, perfil, empresa) {
       const nome = usuarioAuth.name || usuarioAuth.email || "Usuário";
       const primeiroNome = nome.trim().split(/\s+/)[0];
@@ -1507,7 +1481,6 @@
       elementos.valVerificado.textContent = "Local, sessão protegida";
     }
 
-    /* INDICADORES DO PAINEL (DADOS REAIS DO TURSO) */
     async function carregarKPIs(empresaId) {
       if (!empresaId) {
         elementos.kpis.propriedades.textContent = "0";
@@ -1519,8 +1492,7 @@
       }
 
       try {
-        // 1. Busca Propriedades
-        const resProp = await SoloSmart.api(`/api/companies/${empresaId}/properties`);
+        const resProp = await api(`/api/companies/${empresaId}/properties`);
         if (resProp.ok) {
           const dataProp = await resProp.json();
           const qtd = dataProp.properties?.length || 0;
@@ -1528,14 +1500,12 @@
           elementos.banner.hidden = qtd !== 0;
         }
 
-        // 2. Busca Campanhas
-        const resCamp = await SoloSmart.api(`/api/companies/${empresaId}/campaigns`);
+        const resCamp = await api(`/api/companies/${empresaId}/campaigns`);
         if (resCamp.ok) {
           const dataCamp = await resCamp.json();
           elementos.kpis.campanhas.textContent = formatarNumero(dataCamp.campaigns?.length || 0);
         }
 
-        // 3. Talhões e Amostras (Rotas de agregação ainda não criadas no Worker)
         elementos.kpis.talhoes.textContent = "0";
         elementos.kpis.amostras.textContent = "0";
 
@@ -1545,23 +1515,17 @@
       }
     }
 
-    /* INICIALIZAÇÃO DO PAINEL */
     async function inicializarPainel() {
       try {
-        if (!window.SoloSmart || typeof window.SoloSmart.getSession !== "function") {
-          throw new Error("Sistema de autenticação não encontrado.");
-        }
-
-        const sessao = await window.SoloSmart.getSession();
+        const sessao = await getSession();
         if (!sessao || !sessao.user) {
           window.location.href = "login.html";
           return;
         }
 
-        // Busca o perfil de negócio
         let perfil = null;
         try {
-           const resBoot = await SoloSmart.api("/api/profile/bootstrap", { method: "POST" });
+           const resBoot = await api("/api/profile/bootstrap", { method: "POST" });
            if (resBoot.ok) {
              const dataBoot = await resBoot.json();
              perfil = dataBoot.profile;
@@ -1570,14 +1534,13 @@
            console.warn("Falha ao buscar perfil de negócio:", e);
         }
 
-        // Busca empresas
         let empresaAtual = null;
         try {
-           const resEmp = await SoloSmart.api("/api/companies");
+           const resEmp = await api("/api/companies");
            if (resEmp.ok) {
              const dataEmp = await resEmp.json();
              if (dataEmp.companies && dataEmp.companies.length > 0) {
-               empresaAtual = dataEmp.companies[0]; // Pega a primeira empresa
+               empresaAtual = dataEmp.companies[0];
              }
            }
         } catch (e) {
@@ -1594,16 +1557,9 @@
       }
     }
 
-    /* SAIR DA CONTA */
-    document.getElementById("botaoSair").addEventListener("click", () => {
-      if (window.SoloSmart && typeof window.SoloSmart.sair === "function") {
-        window.SoloSmart.sair();
-      } else {
-        console.error("Função de encerramento de sessão não encontrada.");
-      }
-    });
+    // Eventos
+    document.getElementById("botaoSair").addEventListener("click", sair);
 
-    /* MENU RESPONSIVO */
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
     const menuToggle = document.getElementById("menuToggle");
@@ -1653,7 +1609,7 @@
       if (window.innerWidth > 900) fecharMenu();
     });
 
-    /* INICIAR */
+    // Inicializa
     inicializarPainel();
   </script>
 
