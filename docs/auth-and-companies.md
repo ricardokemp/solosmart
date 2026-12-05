@@ -36,7 +36,7 @@ Better Auth handles routes below `/api/auth/*`. With email/password enabled, the
 
 Use the Better Auth client from the frontend and send requests with cookies/credentials enabled. Configure the frontend origin in `APP_ORIGIN`.
 
-After a successful account creation, a Better Auth database hook creates the matching SoloSmart profile in the `users` table. Passwords remain managed by Better Auth and are not copied into the business profile.
+After sign-up or sign-in, call `POST /api/profile/bootstrap` to create or synchronize the matching SoloSmart profile in the `users` table. Passwords remain managed by Better Auth and are not copied into the business profile.
 
 ## Company endpoints
 
@@ -74,12 +74,13 @@ The API creates the company and an active `owner` membership in one database tra
 
 1. Start the Worker locally with `npm run dev`.
 2. Create a test account through the Better Auth email sign-up endpoint.
-3. Confirm a corresponding row exists in the SoloSmart `users` table.
-4. Sign in and keep the session cookie.
-5. Call `GET /api/companies`, expecting an empty list for a new account.
-6. Call `POST /api/companies` with a valid company name.
-7. Call `GET /api/companies` again and confirm the new company appears with role `owner`.
-8. Try the endpoints without a session and confirm they return HTTP 401.
+3. Sign in and keep the session cookie.
+4. Call `POST /api/profile/bootstrap` and confirm it returns an active profile.
+5. Confirm a corresponding row exists in the SoloSmart `users` table.
+6. Call `GET /api/companies`, expecting an empty list for a new account.
+7. Call `POST /api/companies` with a valid company name.
+8. Call `GET /api/companies` again and confirm the new company appears with role `owner`.
+9. Try the endpoints without a session and confirm they return HTTP 401.
 
 ## Property endpoints
 
@@ -181,7 +182,7 @@ Coordinates are validated for latitude and longitude ranges. The point code must
 
 ## Business profile provisioning
 
-The Better Auth account is the identity record. The SoloSmart `users` row is a separate business profile and is provisioned idempotently on the first authenticated request to the business API.
+The Better Auth account is the identity record. The SoloSmart `users` row is a separate business profile and is provisioned idempotently through the explicit bootstrap endpoint.
 
 This avoids depending on a post-create database hook for a second write. Better Auth's after hooks run after the original entity has been created, so a failure in a separate profile write can otherwise leave an account without its business profile. The API now uses an `INSERT ... ON CONFLICT(auth_user_id) DO UPDATE` operation followed by an active-profile lookup. A blocked profile remains blocked and is not reactivated by a login.
 
