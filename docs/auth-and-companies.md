@@ -185,7 +185,24 @@ The Better Auth account is the identity record. The SoloSmart `users` row is a s
 
 This avoids depending on a post-create database hook for a second write. Better Auth's after hooks run after the original entity has been created, so a failure in a separate profile write can otherwise leave an account without its business profile. The API now uses an `INSERT ... ON CONFLICT(auth_user_id) DO UPDATE` operation followed by an active-profile lookup. A blocked profile remains blocked and is not reactivated by a login.
 
-A successful sign-up alone does not create a company. After sign-up or sign-in, the frontend should call `GET /api/companies` with `credentials: "include"`; that authenticated request provisions the profile and returns the user's active company memberships.
+A successful sign-up alone does not create a company or a business profile. After sign-up or sign-in, the frontend must call `POST /api/profile/bootstrap` with `credentials: "include"`. This authenticated endpoint provisions the profile. Subsequent GET routes are read-only and require that the profile already exists.
+
+### Profile bootstrap
+
+`POST /api/profile/bootstrap`
+
+Requires an authenticated Better Auth session and a trusted frontend origin. The endpoint creates or synchronizes the business profile idempotently and returns the active profile. It does not create a company or grant membership.
+
+Frontend example:
+
+```ts
+await fetch(`${API_URL}/api/profile/bootstrap`, {
+  method: "POST",
+  credentials: "include"
+});
+```
+
+Call this once after sign-up or sign-in, before loading companies or other business resources.
 
 ## Frontend integration, CORS and browser sessions
 
