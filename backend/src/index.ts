@@ -50,7 +50,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
     // Custom cookie-authenticated POST routes call auth.api directly, so enforce
     // the configured browser origin here rather than relying on auth.handler.
-    if (request.method === "POST" && requestOrigin !== env.APP_ORIGIN) {
+    if (!url.pathname.startsWith("/api/auth/") &&
+        request.method === "POST" &&
+        requestOrigin !== env.APP_ORIGIN) {
       return json({ error: "untrusted_origin" }, 403);
     }
 
