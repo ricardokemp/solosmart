@@ -2,7 +2,7 @@
 
 ## Important status
 
-This is the first implementation of the onboarding flow. It has been committed, but it has not yet been installed, type-checked, deployed, or tested against a live Turso database.
+This is the first implementation of the onboarding flow. GitHub Actions has successfully installed dependencies, type-checked the backend, and built the Worker bundle. Local migration integrity tests are being added to CI. The Worker has not been deployed, and authentication and authorization have not yet been tested against a live Turso database.
 
 ## Database prerequisites
 
