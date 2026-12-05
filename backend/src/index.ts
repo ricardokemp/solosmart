@@ -24,6 +24,13 @@ function normalizeCompanyName(value: unknown): string | null {
 
 async function handleRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const requestOrigin = request.headers.get("Origin");
+
+    // Custom cookie-authenticated POST routes call auth.api directly, so enforce
+    // the configured browser origin here rather than relying on auth.handler.
+    if (request.method === "POST" && requestOrigin && requestOrigin !== env.APP_ORIGIN) {
+      return json({ error: "untrusted_origin" }, 403);
+    }
 
     if (request.method === "OPTIONS") {
       if (request.headers.get("Origin") !== env.APP_ORIGIN) {
