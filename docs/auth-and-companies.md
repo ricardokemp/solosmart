@@ -178,3 +178,22 @@ Example:
 ```
 
 Coordinates are validated for latitude and longitude ranges. The point code must be unique within the campaign. Owner, admin, agronomist, and field_operator members can add points.
+
+## Frontend integration, CORS and browser sessions
+
+The Worker allows credentialed browser requests only from the exact `APP_ORIGIN` configured in its environment. Preflight requests are answered with `OPTIONS`; requests with a different browser origin are rejected for state-changing API routes.
+
+When calling the API from the frontend, include browser credentials so the Better Auth session cookie is sent:
+
+```ts
+const response = await fetch(`${API_URL}/api/companies`, {
+  method: "GET",
+  credentials: "include"
+});
+```
+
+For JSON mutations, also send `Content-Type: application/json` and `credentials: "include"`.
+
+**Production deployment warning:** CORS permission alone does not make cross-site cookies work. Better Auth uses `SameSite=Lax` by default. Prefer deploying the frontend and API on the same site under controlled domains, for example `app.example.com` and `api.example.com`. If they must be on different sites, cookie policy and browser third-party-cookie restrictions need a deliberate deployment decision and real-browser testing. Do not disable CSRF protections to work around cookie problems.
+
+Set `APP_ORIGIN` to the exact frontend origin, including protocol and port where applicable. Do not use a wildcard origin when credentials are enabled.
