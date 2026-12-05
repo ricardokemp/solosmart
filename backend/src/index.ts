@@ -262,6 +262,165 @@ export default {
       }
     }
 
+    const fieldsMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/properties\/([^/]+)\/fields$/);
+    if (fieldsMatch && (request.method === "GET" || request.method === "POST")) {
+      const [, companyId, propertyId] = fieldsMatch;
+      const { auth, client } = createAuth(env);
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
+
+        const profileResult = await client.execute({
+          sql: "SELECT id FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
+          args: [session.user.id]
+        });
+        const profile = profileResult.rows[0];
+        if (!profile) return json({ error: "user_profile_not_found" }, 403);
+
+        const membershipResult = await client.execute({
+          sql: "SELECT role FROM company_memberships WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1",
+          args: [companyId, profile.id]
+        });
+        const membership = membershipResult.rows[0];
+        if (!membership) return json({ error: "company_access_denied" }, 403);
+
+        const propertyResult = await client.execute({
+          sql: "SELECT id FROM properties WHERE id = ? AND company_id = ? AND status = 'active' LIMIT 1",
+          args: [propertyId, companyId]
+        });
+        if (!propertyResult.rows.length) return json({ error: "property_not_found" }, 404);
+
+        if (request.method === "GET") {
+          const result = await client.execute({
+            sql: `SELECT id, name, code, area_ha, notes, status, created_at
+                  FROM fields WHERE company_id = ? AND property_id = ? AND status != 'archived'
+                  ORDER BY name COLLATE NOCASE`,
+            args: [companyId, propertyId]
+          });
+          return json({ fields: result.rows });
+        }
+
+        if (!["owner", "admin", "agronomist"].includes(String(membership.role))) {
+          return json({ error: "insufficient_permissions" }, 403);
+        }
+
+        let body: unknown;
+        try { body = await request.json(); }
+        catch { return json({ error: "invalid_json" }, 400); }
+
+        const input = body as { name?: unknown; code?: unknown; area_ha?: unknown; notes?: unknown } | null;
+        const name = normalizeCompanyName(input?.name);
+        if (!name) return json({ error: "invalid_field_name" }, 400);
+        const area = input?.area_ha;
+        if (area !== undefined && area !== null &&
+            (typeof area !== "number" || !Number.isFinite(area) || area < 0)) {
+          return json({ error: "invalid_area_ha" }, 400);
+        }
+
+        const fieldId = crypto.randomUUID();
+        await client.execute({
+          sql: `INSERT INTO fields (id, company_id, property_id, name, code, area_ha, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          args: [
+            fieldId, companyId, propertyId, name,
+            typeof input?.code === "string" ? input.code.trim().slice(0, 60) : null,
+            area ?? null,
+            typeof input?.notes === "string" ? input.notes.trim().slice(0, 2000) : null
+          ]
+        });
+        return json({ field: { id: fieldId, company_id: companyId, property_id: propertyId, name, area_ha: area ?? null } }, 201);
+      } catch {
+        return json({ error: "field_operation_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
+    const campaignsMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/campaigns$/);
+    if (campaignsMatch && (request.method === "GET" || request.method === "POST")) {
+      const companyId = campaignsMatch[1];
+      const { auth, client } = createAuth(env);
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
+
+        const profileResult = await client.execute({
+          sql: "SELECT id FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
+          args: [session.user.id]
+        });
+        const profile = profileResult.rows[0];
+        if (!profile) return json({ error: "user_profile_not_found" }, 403);
+
+        const membershipResult = await client.execute({
+          sql: "SELECT role FROM company_memberships WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1",
+          args: [companyId, profile.id]
+        });
+        const membership = membershipResult.rows[0];
+        if (!membership) return json({ error: "company_access_denied" }, 403);
+
+        if (request.method === "GET") {
+          const result = await client.execute({
+            sql: `SELECT id, property_id, field_id, name, campaign_type, planned_date,
+                         started_at, completed_at, status, notes, created_at
+                  FROM sampling_campaigns WHERE company_id = ?
+                  ORDER BY planned_date DESC, created_at DESC`,
+            args: [companyId]
+          });
+          return json({ campaigns: result.rows });
+        }
+
+        if (!["owner", "admin", "agronomist"].includes(String(membership.role))) {
+          return json({ error: "insufficient_permissions" }, 403);
+        }
+
+        let body: unknown;
+        try { body = await request.json(); }
+        catch { return json({ error: "invalid_json" }, 400); }
+
+        const input = body as {
+          property_id?: unknown; field_id?: unknown; name?: unknown;
+          campaign_type?: unknown; planned_date?: unknown; notes?: unknown;
+        } | null;
+        const name = normalizeCompanyName(input?.name);
+        const propertyId = typeof input?.property_id === "string" ? input.property_id : "";
+        if (!name || !propertyId) return json({ error: "invalid_campaign_data" }, 400);
+
+        const property = await client.execute({
+          sql: "SELECT id FROM properties WHERE id = ? AND company_id = ? AND status = 'active' LIMIT 1",
+          args: [propertyId, companyId]
+        });
+        if (!property.rows.length) return json({ error: "property_not_found" }, 404);
+
+        const fieldId = typeof input?.field_id === "string" && input.field_id.trim() ? input.field_id.trim() : null;
+        if (fieldId) {
+          const field = await client.execute({
+            sql: "SELECT id FROM fields WHERE id = ? AND company_id = ? AND property_id = ? AND status = 'active' LIMIT 1",
+            args: [fieldId, companyId, propertyId]
+          });
+          if (!field.rows.length) return json({ error: "field_not_found" }, 404);
+        }
+
+        const plannedDate = typeof input?.planned_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.planned_date)
+          ? input.planned_date : null;
+        const campaignType = typeof input?.campaign_type === "string" ? input.campaign_type.trim().slice(0, 60) : "soil_sampling";
+        const campaignId = crypto.randomUUID();
+        await client.execute({
+          sql: `INSERT INTO sampling_campaigns
+                (id, company_id, property_id, field_id, name, campaign_type, planned_date, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          args: [campaignId, companyId, propertyId, fieldId, name, campaignType || "soil_sampling", plannedDate,
+            typeof input?.notes === "string" ? input.notes.trim().slice(0, 2000) : null]
+        });
+        return json({
+          campaign: { id: campaignId, company_id: companyId, property_id: propertyId, field_id: fieldId, name, campaign_type: campaignType || "soil_sampling", planned_date: plannedDate, status: "planned" }
+        }, 201);
+      } catch {
+        return json({ error: "campaign_operation_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
     return json({ error: "not_found" }, 404);
   }
 };
