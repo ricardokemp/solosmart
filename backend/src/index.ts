@@ -44,6 +44,17 @@ async function ensureUserProfile(
   return result.rows[0] ?? null;
 }
 
+async function getUserProfile(
+  client: ReturnType<typeof createClient>,
+  authUserId: string
+) {
+  const result = await client.execute({
+    sql: "SELECT id, full_name, email, status FROM users WHERE auth_user_id = ? AND status = 'active' LIMIT 1",
+    args: [authUserId]
+  });
+  return result.rows[0] ?? null;
+}
+
 async function handleRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const requestOrigin = request.headers.get("Origin");
@@ -100,6 +111,27 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
     }
 
+    if (request.method === "POST" && url.pathname === "/api/profile/bootstrap") {
+      const { auth, client } = createAuth(env);
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
+
+        const profile = await ensureUserProfile(client, {
+          id: session.user.id,
+          name: session.user.name,
+          email: session.user.email
+        });
+        if (!profile) return json({ error: "user_profile_not_found" }, 403);
+
+        return json({ profile });
+      } catch {
+        return json({ error: "profile_bootstrap_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
     if (url.pathname === "/api/companies" && (request.method === "GET" || request.method === "POST")) {
       const { auth, client: authClient } = createAuth(env);
       try {
@@ -110,11 +142,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
         const db = authClient;
 
-        const profile = await ensureUserProfile(db, {
-          id: session.user.id,
-          name: session.user.name,
-          email: session.user.email
-        });
+        const profile = await getUserProfile(db, session.user.id);
         if (!profile) {
           return json({ error: "user_profile_not_found" }, 403);
         }
@@ -187,11 +215,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
           return json({ error: "unauthorized" }, 401);
         }
 
-        const profile = await ensureUserProfile(client, {
-          id: session.user.id,
-          name: session.user.name,
-          email: session.user.email
-        });
+        const profile = await getUserProfile(client, session.user.id);
         if (!profile) {
           return json({ error: "user_profile_not_found" }, 403);
         }
@@ -308,11 +332,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         const session = await auth.api.getSession({ headers: request.headers });
         if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
 
-        const profile = await ensureUserProfile(client, {
-          id: session.user.id,
-          name: session.user.name,
-          email: session.user.email
-        });
+        const profile = await getUserProfile(client, session.user.id);
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
@@ -384,11 +404,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         const session = await auth.api.getSession({ headers: request.headers });
         if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
 
-        const profile = await ensureUserProfile(client, {
-          id: session.user.id,
-          name: session.user.name,
-          email: session.user.email
-        });
+        const profile = await getUserProfile(client, session.user.id);
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
@@ -471,11 +487,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         const session = await auth.api.getSession({ headers: request.headers });
         if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
 
-        const profile = await ensureUserProfile(client, {
-          id: session.user.id,
-          name: session.user.name,
-          email: session.user.email
-        });
+        const profile = await getUserProfile(client, session.user.id);
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membershipResult = await client.execute({
