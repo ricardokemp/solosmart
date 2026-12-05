@@ -1,8 +1,7 @@
 import { createClient } from "@libsql/client/web";
+import { createAuth, type AuthEnv } from "./auth";
 
-interface Env {
-  TURSO_DATABASE_URL: string;
-  TURSO_AUTH_TOKEN: string;
+interface Env extends AuthEnv {
   APP_ENV?: string;
 }
 
@@ -19,6 +18,15 @@ function json(data: unknown, status = 200): Response {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname.startsWith("/api/auth/")) {
+      const { auth, client } = createAuth(env);
+      try {
+        return await auth.handler(request);
+      } finally {
+        client.close();
+      }
+    }
 
     if (request.method === "GET" && url.pathname === "/api/health") {
       return json({
