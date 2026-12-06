@@ -15,7 +15,7 @@ const SoloSmart = (function () {
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1"
       ? "http://localhost:8787"
-      : "https://solosmart-api.SEUDOMINIO.workers.dev"; // <-- ajustar após deploy
+      : "https://solosmart-api.kemp-ricardo.workers.dev"; // <-- ajustar após deploy
 
   const CHAVE_USUARIO = "solosmart_usuario";
 
