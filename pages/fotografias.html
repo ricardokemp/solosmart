@@ -3,118 +3,170 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#123c2b">
+  <meta name="theme-color" content="#071b13">
   <meta name="description" content="Gerencie as fotografias vinculadas às amostras no SoloSmart.">
   <title>Fotografias | SoloSmart</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --verde: #237b4c;
-      --verde-escuro: #102f25;
-      --verde-claro: #eaf5ec;
-      --lima: #b8e58c;
-      --fundo: #f7faf7;
-      --branco: #ffffff;
-      --texto: #1b2c23;
-      --cinza: #66756c;
-      --borda: #dce6de;
-      --vermelho: #a12d2d;
-      --vermelho-claro: #fff0f0;
-      --sombra: 0 6px 22px rgba(28, 65, 43, .055);
-      --sidebar-w: 258px;
-      --header-h: 70px;
+      --forest: #123c29;
+      --green: #22c55e;
+      --green-highlight: #45d483;
+      --lime: #a3e635;
+      --background: #071b13;
+      --surface: rgba(15,43,29,.82);
+      --text: #e5f3e9;
+      --text-secondary: #a0b8a8;
+      --text-muted: #81998a;
+      --border: rgba(116,190,139,.13);
+      --border-strong: rgba(116,190,139,.23);
+      --danger: #ff8585;
+      --sidebar-width: 258px;
+      --header-height: 68px;
+      --radius-lg: 18px;
+      --shadow-card: 0 14px 38px rgba(0,0,0,.18);
+      --shadow-hover: 0 19px 45px rgba(0,0,0,.27);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html {
+      min-height: 100%;
       scroll-behavior: smooth;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--fundo);
-      color: var(--texto);
-      font-family: 'DM Sans', Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 5%,rgba(34,197,94,.13),transparent 34%),
+        radial-gradient(ellipse at 90% 85%,rgba(163,230,53,.055),transparent 32%),
+        #071b13;
+      color: var(--text);
+      font-family: "DM Sans",sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    button, input, select {
-      font: inherit;
+    button,input,select { font: inherit; }
+
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
+      outline: 3px solid rgba(34,197,94,.55);
+      outline-offset: 3px;
     }
 
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible,
-    select:focus-visible {
-      outline: 3px solid rgba(35, 123, 76, .25);
-      outline-offset: 2px;
+    [hidden] { display: none !important; }
+
+    @keyframes lineFlow {
+      from { background-position: 0 0; }
+      to { background-position: 200% 0; }
     }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(.9); opacity: .8; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* CABEÇALHO */
 
     .topbar {
       position: fixed;
       inset: 0 0 auto;
-      height: var(--header-h);
-      background: var(--branco);
-      border-bottom: 1px solid var(--borda);
+      z-index: 50;
+      height: var(--header-height);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 24px;
-      z-index: 50;
-      box-shadow: 0 2px 12px rgba(28, 65, 43, .035);
+      padding: 0 28px;
+      background: rgba(7,27,19,.86);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 5px 25px rgba(0,0,0,.17);
+      backdrop-filter: blur(20px) saturate(145%);
     }
 
-    .marca {
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg,transparent,rgba(163,230,53,.65),transparent);
+      background-size: 200% 100%;
+      animation: lineFlow 5s linear infinite;
+      pointer-events: none;
+    }
+
+    .topbar-marca,.marca {
       display: flex;
       align-items: center;
-      gap: 12px;
-      color: var(--verde-escuro);
-      font-family: 'Manrope', sans-serif;
-      font-size: 19px;
-      font-weight: 800;
     }
 
-    .simbolo {
-      width: 39px;
-      height: 39px;
+    .topbar-marca { gap: 13px; }
+
+    .marca {
+      gap: 11px;
+      color: #f0fff3;
+      font-family: "Manrope",sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.6px;
+      text-decoration: none;
+    }
+
+    .marca-simbolo {
+      width: 41px;
+      height: 41px;
       display: grid;
       place-items: center;
-      border-radius: 11px;
-      background: var(--verde);
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: linear-gradient(135deg,#22c55e,#15803d);
       color: white;
-      font-size: 20px;
+      font-size: 22px;
+      box-shadow: 0 6px 20px rgba(34,197,94,.25);
+      transition: transform .25s ease;
+    }
+
+    .marca:hover .marca-simbolo {
+      transform: rotate(-7deg) scale(1.05);
     }
 
     .menu-toggle {
       display: none;
-      padding: 6px;
-      border: 0;
-      background: transparent;
-      color: var(--verde-escuro);
-      font-size: 23px;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(34,197,94,.09);
+      color: var(--green-highlight);
+      font-size: 20px;
       cursor: pointer;
     }
 
     .topbar-acoes {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
     }
 
     .usuario-topo {
       display: flex;
       align-items: center;
       gap: 10px;
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 13px;
       font-weight: 600;
+      min-width: 0;
     }
 
     .avatar {
@@ -122,18 +174,28 @@
       height: 36px;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(163,230,53,.2);
       border-radius: 50%;
-      background: var(--verde-claro);
-      color: var(--verde);
+      background: linear-gradient(135deg,#22c55e,#15803d);
+      color: #fff;
       font-weight: 800;
     }
 
+    .nome-topo {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .botao-sair {
+      min-height: 38px;
       padding: 9px 15px;
-      border: 1px solid #f1cccc;
+      border: 1px solid rgba(255,133,133,.2);
       border-radius: 9px;
-      background: var(--vermelho-claro);
-      color: var(--vermelho);
+      background: rgba(150,48,48,.13);
+      color: #ff9999;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -141,104 +203,166 @@
     }
 
     .botao-sair:hover {
-      background: #ffe2e2;
+      background: rgba(180,55,55,.24);
+      transform: translateY(-1px);
     }
+
+    /* MENU LATERAL */
 
     .sidebar {
       position: fixed;
-      top: var(--header-h);
+      top: var(--header-height);
       left: 0;
       bottom: 0;
-      width: var(--sidebar-w);
-      padding: 24px 0;
-      overflow-y: auto;
-      background: var(--branco);
-      border-right: 1px solid var(--borda);
       z-index: 40;
-      transition: transform .25s ease;
+      width: var(--sidebar-width);
+      padding: 25px 0;
+      overflow-y: auto;
+      background: rgba(8,29,20,.92);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      transition: transform .3s ease;
     }
 
     .sidebar-secao {
-      padding: 0 22px;
-      margin: 0 0 9px;
-      color: var(--cinza);
+      margin: 0 0 10px;
+      padding: 0 23px;
+      color: #718d7a;
       font-size: 10px;
       font-weight: 800;
+      letter-spacing: 1.1px;
       text-transform: uppercase;
-      letter-spacing: 1px;
     }
 
     .sidebar nav {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      margin-bottom: 24px;
+      gap: 4px;
+      margin-bottom: 25px;
     }
 
     .sidebar a {
+      position: relative;
+      min-height: 44px;
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 11px 20px;
-      border-left: 3px solid transparent;
-      color: var(--texto);
-      text-decoration: none;
+      margin: 0 10px;
+      padding: 11px 22px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #a4b9aa;
       font-size: 13px;
       font-weight: 600;
-      transition: .18s ease;
+      text-decoration: none;
+      transition: .2s ease;
     }
 
     .sidebar a:hover {
-      background: #f5f9f5;
-      color: var(--verde-escuro);
+      background: rgba(34,197,94,.09);
+      color: #d9f8df;
+      transform: translateX(3px);
     }
 
     .sidebar a.ativo {
-      background: var(--verde-claro);
-      border-left-color: var(--verde);
-      color: var(--verde-escuro);
+      background: linear-gradient(110deg,rgba(34,197,94,.15),rgba(163,230,53,.05));
+      border-color: rgba(116,190,139,.35);
+      color: #b7f7c8;
+      font-weight: 800;
+      box-shadow: inset 3px 0 0 #4ade80;
     }
 
-    .sidebar a .icone {
+    .sidebar a.ativo::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      animation: pulseGlow 2s infinite alternate;
+    }
+
+    .sidebar .icone {
       width: 22px;
-      text-align: center;
-      font-size: 17px;
+      height: 22px;
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
+      font-size: 16px;
     }
 
     .overlay {
       display: none;
       position: fixed;
-      inset: var(--header-h) 0 0;
-      background: rgba(12, 32, 21, .38);
+      inset: var(--header-height) 0 0;
       z-index: 39;
+      background: rgba(0,0,0,.58);
+      backdrop-filter: blur(3px);
     }
 
+    .overlay.ativo { display: block; }
+
+    /* CONTEÚDO */
+
     .conteudo {
-      min-height: calc(100vh - var(--header-h));
-      margin-left: var(--sidebar-w);
-      margin-top: var(--header-h);
+      min-height: calc(100vh - var(--header-height));
+      margin-top: var(--header-height);
+      margin-left: var(--sidebar-width);
       padding: 34px 36px 60px;
     }
 
-    .pagina-titulo {
-      margin-bottom: 28px;
+    .conteudo-inner {
+      width: 100%;
+      max-width: 1450px;
+      margin: 0 auto;
+      animation: fadeUp .55s ease both;
+    }
+
+    .pagina-titulo { margin-bottom: 28px; }
+
+    .titulo-identificador {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      color: var(--lime);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.25px;
+      text-transform: uppercase;
+    }
+
+    .titulo-identificador::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(34,197,94,.6);
     }
 
     .pagina-titulo h1 {
       margin: 0 0 7px;
-      color: var(--verde-escuro);
-      font-family: 'Manrope', sans-serif;
-      font-size: 27px;
+      font-family: "Manrope",sans-serif;
+      font-size: clamp(26px,3vw,30px);
       font-weight: 800;
-      letter-spacing: -.7px;
+      letter-spacing: -1px;
+      line-height: 1.25;
+      background: linear-gradient(110deg,#f0fff2 10%,#8ce8a7 55%,#a3e635 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .pagina-titulo p {
       margin: 0;
-      color: var(--cinza);
-      font-size: 14px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.65;
     }
+
+    /* MENSAGENS */
 
     .mensagem {
       display: none;
@@ -247,58 +371,100 @@
       border: 1px solid transparent;
       border-radius: 10px;
       font-size: 13px;
-      font-weight: 600;
       line-height: 1.5;
     }
 
     .mensagem.sucesso {
       display: block;
-      background: #edf8ef;
-      border-color: #cce8d1;
-      color: #205d38;
+      background: rgba(34,197,94,.1);
+      border-color: rgba(34,197,94,.3);
+      color: #a3e6b4;
     }
 
     .mensagem.erro {
       display: block;
-      background: var(--vermelho-claro);
-      border-color: #f1cccc;
-      color: var(--vermelho);
+      background: rgba(220,38,38,.1);
+      border-color: rgba(220,38,38,.3);
+      color: #fca5a5;
     }
 
+    /* CARTÕES */
+
     .cartao {
-      padding: 25px;
+      position: relative;
       margin-bottom: 25px;
-      background: var(--branco);
-      border: 1px solid var(--borda);
-      border-radius: 15px;
-      box-shadow: var(--sombra);
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg,rgba(16,49,34,.88),rgba(9,32,22,.90));
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .3s,border-color .3s;
+      animation: fadeUp .6s ease both;
+    }
+
+    .cartao:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
     }
 
     .cartao-cabecalho {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 22px;
+      gap: 15px;
+      margin-bottom: 23px;
     }
 
-    .cartao-titulo {
-      margin: 0;
-      color: var(--verde-escuro);
-      font-family: 'Manrope', sans-serif;
+    .cartao-titulo-grupo {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .cartao-icone {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: linear-gradient(145deg,rgba(34,197,94,.20),rgba(163,230,53,.09));
+      color: var(--lime);
+      font-size: 19px;
+    }
+
+    .cartao h2 {
+      margin: 1px 0 5px;
+      color: #e4f6e9;
+      font-family: "Manrope",sans-serif;
       font-size: 17px;
       font-weight: 800;
     }
 
     .cartao-descricao {
-      margin: 5px 0 0;
-      color: var(--cinza);
+      margin: 0;
+      color: var(--text-secondary);
       font-size: 12px;
+      line-height: 1.5;
     }
+
+    .etiqueta-formulario {
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: rgba(34,197,94,.10);
+      color: #a3e6b4;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid rgba(34,197,94,.26);
+    }
+
+    /* FORMULÁRIO */
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2,minmax(0,1fr));
       gap: 18px;
       align-items: end;
     }
@@ -306,51 +472,61 @@
     .campo {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
     }
 
     .campo label {
-      color: var(--texto);
-      font-size: 12px;
+      color: var(--text-secondary);
+      font-size: 11px;
       font-weight: 700;
     }
+
+    .obrigatorio { color: var(--danger); }
 
     .campo input[type="text"],
     .campo select {
       width: 100%;
-      min-height: 44px;
-      padding: 11px 13px;
-      border: 1px solid var(--borda);
+      min-width: 0;
+      height: 45px;
+      padding: 0 13px;
+      border: 1px solid var(--border);
       border-radius: 9px;
-      background: #fff;
-      color: var(--texto);
+      outline: none;
+      background: rgba(5,26,17,.42);
+      color: var(--text);
       font-size: 13px;
-      transition: border-color .18s, box-shadow .18s;
+      transition: border-color .18s,box-shadow .18s;
     }
+
+    .campo select option {
+      background: #0b2419;
+      color: var(--text);
+    }
+
+    .campo input::placeholder { color: var(--text-muted); }
 
     .campo input:focus,
     .campo select:focus {
-      outline: none;
-      border-color: var(--verde);
-      box-shadow: 0 0 0 3px rgba(35, 123, 76, .09);
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.15);
     }
 
     .campo select:disabled,
     .campo input:disabled {
-      background: #f3f5f3;
-      color: #929d95;
+      background: rgba(255,255,255,.05);
+      color: var(--text-muted);
       cursor: not-allowed;
     }
 
     .campo input[type="file"] {
       width: 100%;
-      min-height: 44px;
+      min-height: 45px;
       padding: 9px;
-      border: 1px dashed var(--verde);
+      border: 1px dashed var(--green);
       border-radius: 9px;
-      background: var(--verde-claro);
-      color: var(--texto);
+      background: rgba(34,197,94,.05);
+      color: var(--text);
       font-size: 12px;
       cursor: pointer;
     }
@@ -360,9 +536,7 @@
       cursor: not-allowed;
     }
 
-    .campo-amostra {
-      grid-column: 1 / -1;
-    }
+    .campo-amostra { grid-column: 1 / -1; }
 
     .campo-botao {
       display: flex;
@@ -371,46 +545,51 @@
 
     .btn {
       width: 100%;
-      min-height: 44px;
-      padding: 11px 22px;
+      min-height: 45px;
+      padding: 0 19px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       border: 0;
       border-radius: 9px;
-      background: var(--verde);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
+      background: linear-gradient(135deg,var(--lime),var(--green));
+      color: #0b2b1b;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
-      transition: background .18s, transform .18s;
+      box-shadow: 0 4px 15px rgba(34,197,94,.2);
+      transition: transform .18s,box-shadow .18s;
     }
 
     .btn:hover:not(:disabled) {
-      background: var(--verde-escuro);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(34,197,94,.3);
     }
 
     .btn:disabled {
       opacity: .65;
       cursor: not-allowed;
+      transform: none;
     }
 
     .ajuda-campo {
       margin: 6px 0 0;
-      color: var(--cinza);
+      color: var(--text-muted);
       font-size: 11px;
       line-height: 1.5;
     }
 
+    /* GALERIA */
+
     .galeria-secao {
       margin-top: 30px;
+      animation: fadeUp .7s ease both;
     }
 
     .galeria {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fill,minmax(230px,1fr));
       gap: 20px;
     }
 
@@ -419,16 +598,17 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      background: var(--branco);
-      border: 1px solid var(--borda);
+      background: linear-gradient(145deg,rgba(20,57,39,.70),rgba(7,30,20,.75));
+      border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 4px 14px rgba(28, 65, 43, .045);
-      transition: transform .2s ease, box-shadow .2s ease;
+      box-shadow: var(--shadow-card);
+      transition: transform .2s ease,box-shadow .2s ease,border-color .2s;
     }
 
     .foto-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 9px 22px rgba(28, 65, 43, .09);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-strong);
     }
 
     .foto-imagem-container {
@@ -436,7 +616,7 @@
       width: 100%;
       height: 185px;
       overflow: hidden;
-      background: #edf1ed;
+      background: #0b2419;
     }
 
     .foto-img {
@@ -447,9 +627,7 @@
       transition: transform .3s ease;
     }
 
-    .foto-card:hover .foto-img {
-      transform: scale(1.035);
-    }
+    .foto-card:hover .foto-img { transform: scale(1.04); }
 
     .foto-imagem-erro {
       width: 100%;
@@ -459,14 +637,12 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 12px;
       text-align: center;
     }
 
-    .foto-imagem-erro span {
-      font-size: 28px;
-    }
+    .foto-imagem-erro span { font-size: 28px; }
 
     .foto-info {
       flex: 1;
@@ -477,13 +653,14 @@
     }
 
     .foto-info strong {
-      color: var(--verde-escuro);
+      color: #e2f8e7;
       font-size: 14px;
       font-weight: 800;
+      overflow-wrap: anywhere;
     }
 
     .foto-info span {
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 11px;
       line-height: 1.5;
       overflow-wrap: anywhere;
@@ -491,15 +668,15 @@
 
     .foto-observacao {
       padding-top: 7px;
-      border-top: 1px solid #edf1ed;
-      color: var(--texto) !important;
+      border-top: 1px solid var(--border);
+      color: var(--text) !important;
     }
 
     .foto-acoes {
       display: flex;
       gap: 9px;
       padding: 12px 14px;
-      border-top: 1px solid var(--borda);
+      border-top: 1px solid var(--border);
     }
 
     .btn-acao {
@@ -509,7 +686,6 @@
       align-items: center;
       justify-content: center;
       padding: 8px 10px;
-      border: 0;
       border-radius: 7px;
       font-size: 11px;
       font-weight: 700;
@@ -517,35 +693,20 @@
       text-decoration: none;
       cursor: pointer;
       transition: .18s ease;
+      border: 1px solid transparent;
     }
 
     .btn-abrir {
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
+      background: rgba(34,197,94,.1);
+      color: #a3e6b4;
+      border-color: rgba(34,197,94,.2);
     }
 
-    .btn-abrir:hover {
-      background: #dceee0;
-    }
+    .btn-abrir:hover { background: rgba(34,197,94,.2); }
 
-    .btn-excluir {
-      background: var(--vermelho-claro);
-      color: var(--vermelho);
-    }
-
-    .btn-excluir:hover:not(:disabled) {
-      background: #ffe2e2;
-    }
-
-    .btn-excluir:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
-
-    .loading,
-    .estado-vazio {
+    .loading,.estado-vazio {
       padding: 40px 20px;
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 13px;
       text-align: center;
     }
@@ -553,176 +714,98 @@
     .estado-vazio strong {
       display: block;
       margin-bottom: 7px;
-      color: var(--texto);
-      font-size: 14px;
+      color: #e4f6e9;
+      font-family: "Manrope",sans-serif;
+      font-size: 15px;
     }
 
     .estado-vazio-icone {
       display: block;
       margin-bottom: 12px;
       font-size: 30px;
+      color: var(--lime);
     }
 
     .contador-fotos {
       margin: 18px 0 0;
-      color: var(--cinza);
+      color: var(--text-muted);
       font-size: 11px;
     }
 
     .btn-tentar-novamente {
       margin-top: 14px;
       padding: 9px 15px;
-      border: 1px solid var(--borda);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      background: var(--branco);
-      color: var(--verde-escuro);
+      background: rgba(16,49,34,.6);
+      color: var(--green-highlight);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .btn-tentar-novamente:hover {
-      background: var(--verde-claro);
+      background: rgba(34,197,94,.15);
+      border-color: var(--border-strong);
     }
 
-    [hidden] {
-      display: none !important;
+    /* RESPONSIVIDADE */
+
+    @media (max-width:1100px) {
+      .galeria { grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); }
     }
 
-    @media (max-width: 1100px) {
-      .galeria {
-        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      }
-    }
-
-    @media (max-width: 900px) {
-      .menu-toggle {
-        display: block;
-      }
-
+    @media (max-width:900px) {
+      .menu-toggle { display: grid; }
+      .topbar { padding: 0 16px; }
       .sidebar {
         transform: translateX(-100%);
+        box-shadow: 12px 0 30px rgba(0,0,0,.28);
       }
-
-      .sidebar.aberta {
-        transform: translateX(0);
-      }
-
-      .overlay.ativo {
-        display: block;
-      }
-
-      .conteudo {
-        margin-left: 0;
-        padding: 28px 22px 50px;
-      }
+      .sidebar.aberta { transform: translateX(0); }
+      .conteudo { margin-left: 0; padding: 26px 20px 50px; }
     }
 
-    @media (max-width: 600px) {
-      :root {
-        --header-h: 64px;
+    @media (max-width:600px) {
+      :root { --header-height: 64px; }
+      .topbar { padding: 0 14px; }
+      .marca { gap: 8px; font-size: 17px; }
+      .marca-simbolo {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        font-size: 20px;
       }
-
-      .topbar {
-        padding: 0 14px;
-      }
-
-      .marca {
-        gap: 8px;
-        font-size: 17px;
-      }
-
-      .simbolo {
-        width: 34px;
-        height: 34px;
-      }
-
-      .topbar-acoes {
-        gap: 9px;
-      }
-
-      .usuario-topo {
-        gap: 7px;
-      }
-
-      .nome-topo {
-        display: none;
-      }
-
-      .botao-sair {
-        padding: 8px 10px;
-        font-size: 12px;
-      }
-
-      .conteudo {
-        padding: 24px 15px 40px;
-      }
-
-      .pagina-titulo h1 {
-        font-size: 23px;
-      }
-
-      .pagina-titulo p {
-        font-size: 13px;
-        line-height: 1.5;
-      }
-
-      .cartao {
-        padding: 19px 15px;
-        border-radius: 12px;
-      }
-
-      .form-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-
-      .campo-amostra {
-        grid-column: auto;
-      }
-
-      .galeria {
-        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-        gap: 12px;
-      }
-
-      .foto-imagem-container {
-        height: 145px;
-      }
-
-      .foto-info {
-        padding: 12px;
-      }
-
-      .foto-acoes {
-        padding: 10px;
-        gap: 6px;
-      }
-
-      .btn-acao {
-        padding: 8px 5px;
-        font-size: 10px;
-      }
+      .topbar-acoes { gap: 9px; }
+      .avatar { width: 33px; height: 33px; }
+      .nome-topo { display: none; }
+      .botao-sair { min-height: 35px; padding: 7px 10px; font-size: 11px; }
+      .conteudo { padding: 22px 14px 40px; }
+      .pagina-titulo h1 { font-size: 24px; }
+      .pagina-titulo p { font-size: 12px; }
+      .cartao { padding: 18px 15px; }
+      .cartao-cabecalho { flex-direction: column; gap: 10px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .campo-amostra { grid-column: auto; }
+      .galeria { grid-template-columns: repeat(auto-fill,minmax(155px,1fr)); gap: 12px; }
+      .foto-imagem-container { height: 145px; }
+      .foto-info { padding: 12px; }
+      .foto-acoes { padding: 10px; gap: 6px; }
+      .btn-acao { padding: 8px 5px; font-size: 10px; }
+      .etiqueta-formulario { display: none; }
     }
 
-    @media (max-width: 360px) {
-      .galeria {
-        grid-template-columns: 1fr;
-      }
-
-      .foto-imagem-container {
-        height: 190px;
-      }
+    @media (max-width:360px) {
+      .galeria { grid-template-columns: 1fr; }
+      .foto-imagem-container { height: 190px; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after {
         scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
@@ -731,18 +814,14 @@
 <body>
 
   <header class="topbar">
-    <div class="marca">
-      <button
-        class="menu-toggle"
-        id="menuToggle"
-        type="button"
-        aria-label="Abrir menu"
-        aria-expanded="false"
-        aria-controls="sidebar"
-      >☰</button>
+    <div class="topbar-marca">
+      <button class="menu-toggle" id="menuToggle" type="button"
+        aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
 
-      <div class="simbolo">🌱</div>
-      <span>SoloSmart</span>
+      <a href="painel.html" class="marca" aria-label="SoloSmart, painel principal">
+        <span class="marca-simbolo" aria-hidden="true">🌱</span>
+        <span>SoloSmart</span>
+      </a>
     </div>
 
     <div class="topbar-acoes">
@@ -750,197 +829,155 @@
         <div class="avatar" id="avatarTopo">?</div>
         <span class="nome-topo" id="nomeTopo">Carregando...</span>
       </div>
-
-      <button id="botaoSair" class="botao-sair" type="button">
-        Sair
-      </button>
+      <button id="botaoSair" class="botao-sair" type="button">Sair</button>
     </div>
   </header>
 
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
     <div class="sidebar-secao">Principal</div>
-
-    <nav aria-label="Navegação principal">
-      <a href="painel.html">
-        <span class="icone">📊</span>
-        Visão geral
-      </a>
-
-      <a href="propriedades.html">
-        <span class="icone">🌾</span>
-        Propriedades
-      </a>
-
-      <a href="talhoes.html">
-        <span class="icone">🔲</span>
-        Talhões
-      </a>
-
-      <a href="amostras.html">
-        <span class="icone">🧪</span>
-        Amostras
-      </a>
-
-      <a href="mapas.html">
-        <span class="icone">🗺️</span>
-        Mapas
-      </a>
+    <nav>
+      <a href="painel.html"><span class="icone">📊</span> Visão geral</a>
+      <a href="propriedades.html"><span class="icone">🌾</span> Propriedades</a>
+      <a href="talhoes.html"><span class="icone">🔲</span> Talhões</a>
+      <a href="amostras.html"><span class="icone">🧪</span> Amostras</a>
+      <a href="mapas.html"><span class="icone">🗺️</span> Mapas</a>
     </nav>
 
     <div class="sidebar-secao">Gestão</div>
-
-    <nav aria-label="Gestão">
-      <a href="campanhas.html">
-        <span class="icone">📋</span>
-        Campanhas
-      </a>
-
-      <a href="fotografias.html" class="ativo" aria-current="page">
-        <span class="icone">📷</span>
-        Fotografias
-      </a>
-
-      <a href="dispositivos-iot.html">
-        <span class="icone">📡</span>
-        Dispositivos IoT
-      </a>
-
-      <a href="relatorios.html">
-        <span class="icone">📈</span>
-        Relatórios
-      </a>
+    <nav>
+      <a href="campanhas.html"><span class="icone">📋</span> Campanhas</a>
+      <a href="fotografias.html" class="ativo" aria-current="page"><span class="icone">📷</span> Fotografias</a>
+      <a href="dispositivos-iot.html"><span class="icone">📡</span> Dispositivos IoT</a>
+      <a href="relatorios.html"><span class="icone">📈</span> Relatórios</a>
     </nav>
 
     <div class="sidebar-secao">Conta</div>
-
-    <nav aria-label="Conta">
-      <a href="meu-perfil.html">
-        <span class="icone">👤</span>
-        Meu perfil
-      </a>
-
-      <a href="empresa.html">
-        <span class="icone">🏢</span>
-        Empresa
-      </a>
-
-      <a href="configuracoes.html">
-        <span class="icone">⚙️</span>
-        Configurações
-      </a>
+    <nav>
+      <a href="meu-perfil.html"><span class="icone">👤</span> Meu perfil</a>
+      <a href="empresa.html"><span class="icone">🏢</span> Empresa</a>
+      <a href="configuracoes.html"><span class="icone">⚙️</span> Configurações</a>
     </nav>
   </aside>
 
   <div class="overlay" id="overlay"></div>
 
   <main class="conteudo">
-    <div class="pagina-titulo">
-      <h1>Fotografias</h1>
-      <p>Registre imagens do solo e das culturas vinculadas às amostras.</p>
-    </div>
+    <div class="conteudo-inner">
 
-    <div
-      id="mensagem"
-      class="mensagem"
-      role="status"
-      aria-live="polite"
-    ></div>
+      <header class="pagina-titulo">
+        <div class="titulo-identificador">Registros visuais</div>
+        <h1>Fotografias</h1>
+        <p>Registre imagens do solo e das culturas vinculadas às amostras.</p>
+      </header>
 
-    <section class="cartao" aria-labelledby="tituloNovaFoto">
-      <div class="cartao-cabecalho">
-        <div>
-          <h2 class="cartao-titulo" id="tituloNovaFoto">Nova Fotografia</h2>
-          <p class="cartao-descricao">
-            Selecione uma amostra e envie uma imagem.
-          </p>
-        </div>
-      </div>
+      <div id="mensagem" class="mensagem" role="status" aria-live="polite"></div>
 
-      <form id="formFoto" class="form-grid">
-        <div class="campo campo-amostra">
-          <label for="amostra">Amostra Vinculada *</label>
-          <select id="amostra" required disabled>
-            <option value="">Carregando amostras...</option>
-          </select>
+      <section class="cartao">
+        <div class="cartao-cabecalho">
+          <div class="cartao-titulo-grupo">
+            <div class="cartao-icone">📷</div>
+            <div>
+              <h2>Nova Fotografia</h2>
+              <p class="cartao-descricao">Selecione uma amostra e envie uma imagem.</p>
+            </div>
+          </div>
+          <span class="etiqueta-formulario">NOVO ENVIO</span>
         </div>
 
-        <div class="campo">
-          <label for="foto">Selecionar Imagem *</label>
-          <input
-            id="foto"
-            type="file"
-            accept="image/png,image/jpeg"
-            required
-            disabled
-          >
-          <p class="ajuda-campo">
-            Formatos aceitos: JPG e PNG. Tamanho máximo: 4 MB.
-          </p>
+        <form id="formFoto" class="form-grid">
+          <div class="campo campo-amostra">
+            <label for="amostra">Amostra Vinculada <span class="obrigatorio">*</span></label>
+            <select id="amostra" required disabled>
+              <option value="">Carregando amostras...</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="foto">Selecionar Imagem <span class="obrigatorio">*</span></label>
+            <input id="foto" type="file" accept="image/png,image/jpeg" required disabled>
+            <p class="ajuda-campo">Formatos aceitos: JPG e PNG. Tamanho máximo: 4 MB.</p>
+          </div>
+
+          <div class="campo">
+            <label for="observacoes">Observações</label>
+            <input id="observacoes" type="text" maxlength="500"
+              placeholder="Ex.: Perfil do solo" disabled>
+          </div>
+
+          <div class="campo-botao">
+            <button type="submit" id="btnSalvar" class="btn" disabled>
+              <span>＋</span> Enviar Fotografia
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="galeria-secao">
+        <div class="cartao-cabecalho">
+          <div class="cartao-titulo-grupo">
+            <div class="cartao-icone">🖼️</div>
+            <div>
+              <h2>Galeria de Fotografias</h2>
+              <p class="cartao-descricao">Imagens registradas nas amostras cadastradas.</p>
+            </div>
+          </div>
         </div>
 
-        <div class="campo">
-          <label for="observacoes">Observações</label>
-          <input
-            id="observacoes"
-            type="text"
-            maxlength="500"
-            placeholder="Ex.: Perfil do solo"
-            disabled
-          >
+        <div id="loadingGaleria" class="loading" role="status">
+          Carregando galeria...
         </div>
 
-        <div class="campo-botao">
-          <button type="submit" id="btnSalvar" class="btn" disabled>
-            <span>＋</span>
-            Enviar Fotografia
+        <div id="galeria" class="galeria" hidden></div>
+
+        <div id="vazioGaleria" class="estado-vazio" hidden>
+          <span class="estado-vazio-icone">📷</span>
+          <strong>Nenhuma fotografia cadastrada</strong>
+          <span>As imagens enviadas aparecerão aqui.</span>
+        </div>
+
+        <div id="erroGaleria" class="estado-vazio" hidden>
+          <span class="estado-vazio-icone">⚠️</span>
+          <strong>Não foi possível carregar a galeria</strong>
+          <span id="textoErroGaleria">Verifique sua conexão e tente novamente.</span>
+          <br>
+          <button id="btnTentarNovamente" class="btn-tentar-novamente" type="button">
+            Tentar novamente
           </button>
         </div>
-      </form>
-    </section>
 
-    <section class="galeria-secao" aria-labelledby="tituloGaleria">
-      <div class="cartao-cabecalho">
-        <div>
-          <h2 class="cartao-titulo" id="tituloGaleria">
-            Galeria de Fotografias
-          </h2>
-          <p class="cartao-descricao">
-            Imagens registradas nas amostras cadastradas.
-          </p>
-        </div>
-      </div>
+        <p id="contadorFotos" class="contador-fotos"></p>
+      </section>
 
-      <div id="loadingGaleria" class="loading" role="status">
-        Carregando galeria...
-      </div>
-
-      <div id="galeria" class="galeria" hidden></div>
-
-      <div id="vazioGaleria" class="estado-vazio" hidden>
-        <span class="estado-vazio-icone">📷</span>
-        <strong>Nenhuma fotografia cadastrada</strong>
-        <span>As imagens enviadas aparecerão aqui.</span>
-      </div>
-
-      <p id="contadorFotos" class="contador-fotos"></p>
-    </section>
+    </div>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="auth.js"></script>
-
   <script>
-    let idTokenAtual = "";
+    "use strict";
+
+    // =========================================================
+    // CONFIGURAÇÃO
+    // =========================================================
+
+    const API_URL = "http://localhost:8787";
+
+    const MAX_FILE_SIZE = 4 * 1024 * 1024;
+
+    let empresaAtualId = null;
     let listaAmostras = [];
-    let timerMensagem = null;
     let enviandoFoto = false;
     let carregandoGaleria = false;
+    let mensagemTimer = null;
+
+    // =========================================================
+    // ELEMENTOS
+    // =========================================================
 
     const elementoMensagem = document.getElementById("mensagem");
     const elementoGaleria = document.getElementById("galeria");
     const elementoVazio = document.getElementById("vazioGaleria");
     const elementoLoading = document.getElementById("loadingGaleria");
+    const elementoErroGaleria = document.getElementById("erroGaleria");
+    const textoErroGaleria = document.getElementById("textoErroGaleria");
     const contadorFotos = document.getElementById("contadorFotos");
 
     const selectAmostra = document.getElementById("amostra");
@@ -949,71 +986,106 @@
     const botaoSalvar = document.getElementById("btnSalvar");
     const formulario = document.getElementById("formFoto");
 
-    const sidebar = document.getElementById("sidebar");
-    const overlay = document.getElementById("overlay");
-    const menuToggle = document.getElementById("menuToggle");
+    // =========================================================
+    // API
+    // =========================================================
+
+    async function api(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+
+      if (options.body && !headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+      }
+
+      let response;
+
+      try {
+        response = await fetch(`${API_URL}${path}`, {
+          ...options,
+          headers,
+          credentials: "include"
+        });
+      } catch (erro) {
+        throw new Error(
+          "Não foi possível conectar ao servidor SoloSmart. Verifique se o Worker está ativo."
+        );
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        throw new Error("Sua sessão expirou ou você não tem autorização para acessar este recurso.");
+      }
+
+      return response;
+    }
+
+    async function lerResposta(response) {
+      const texto = await response.text();
+
+      let dados = {};
+
+      if (texto) {
+        try {
+          dados = JSON.parse(texto);
+        } catch {
+          throw new Error("O servidor retornou uma resposta inválida.");
+        }
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          dados.message ||
+          dados.error ||
+          `Erro na comunicação com o servidor (${response.status}).`
+        );
+      }
+
+      if (dados && dados.success === false) {
+        throw new Error(dados.message || dados.error || "A operação não foi concluída.");
+      }
+
+      return dados;
+    }
+
+    async function getSession() {
+      const response = await api("/api/auth/get-session");
+
+      if (!response.ok) return null;
+
+      const body = await lerResposta(response);
+
+      return body && body.user ? body : null;
+    }
+
+    async function sair() {
+      try {
+        await api("/api/auth/sign-out", { method: "POST" });
+      } catch (erro) {
+        console.warn("Não foi possível encerrar a sessão no servidor:", erro);
+      }
+
+      window.location.href = "login.html";
+    }
+
+    // =========================================================
+    // UTILITÁRIOS
+    // =========================================================
 
     function mostrarMensagem(texto, tipo) {
-      clearTimeout(timerMensagem);
+      clearTimeout(mensagemTimer);
 
       elementoMensagem.textContent = texto;
       elementoMensagem.className = "mensagem " + tipo;
 
-      timerMensagem = setTimeout(() => {
+      mensagemTimer = setTimeout(() => {
         elementoMensagem.className = "mensagem";
         elementoMensagem.textContent = "";
       }, 6000);
     }
 
-    function normalizarId(valor) {
-      if (valor === null || valor === undefined) {
-        return "";
-      }
-
-      return String(valor).trim();
-    }
-
-    function formatarData(valor) {
-      if (!valor) return "-";
-
-      const texto = String(valor).trim();
-
-      if (!texto) return "-";
-
-      const somenteData = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-
-      if (somenteData) {
-        const ano = Number(somenteData[1]);
-        const mes = Number(somenteData[2]);
-        const dia = Number(somenteData[3]);
-        const dataLocal = new Date(ano, mes - 1, dia);
-
-        if (
-          dataLocal.getFullYear() !== ano ||
-          dataLocal.getMonth() !== mes - 1 ||
-          dataLocal.getDate() !== dia
-        ) {
-          return texto;
-        }
-
-        return dataLocal.toLocaleDateString("pt-BR");
-      }
-
-      const data = new Date(texto);
-
-      if (Number.isNaN(data.getTime())) {
-        return texto;
-      }
-
-      return data.toLocaleDateString("pt-BR");
-    }
-
     function criarElemento(tag, classe, texto) {
       const elemento = document.createElement(tag);
 
-      if (classe) {
-        elemento.className = classe;
-      }
+      if (classe) elemento.className = classe;
 
       if (texto !== undefined && texto !== null) {
         elemento.textContent = String(texto);
@@ -1022,258 +1094,237 @@
       return elemento;
     }
 
-    function validarRespostaObjeto(dados) {
-      if (
-        !dados ||
-        typeof dados !== "object" ||
-        Array.isArray(dados)
-      ) {
-        throw new Error("O servidor retornou uma resposta inválida.");
+    function formatarData(valor) {
+      if (!valor) return "Data não informada";
+
+      const data = new Date(valor);
+
+      if (Number.isNaN(data.getTime())) {
+        return String(valor);
       }
 
-      return dados;
-    }
-
-    async function obterTokenAtual() {
-      if (
-        typeof firebase === "undefined" ||
-        !firebase.auth
-      ) {
-        throw new Error("O serviço de autenticação não está disponível.");
-      }
-
-      const usuario = firebase.auth().currentUser;
-
-      if (!usuario) {
-        throw new Error("Sua sessão expirou. Faça login novamente.");
-      }
-
-      idTokenAtual = await usuario.getIdToken();
-
-      return idTokenAtual;
-    }
-
-    /*
-      Mantém o formato original de comunicação desta página:
-      application/x-www-form-urlencoded com o campo payload.
-    */
-
-    async function enviarRequisicao(payload) {
-      if (
-        typeof SoloSmart === "undefined" ||
-        !SoloSmart.URL_API
-      ) {
-        throw new Error("O endereço da API não está configurado.");
-      }
-
-      const resposta = await fetch(SoloSmart.URL_API, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: "payload=" + encodeURIComponent(JSON.stringify(payload))
+      return data.toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short"
       });
-
-      if (!resposta.ok) {
-        throw new Error(
-          "Não foi possível comunicar com o servidor. Código: " +
-          resposta.status
-        );
-      }
-
-      let dados;
-
-      try {
-        dados = await resposta.json();
-      } catch {
-        throw new Error(
-          "O servidor retornou uma resposta que não é JSON válido."
-        );
-      }
-
-      return validarRespostaObjeto(dados);
     }
 
-    function obterUrlImagem(urlOriginal) {
-      if (
-        !urlOriginal ||
-        typeof urlOriginal !== "string"
-      ) {
-        return "";
-      }
-
-      try {
-        const url = new URL(urlOriginal.trim());
-
-        if (
-          url.protocol !== "https:" &&
-          url.protocol !== "http:"
-        ) {
-          return "";
-        }
-
-        const dominio = url.hostname.toLowerCase();
-
-        const ehGoogleDrive =
-          dominio === "drive.google.com" ||
-          dominio === "docs.google.com";
-
-        if (ehGoogleDrive) {
-          const match = url.pathname.match(/\/d\/([a-zA-Z0-9_-]+)/);
-
-          const idArquivo =
-            url.searchParams.get("id") ||
-            (match ? match[1] : "");
-
-          if (idArquivo) {
-            return (
-              "https://drive.google.com/thumbnail?id=" +
-              encodeURIComponent(idArquivo) +
-              "&sz=w600"
-            );
-          }
-        }
-
-        return url.href;
-
-      } catch {
-        return "";
-      }
-    }
-
-    function mostrarErroImagem(containerImagem) {
-      const estadoErro = criarElemento("div", "foto-imagem-erro");
-
-      estadoErro.append(
-        criarElemento("span", "", "🖼️"),
-        criarElemento("strong", "", "Imagem indisponível")
+    function obterNomeAmostra(amostraId) {
+      const amostra = listaAmostras.find(
+        item => String(item.id) === String(amostraId)
       );
 
-      containerImagem.replaceChildren(estadoErro);
+      if (!amostra) return `Amostra ${amostraId || "não identificada"}`;
+
+      return `Amostra ${amostra.sample_code || amostra.id}` +
+        (amostra.point_code ? ` | Ponto ${amostra.point_code}` : "");
+    }
+
+    function obterIdDrive(url) {
+      if (!url) return null;
+
+      const texto = String(url);
+
+      const padroes = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+      ];
+
+      for (const padrao of padroes) {
+        const resultado = texto.match(padrao);
+        if (resultado) return resultado[1];
+      }
+
+      return null;
+    }
+
+    function obterUrlImagem(foto) {
+      if (!foto) return "";
+
+      const urlOriginal =
+        foto.arquivo_url ||
+        foto.url ||
+        foto.fileUrl ||
+        foto.driveUrl ||
+        "";
+
+      const driveId =
+        foto.driveFileId ||
+        foto.drive_file_id ||
+        foto.fileId ||
+        obterIdDrive(urlOriginal);
+
+      if (driveId) {
+        return `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1200`;
+      }
+
+      return urlOriginal;
+    }
+
+    function obterUrlOriginal(foto) {
+      if (!foto) return "";
+
+      if (foto.arquivo_url || foto.url || foto.fileUrl || foto.driveUrl) {
+        return foto.arquivo_url || foto.url || foto.fileUrl || foto.driveUrl;
+      }
+
+      const driveId =
+        foto.driveFileId ||
+        foto.drive_file_id ||
+        foto.fileId;
+
+      if (driveId) {
+        return `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/view`;
+      }
+
+      return "";
     }
 
     function atualizarEstadoFormulario() {
       const possuiAmostras = listaAmostras.length > 0;
-      const formularioBloqueado = !possuiAmostras || enviandoFoto;
+      const bloqueado = !possuiAmostras || enviandoFoto;
 
-      selectAmostra.disabled = formularioBloqueado;
-      inputFoto.disabled = formularioBloqueado;
-      inputObservacoes.disabled = formularioBloqueado;
-      botaoSalvar.disabled = formularioBloqueado;
+      selectAmostra.disabled = bloqueado;
+      inputFoto.disabled = bloqueado;
+      inputObservacoes.disabled = bloqueado;
+      botaoSalvar.disabled = bloqueado;
     }
 
     function definirEstadoBotaoSalvamento(carregando) {
       enviandoFoto = carregando;
 
-      botaoSalvar.replaceChildren();
-
       if (carregando) {
-        botaoSalvar.textContent = "Enviando...";
-        botaoSalvar.setAttribute("aria-busy", "true");
+        botaoSalvar.textContent = "Enviando fotografia...";
       } else {
-        botaoSalvar.append(
-          criarElemento("span", "", "＋"),
-          document.createTextNode(" Enviar Fotografia")
-        );
-
-        botaoSalvar.removeAttribute("aria-busy");
+        botaoSalvar.innerHTML = "<span>＋</span> Enviar Fotografia";
       }
 
       atualizarEstadoFormulario();
     }
 
+    function converterArquivoParaBase64(arquivo) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          const resultado = String(reader.result || "");
+          const separador = resultado.indexOf(",");
+
+          if (separador < 0) {
+            reject(new Error("Não foi possível converter a imagem."));
+            return;
+          }
+
+          resolve(resultado.substring(separador + 1));
+        };
+
+        reader.onerror = () => {
+          reject(new Error("Erro ao ler o arquivo selecionado."));
+        };
+
+        reader.readAsDataURL(arquivo);
+      });
+    }
+
+    // =========================================================
+    // INICIALIZAÇÃO
+    // =========================================================
+
     async function inicializarPagina() {
       try {
-        if (
-          typeof SoloSmart === "undefined" ||
-          typeof SoloSmart.protegerPagina !== "function"
-        ) {
-          throw new Error("Não foi possível inicializar o sistema.");
+        const sessao = await getSession();
+
+        if (!sessao || !sessao.user) {
+          window.location.href = "login.html";
+          return;
         }
 
-        const usuario = await SoloSmart.protegerPagina({
-          paginaLogin: "login.html"
-        });
-
-        if (!usuario) {
-          throw new Error(
-            "Não foi possível identificar o usuário autenticado."
-          );
-        }
-
-        const nome = usuario.nome || usuario.email || "?";
+        const nome =
+          sessao.user.name ||
+          sessao.user.email ||
+          "Usuário";
 
         document.getElementById("nomeTopo").textContent = nome;
         document.getElementById("avatarTopo").textContent =
           nome.charAt(0).toUpperCase();
 
-        await obterTokenAtual();
+        const resEmp = await api("/api/companies");
+        const dataEmp = await lerResposta(resEmp);
+
+        const empresas = dataEmp.companies || [];
+
+        if (!empresas.length) {
+          throw new Error("Nenhuma empresa vinculada à sua conta.");
+        }
+
+        empresaAtualId = empresas[0].id;
+
         await carregarAmostrasSelect();
         await carregarGaleria();
 
       } catch (erro) {
         elementoLoading.hidden = true;
-
         mostrarMensagem(
-          erro.message ||
-          "Não foi possível carregar a página. Verifique sua conexão.",
+          erro.message || "Não foi possível carregar a página.",
           "erro"
         );
       }
     }
 
+    // =========================================================
+    // CARREGAR AMOSTRAS
+    // =========================================================
+
     async function carregarAmostrasSelect() {
       selectAmostra.disabled = true;
-
-      selectAmostra.replaceChildren(
-        criarElemento("option", "", "Carregando amostras...")
-      );
+      selectAmostra.innerHTML = '<option value="">Carregando amostras...</option>';
 
       try {
-        const dados = await enviarRequisicao({
-          action: "listarAmostras",
-          idToken: idTokenAtual
-        });
+        const resCamp = await api(
+          `/api/companies/${encodeURIComponent(empresaAtualId)}/campaigns`
+        );
 
-        if (!dados.sucesso) {
-          throw new Error(
-            dados.mensagem || "Erro ao carregar amostras."
+        const dataCamp = await lerResposta(resCamp);
+        const campanhas = dataCamp.campaigns || [];
+
+        let todasAmostras = [];
+
+        for (const campanha of campanhas) {
+          const resSamples = await api(
+            `/api/companies/${encodeURIComponent(empresaAtualId)}/campaigns/${encodeURIComponent(campanha.id)}/samples`
           );
+
+          const dataSamples = await lerResposta(resSamples);
+
+          if (Array.isArray(dataSamples.samples)) {
+            todasAmostras = todasAmostras.concat(
+              dataSamples.samples.map(amostra => ({
+                ...amostra,
+                campaign_id: amostra.campaign_id || campanha.id,
+                campaign_name: amostra.campaign_name || campanha.name || ""
+              }))
+            );
+          }
         }
 
-        if (!Array.isArray(dados.resultado)) {
-          throw new Error("A lista de amostras recebida é inválida.");
-        }
-
-        listaAmostras = dados.resultado.filter(amostra => {
-          return (
-            amostra &&
-            typeof amostra === "object" &&
-            String(amostra.status || "").toLowerCase() !== "inativa" &&
-            normalizarId(amostra.amostra_id) !== ""
-          );
-        });
+        listaAmostras = todasAmostras;
 
         selectAmostra.replaceChildren();
 
         const opcaoInicial = document.createElement("option");
         opcaoInicial.value = "";
         opcaoInicial.textContent = "Selecione uma amostra";
-
         selectAmostra.appendChild(opcaoInicial);
 
         listaAmostras.forEach(amostra => {
           const opcao = document.createElement("option");
-          const id = normalizarId(amostra.amostra_id);
 
-          opcao.value = id;
+          opcao.value = String(amostra.id);
           opcao.textContent =
-            "Amostra " + id + " | " +
-            (
-              amostra.data_coleta
-                ? formatarData(amostra.data_coleta)
-                : "Sem data"
-            );
+            `Amostra ${amostra.sample_code || amostra.id}` +
+            (amostra.point_code ? ` | Ponto ${amostra.point_code}` : "") +
+            (amostra.campaign_name ? ` | ${amostra.campaign_name}` : "");
 
           selectAmostra.appendChild(opcao);
         });
@@ -1281,16 +1332,11 @@
         atualizarEstadoFormulario();
 
         if (listaAmostras.length === 0) {
-          selectAmostra.replaceChildren();
-
-          const opcao = document.createElement("option");
-          opcao.value = "";
-          opcao.textContent = "Nenhuma amostra ativa encontrada";
-
-          selectAmostra.appendChild(opcao);
+          selectAmostra.innerHTML =
+            '<option value="">Nenhuma amostra cadastrada</option>';
 
           mostrarMensagem(
-            "Cadastre uma amostra ativa antes de enviar fotografias.",
+            "Cadastre uma amostra antes de enviar fotografias.",
             "erro"
           );
         }
@@ -1298,111 +1344,49 @@
       } catch (erro) {
         listaAmostras = [];
 
-        selectAmostra.replaceChildren();
-
-        const opcao = document.createElement("option");
-        opcao.value = "";
-        opcao.textContent = "Erro ao carregar amostras";
-
-        selectAmostra.appendChild(opcao);
+        selectAmostra.innerHTML =
+          '<option value="">Erro ao carregar amostras</option>';
 
         atualizarEstadoFormulario();
-
-        mostrarMensagem(
-          erro.message || "Não foi possível carregar as amostras.",
-          "erro"
-        );
 
         throw erro;
       }
     }
 
-    function mostrarEstadoVazio() {
-      elementoGaleria.hidden = true;
-      elementoVazio.hidden = false;
-
-      elementoVazio.replaceChildren(
-        criarElemento("span", "estado-vazio-icone", "📷"),
-        criarElemento("strong", "", "Nenhuma fotografia cadastrada"),
-        criarElemento("span", "", "As imagens enviadas aparecerão aqui.")
-      );
-
-      contadorFotos.textContent = "";
-    }
-
-    function mostrarEstadoErroGaleria(mensagem) {
-      elementoGaleria.hidden = true;
-      elementoVazio.hidden = false;
-
-      const textoErro = criarElemento(
-        "span",
-        "",
-        mensagem || "Verifique sua conexão e tente novamente."
-      );
-
-      const botaoTentar = criarElemento(
-        "button",
-        "btn-tentar-novamente",
-        "Tentar novamente"
-      );
-
-      botaoTentar.type = "button";
-
-      botaoTentar.addEventListener("click", () => {
-        carregarGaleria();
-      });
-
-      elementoVazio.replaceChildren(
-        criarElemento("span", "estado-vazio-icone", "⚠️"),
-        criarElemento("strong", "", "Não foi possível carregar a galeria"),
-        textoErro,
-        botaoTentar
-      );
-
-      contadorFotos.textContent = "";
-    }
+    // =========================================================
+    // GALERIA
+    // =========================================================
 
     async function carregarGaleria() {
-      if (carregandoGaleria) {
-        return;
-      }
+      if (carregandoGaleria) return;
 
       carregandoGaleria = true;
 
       elementoLoading.hidden = false;
       elementoGaleria.hidden = true;
       elementoVazio.hidden = true;
+      elementoErroGaleria.hidden = true;
       contadorFotos.textContent = "";
 
       try {
-        await obterTokenAtual();
+        const response = await api("/api/photos");
+        const dados = await lerResposta(response);
 
-        const dados = await enviarRequisicao({
-          action: "listarFotografias",
-          idToken: idTokenAtual
-        });
+        const fotos = Array.isArray(dados)
+          ? dados
+          : (dados.photos || dados.fotografias || []);
 
-        if (!dados.sucesso) {
-          throw new Error(
-            dados.mensagem || "Erro ao carregar galeria."
-          );
-        }
-
-        if (!Array.isArray(dados.resultado)) {
-          throw new Error("A lista de fotografias recebida é inválida.");
-        }
-
-        renderizarGaleria(dados.resultado);
+        renderizarGaleria(fotos);
 
       } catch (erro) {
-        mostrarEstadoErroGaleria(
-          erro.message || "Tente novamente."
-        );
+        elementoGaleria.hidden = true;
+        elementoVazio.hidden = true;
+        elementoErroGaleria.hidden = false;
 
-        mostrarMensagem(
-          erro.message || "Erro ao carregar galeria.",
-          "erro"
-        );
+        textoErroGaleria.textContent =
+          erro.message || "Erro ao carregar fotografias.";
+
+        contadorFotos.textContent = "";
 
       } finally {
         elementoLoading.hidden = true;
@@ -1412,320 +1396,235 @@
 
     function renderizarGaleria(fotos) {
       elementoGaleria.replaceChildren();
+      elementoErroGaleria.hidden = true;
 
-      const fotosValidas = fotos.filter(foto => {
-        return foto && typeof foto === "object";
-      });
-
-      if (fotosValidas.length === 0) {
-        mostrarEstadoVazio();
+      if (!Array.isArray(fotos) || fotos.length === 0) {
+        elementoGaleria.hidden = true;
+        elementoVazio.hidden = false;
+        contadorFotos.textContent = "Nenhuma fotografia disponível.";
         return;
       }
 
-      elementoGaleria.hidden = false;
       elementoVazio.hidden = true;
+      elementoGaleria.hidden = false;
 
-      fotosValidas.forEach(foto => {
+      fotos.forEach(foto => {
         const card = criarElemento("article", "foto-card");
-
-        const idAmostra = normalizarId(foto.amostra_id);
-
-        const identificacaoAmostra = idAmostra
-          ? "Amostra " + idAmostra
-          : "Amostra não identificada";
 
         const containerImagem = criarElemento(
           "div",
           "foto-imagem-container"
         );
 
-        const urlImagem = obterUrlImagem(foto.arquivo_url);
+        const urlImagem = obterUrlImagem(foto);
+        const urlOriginal = obterUrlOriginal(foto);
 
         if (urlImagem) {
           const imagem = document.createElement("img");
 
           imagem.className = "foto-img";
-          imagem.alt = "Fotografia vinculada à " + identificacaoAmostra;
-          imagem.loading = "lazy";
-          imagem.decoding = "async";
-          imagem.referrerPolicy = "no-referrer";
           imagem.src = urlImagem;
+          imagem.alt = foto.nome_arquivo || foto.fileName || "Fotografia da amostra";
+          imagem.loading = "lazy";
 
-          imagem.addEventListener("error", () => {
-            mostrarErroImagem(containerImagem);
-          }, { once: true });
+          imagem.onerror = () => {
+            containerImagem.replaceChildren();
+
+            const erroImagem = criarElemento(
+              "div",
+              "foto-imagem-erro"
+            );
+
+            erroImagem.appendChild(
+              criarElemento("span", "", "🖼️")
+            );
+
+            erroImagem.appendChild(
+              criarElemento("span", "", "Imagem indisponível")
+            );
+
+            containerImagem.appendChild(erroImagem);
+          };
 
           containerImagem.appendChild(imagem);
+
         } else {
-          mostrarErroImagem(containerImagem);
+          const erroImagem = criarElemento(
+            "div",
+            "foto-imagem-erro"
+          );
+
+          erroImagem.appendChild(
+            criarElemento("span", "", "🖼️")
+          );
+
+          erroImagem.appendChild(
+            criarElemento("span", "", "Imagem não encontrada")
+          );
+
+          containerImagem.appendChild(erroImagem);
         }
 
-        const informacoes = criarElemento("div", "foto-info");
+        const info = criarElemento("div", "foto-info");
 
-        informacoes.appendChild(
-          criarElemento("strong", "", identificacaoAmostra)
+        const nomeArquivo =
+          foto.nome_arquivo ||
+          foto.fileName ||
+          foto.fileName ||
+          "Fotografia";
+
+        const titulo = criarElemento("strong", "", nomeArquivo);
+
+        const amostraId =
+          foto.amostra_id ||
+          foto.amostraId ||
+          foto.point_id ||
+          "";
+
+        const amostra = criarElemento(
+          "span",
+          "",
+          obterNomeAmostra(amostraId)
         );
 
-        informacoes.appendChild(
-          criarElemento(
-            "span",
-            "",
-            "Enviado em: " + formatarData(foto.data_upload)
+        const data = criarElemento(
+          "span",
+          "",
+          "Enviada em: " + formatarData(
+            foto.data_upload ||
+            foto.dataUpload ||
+            foto.createdAt ||
+            foto.created_at
           )
         );
 
-        if (foto.observacoes) {
-          informacoes.appendChild(
+        info.appendChild(titulo);
+        info.appendChild(amostra);
+        info.appendChild(data);
+
+        const observacoes =
+          foto.observacoes ||
+          foto.observacao ||
+          "";
+
+        if (observacoes) {
+          info.appendChild(
             criarElemento(
               "span",
               "foto-observacao",
-              foto.observacoes
+              "Observações: " + observacoes
             )
           );
         }
 
         const acoes = criarElemento("div", "foto-acoes");
 
-        if (urlImagem) {
-          const linkAbrir = document.createElement("a");
+        if (urlOriginal) {
+          const link = document.createElement("a");
 
-          linkAbrir.className = "btn-acao btn-abrir";
-          linkAbrir.textContent = "Abrir";
-          linkAbrir.href = urlImagem;
-          linkAbrir.target = "_blank";
-          linkAbrir.rel = "noopener noreferrer";
-          linkAbrir.referrerPolicy = "no-referrer";
+          link.className = "btn-acao btn-abrir";
+          link.href = urlOriginal;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Abrir original";
 
-          acoes.appendChild(linkAbrir);
+          acoes.appendChild(link);
         }
 
-        const botaoExcluir = document.createElement("button");
+        card.appendChild(containerImagem);
+        card.appendChild(info);
 
-        botaoExcluir.type = "button";
-        botaoExcluir.className = "btn-acao btn-excluir";
-        botaoExcluir.textContent = "Excluir";
-        botaoExcluir.setAttribute(
-          "aria-label",
-          "Excluir fotografia da " + identificacaoAmostra
-        );
-
-        botaoExcluir.addEventListener("click", () => {
-          excluirFoto(foto.foto_id, botaoExcluir);
-        });
-
-        acoes.appendChild(botaoExcluir);
-
-        card.append(
-          containerImagem,
-          informacoes,
-          acoes
-        );
+        if (acoes.childElementCount) {
+          card.appendChild(acoes);
+        }
 
         elementoGaleria.appendChild(card);
       });
 
-      const totalFotos = elementoGaleria.children.length;
-
-      if (totalFotos === 0) {
-        mostrarEstadoVazio();
-        return;
-      }
-
       contadorFotos.textContent =
-        totalFotos === 1
-          ? "1 fotografia cadastrada"
-          : totalFotos + " fotografias cadastradas";
+        `${fotos.length} fotografia(s) encontrada(s).`;
     }
 
-    async function excluirFoto(id, botao) {
-      if (
-        id === null ||
-        id === undefined ||
-        String(id).trim() === ""
-      ) {
-        mostrarMensagem(
-          "Não foi possível identificar a fotografia selecionada.",
-          "erro"
-        );
-        return;
-      }
-
-      if (!confirm("Tem certeza que deseja excluir esta fotografia?")) {
-        return;
-      }
-
-      botao.disabled = true;
-      botao.textContent = "Excluindo...";
-
-      try {
-        await obterTokenAtual();
-
-        const dados = await enviarRequisicao({
-          action: "excluirFotografia",
-          idToken: idTokenAtual,
-          id: id
-        });
-
-        if (!dados.sucesso) {
-          throw new Error(
-            dados.mensagem || "Erro ao excluir fotografia."
-          );
-        }
-
-        mostrarMensagem(
-          "Fotografia excluída com sucesso!",
-          "sucesso"
-        );
-
-        await carregarGaleria();
-
-      } catch (erro) {
-        mostrarMensagem(
-          erro.message || "Não foi possível excluir a fotografia.",
-          "erro"
-        );
-
-        botao.disabled = false;
-        botao.textContent = "Excluir";
-      }
-    }
-
-    function validarArquivoImagem(arquivo) {
-      const tiposPermitidos = [
-        "image/jpeg",
-        "image/png"
-      ];
-
-      if (!arquivo) {
-        throw new Error("Selecione uma imagem.");
-      }
-
-      if (!tiposPermitidos.includes(arquivo.type)) {
-        throw new Error(
-          "Formato não permitido. Selecione uma imagem JPG ou PNG."
-        );
-      }
-
-      const tamanhoMaximo = 4 * 1024 * 1024;
-
-      if (arquivo.size > tamanhoMaximo) {
-        throw new Error(
-          "A imagem é muito grande. Escolha uma foto com até 4 MB."
-        );
-      }
-
-      if (arquivo.size === 0) {
-        throw new Error("O arquivo selecionado está vazio.");
-      }
-    }
-
-    function lerArquivoComoBase64(arquivo) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-
-        reader.onload = () => {
-          const resultado = reader.result;
-
-          const prefixoEsperado = arquivo.type === "image/png"
-            ? "data:image/png;base64,"
-            : "data:image/jpeg;base64,";
-
-          if (
-            typeof resultado !== "string" ||
-            !resultado.startsWith(prefixoEsperado)
-          ) {
-            reject(
-              new Error("Não foi possível validar a imagem selecionada.")
-            );
-            return;
-          }
-
-          resolve(resultado);
-        };
-
-        reader.onerror = () => {
-          reject(
-            new Error(
-              "Ocorreu um erro ao ler o arquivo. Tente novamente."
-            )
-          );
-        };
-
-        reader.onabort = () => {
-          reject(new Error("A leitura da imagem foi cancelada."));
-        };
-
-        reader.readAsDataURL(arquivo);
-      });
-    }
+    // =========================================================
+    // ENVIO DE FOTOGRAFIA
+    // =========================================================
 
     formulario.addEventListener("submit", async evento => {
       evento.preventDefault();
 
-      if (enviandoFoto) {
-        return;
-      }
+      if (enviandoFoto) return;
 
       const amostraId = selectAmostra.value;
 
       if (!amostraId) {
-        mostrarMensagem(
-          "Selecione uma amostra antes de enviar.",
-          "erro"
-        );
-        return;
-      }
-
-      const amostraExiste = listaAmostras.some(amostra => {
-        return normalizarId(amostra.amostra_id) === amostraId;
-      });
-
-      if (!amostraExiste) {
-        mostrarMensagem(
-          "A amostra selecionada não está disponível. Atualize a página e tente novamente.",
-          "erro"
-        );
+        mostrarMensagem("Selecione uma amostra.", "erro");
         return;
       }
 
       const arquivo = inputFoto.files && inputFoto.files[0];
 
-      try {
-        validarArquivoImagem(arquivo);
-      } catch (erro) {
-        mostrarMensagem(erro.message, "erro");
+      if (!arquivo) {
+        mostrarMensagem("Selecione uma imagem.", "erro");
+        return;
+      }
+
+      if (!["image/jpeg", "image/png"].includes(arquivo.type)) {
+        mostrarMensagem("Formato inválido. Utilize JPG ou PNG.", "erro");
+        return;
+      }
+
+      if (arquivo.size > MAX_FILE_SIZE) {
+        mostrarMensagem("A imagem deve ter no máximo 4 MB.", "erro");
+        return;
+      }
+
+      if (arquivo.size === 0) {
+        mostrarMensagem("O arquivo selecionado está vazio.", "erro");
         return;
       }
 
       definirEstadoBotaoSalvamento(true);
 
       try {
-        const base64Data = await lerArquivoComoBase64(arquivo);
+        const base64 = await converterArquivoParaBase64(arquivo);
 
-        await obterTokenAtual();
+        const fotoId = crypto.randomUUID();
 
-        const novaFoto = {
+        const payload = {
+          foto_id: fotoId,
           amostra_id: amostraId,
-          observacoes: inputObservacoes.value.trim(),
-          nome_arquivo: arquivo.name,
-          mime_type: arquivo.type,
-          base64: base64Data
+          fileName: arquivo.name,
+          mimeType: arquivo.type,
+          fileContent: base64,
+          observacoes: inputObservacoes.value.trim()
         };
 
-        const dados = await enviarRequisicao({
-          action: "criarFotografia",
-          idToken: idTokenAtual,
-          dados: novaFoto
+        /*
+          O Worker deve:
+          1. Validar a sessão do usuário.
+          2. Obter o e-mail da sessão no backend.
+          3. Validar se a amostra pertence à empresa autorizada.
+          4. Encaminhar o conteúdo ao Google Apps Script.
+          5. Retornar o resultado do upload.
+          
+          Não confie em um e-mail recebido do navegador.
+        */
+
+        const response = await api("/api/photos", {
+          method: "POST",
+          body: JSON.stringify(payload)
         });
 
-        if (!dados.sucesso) {
+        const resultado = await lerResposta(response);
+
+        if (resultado.success === false) {
           throw new Error(
-            dados.mensagem || "Erro ao salvar fotografia."
+            resultado.message || "O servidor não confirmou o envio."
           );
         }
 
         mostrarMensagem(
-          "Fotografia enviada com sucesso!",
+          "Fotografia enviada e registrada com sucesso!",
           "sucesso"
         );
 
@@ -1744,115 +1643,55 @@
       }
     });
 
-    function abrirMenu() {
-      sidebar.classList.add("aberta");
-      overlay.classList.add("ativo");
+    // =========================================================
+    // EVENTOS
+    // =========================================================
 
-      menuToggle.setAttribute("aria-expanded", "true");
-      menuToggle.setAttribute("aria-label", "Fechar menu");
-    }
+    document.getElementById("botaoSair").addEventListener("click", sair);
 
-    function fecharMenu(devolverFoco = false) {
-      const estavaAberto =
-        menuToggle.getAttribute("aria-expanded") === "true";
+    document.getElementById("btnTentarNovamente")
+      .addEventListener("click", carregarGaleria);
 
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const menuToggle = document.getElementById("menuToggle");
+
+    function fecharMenu() {
       sidebar.classList.remove("aberta");
       overlay.classList.remove("ativo");
 
       menuToggle.setAttribute("aria-expanded", "false");
       menuToggle.setAttribute("aria-label", "Abrir menu");
-
-      if (
-        devolverFoco &&
-        estavaAberto &&
-        window.innerWidth <= 900
-      ) {
-        menuToggle.focus();
-      }
     }
 
-    menuToggle.addEventListener("click", () => {
-      const menuAberto =
-        menuToggle.getAttribute("aria-expanded") === "true";
+    function alternarMenu() {
+      const aberto = sidebar.classList.toggle("aberta");
 
-      if (menuAberto) {
-        fecharMenu();
-      } else {
-        abrirMenu();
-      }
-    });
+      overlay.classList.toggle("ativo", aberto);
 
-    overlay.addEventListener("click", () => {
-      fecharMenu(true);
-    });
+      menuToggle.setAttribute("aria-expanded", String(aberto));
+      menuToggle.setAttribute(
+        "aria-label",
+        aberto ? "Fechar menu" : "Abrir menu"
+      );
+    }
+
+    menuToggle.addEventListener("click", alternarMenu);
+    overlay.addEventListener("click", fecharMenu);
 
     sidebar.querySelectorAll("a").forEach(link => {
       link.addEventListener("click", () => {
-        fecharMenu(false);
+        if (window.innerWidth <= 900) fecharMenu();
       });
-    });
-
-    document.addEventListener("keydown", evento => {
-      if (evento.key === "Escape") {
-        fecharMenu(true);
-      }
-
-      if (
-        evento.key === "Tab" &&
-        menuToggle.getAttribute("aria-expanded") === "true" &&
-        window.innerWidth <= 900
-      ) {
-        const elementosFocaveis = Array.from(
-          sidebar.querySelectorAll(
-            'a[href]:not([tabindex="-1"]), button:not(:disabled), input:not(:disabled), select:not(:disabled)'
-          )
-        );
-
-        if (elementosFocaveis.length === 0) {
-          return;
-        }
-
-        const primeiro = elementosFocaveis[0];
-        const ultimo = elementosFocaveis[elementosFocaveis.length - 1];
-
-        if (
-          evento.shiftKey &&
-          document.activeElement === primeiro
-        ) {
-          evento.preventDefault();
-          menuToggle.focus();
-        } else if (
-          !evento.shiftKey &&
-          document.activeElement === menuToggle
-        ) {
-          evento.preventDefault();
-          primeiro.focus();
-        } else if (
-          !evento.shiftKey &&
-          document.activeElement === ultimo
-        ) {
-          evento.preventDefault();
-          menuToggle.focus();
-        }
-      }
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 900) {
-        fecharMenu(false);
-      }
+      if (window.innerWidth > 900) fecharMenu();
     });
 
-    document
-      .getElementById("botaoSair")
-      .addEventListener("click", () => {
-        if (
-          typeof SoloSmart !== "undefined" &&
-          typeof SoloSmart.sair === "function"
-        ) {
-          SoloSmart.sair();
-        }
-      });
+    // =========================================================
+    // INICIAR
+    // =========================================================
 
     inicializarPagina();
   </script>

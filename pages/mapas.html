@@ -3,144 +3,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#123c2b">
+  <meta name="theme-color" content="#071b13">
+
   <title>Mapas | SoloSmart</title>
+  <meta name="description" content="Mapa de amostras georreferenciadas do SoloSmart.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <style>
     :root {
-      --verde: #236b45;
-      --verde-escuro: #123c2b;
-      --verde-claro: #eaf4ed;
-      --lima: #b6d957;
-      --fundo: #f5f7f4;
-      --branco: #ffffff;
-      --texto: #203229;
-      --cinza: #718078;
-      --borda: #e1e9e2;
-      --vermelho: #a63c3c;
-      --sidebar-w: 258px;
-      --header-h: 70px;
-      --sombra: 0 8px 28px rgba(25, 57, 39, .055);
+      --forest: #123c29;
+      --forest-dark: #123c29;
+      --green: #22c55e;
+      --green-bright: #22c55e;
+      --green-highlight: #45d483;
+      --lime: #a3e635;
+
+      --background: #071b13;
+      --background-soft: #0b2419;
+      --surface: rgba(15, 43, 29, .82);
+      --surface-light: rgba(20, 55, 37, .94);
+
+      --text: #e5f3e9;
+      --text-secondary: #a0b8a8;
+      --text-muted: #81998a;
+
+      --border: rgba(116, 190, 139, .13);
+      --border-strong: rgba(116, 190, 139, .23);
+
+      --danger: #ff8585;
+      --danger-bg: rgba(220, 38, 38, .10);
+
+      --sidebar-width: 258px;
+      --header-height: 68px;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+
+      --shadow-card: 0 14px 38px rgba(0, 0, 0, .18);
+      --shadow-hover: 0 19px 45px rgba(0, 0, 0, .27);
     }
 
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+
+    html {
+      min-height: 100%;
+      scroll-behavior: smooth;
     }
 
-    html,
     body {
       margin: 0;
-      width: 100%;
-      min-height: 100%;
-    }
-
-    body {
       min-height: 100vh;
-      background: var(--fundo);
-      color: var(--texto);
-      font-family: 'DM Sans', Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 5%, rgba(34, 197, 94, .13), transparent 34%),
+        radial-gradient(ellipse at 90% 85%, rgba(163, 230, 53, .055), transparent 32%),
+        #071b13;
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    button,
-    a {
-      font: inherit;
-    }
+    button, input, select { font: inherit; }
 
-    button:focus-visible,
-    a:focus-visible {
-      outline: 3px solid rgba(182, 217, 87, .8);
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(34,197,94,.55);
       outline-offset: 3px;
     }
 
-    /* HEADER */
+    [hidden] { display: none !important; }
 
+    @keyframes lineFlow {
+      from { background-position: 0 0; }
+      to { background-position: 200% 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(.9); opacity: .8; box-shadow: 0 0 8px rgba(163, 230, 53, .6); }
+      100% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 15px rgba(163, 230, 53, 1), 0 0 25px rgba(163, 230, 53, .5); }
+    }
+
+    /* MARCA */
+    .marca-simbolo {
+      width: 41px;
+      height: 41px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: white;
+      font-size: 22px;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, .25), inset 0 0 12px rgba(255, 255, 255, .2);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .marca:hover .marca-simbolo {
+      transform: rotate(-7deg) scale(1.05);
+      box-shadow: 0 8px 24px rgba(34, 197, 94, .4);
+    }
+
+    /* CABEÇALHO */
     .topbar {
       position: fixed;
-      inset: 0 0 auto 0;
-      height: var(--header-h);
-      background: rgba(255,255,255,.96);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--borda);
+      inset: 0 0 auto;
+      z-index: 50;
+      height: var(--header-height);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 28px;
-      z-index: 1000;
+      background: rgba(7, 27, 19, .86);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 5px 25px rgba(0, 0, 0, .17);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(163, 230, 53, .65), transparent);
+      background-size: 200% 100%;
+      animation: lineFlow 5s linear infinite;
+      pointer-events: none;
+    }
+
+    .topbar-marca {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
     }
 
     .marca {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-family: 'Manrope', sans-serif;
-      font-weight: 800;
+      gap: 11px;
+      color: #f0fff3;
+      font-family: "Manrope", sans-serif;
       font-size: 19px;
-      color: var(--verde-escuro);
-      letter-spacing: -.5px;
-    }
-
-    .simbolo {
-      width: 39px;
-      height: 39px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      background: linear-gradient(145deg, #2d8152, #174b31);
-      color: white;
-      font-size: 21px;
-      box-shadow: 0 4px 10px rgba(35,107,69,.18);
+      font-weight: 800;
+      letter-spacing: -.6px;
+      text-decoration: none;
     }
 
     .menu-toggle {
       display: none;
-      background: transparent;
-      border: 0;
-      color: var(--verde-escuro);
-      font-size: 23px;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(34, 197, 94, .09);
+      color: var(--green-highlight);
+      font-size: 20px;
       cursor: pointer;
-      padding: 6px;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(34, 197, 94, .17);
+      border-color: var(--border-strong);
+      color: var(--lime);
+      transform: scale(1.04);
     }
 
     .topbar-acoes {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
     }
 
     .usuario-topo {
       display: flex;
       align-items: center;
       gap: 10px;
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 13px;
       font-weight: 600;
+      min-width: 0;
     }
 
     .avatar {
       width: 36px;
       height: 36px;
-      border-radius: 50%;
-      background: var(--verde-claro);
-      color: var(--verde);
       display: grid;
       place-items: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(163, 230, 53, .2);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: #fff;
+      font-family: "Manrope", sans-serif;
+      font-size: 13px;
       font-weight: 800;
-      border: 1px solid #d9e9dc;
+      box-shadow: 0 3px 12px rgba(34, 197, 94, .2);
+    }
+
+    .nome-topo {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .botao-sair {
-      background: #fff5f4;
-      color: var(--vermelho);
-      border: 1px solid #f1d7d4;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 9px 15px;
+      border: 1px solid rgba(255, 133, 133, .2);
       border-radius: 9px;
+      background: rgba(150, 48, 48, .13);
+      color: #ff9999;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -148,34 +237,37 @@
     }
 
     .botao-sair:hover {
-      background: #fce8e6;
+      background: rgba(180, 55, 55, .24);
+      border-color: rgba(255, 133, 133, .38);
       transform: translateY(-1px);
     }
 
-    /* SIDEBAR */
-
+    /* MENU LATERAL */
     .sidebar {
       position: fixed;
-      top: var(--header-h);
+      top: var(--header-height);
       left: 0;
       bottom: 0;
-      width: var(--sidebar-w);
-      background: var(--branco);
-      border-right: 1px solid var(--borda);
+      z-index: 40;
+      width: var(--sidebar-width);
       padding: 25px 0;
       overflow-y: auto;
-      z-index: 900;
-      transition: transform .25s ease;
+      overscroll-behavior: contain;
+      background: rgba(8, 29, 20, .92);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform .3s ease;
     }
 
     .sidebar-secao {
+      margin: 0 0 10px;
       padding: 0 23px;
-      margin: 8px 0 11px;
+      color: #718d7a;
       font-size: 10px;
       font-weight: 800;
+      letter-spacing: 1.1px;
       text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: #9aa69e;
     }
 
     .sidebar nav {
@@ -186,95 +278,142 @@
     }
 
     .sidebar a {
+      position: relative;
+      min-height: 44px;
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: 0 12px;
-      padding: 11px 13px;
-      color: #53635a;
-      text-decoration: none;
+      margin: 0 10px;
+      padding: 11px 22px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #a4b9aa;
       font-size: 13px;
       font-weight: 600;
-      border-radius: 9px;
-      transition: background .2s, color .2s;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
     }
 
     .sidebar a:hover {
-      background: #f2f7f2;
-      color: var(--verde-escuro);
+      background: rgba(34, 197, 94, .09);
+      color: #d9f8df;
+      transform: translateX(3px);
     }
 
     .sidebar a.ativo {
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
+      background: linear-gradient(110deg, rgba(34, 197, 94, .15), rgba(163, 230, 53, .05));
+      border-color: rgba(116, 190, 139, .35);
+      color: #b7f7c8;
       font-weight: 800;
+      box-shadow: inset 3px 0 0 #4ade80, 0 4px 15px rgba(0, 0, 0, .12);
+      transform: translateX(0);
     }
 
-    .sidebar a .icone {
-      width: 22px;
-      text-align: center;
-      font-size: 17px;
+    .sidebar a.ativo::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      animation: pulseGlow 2s infinite alternate;
     }
+
+    .sidebar .icone {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 16px;
+      line-height: 1;
+      transition: filter .2s ease;
+    }
+
+    .sidebar a:hover .icone,
+    .sidebar a.ativo .icone {
+      filter: drop-shadow(0 0 8px rgba(34, 197, 94, .5));
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: var(--header-height) 0 0;
+      z-index: 39;
+      background: rgba(0, 0, 0, .58);
+      backdrop-filter: blur(3px);
+    }
+
+    .overlay.ativo { display: block; }
 
     /* CONTEÚDO */
-
     .conteudo {
-      margin-left: var(--sidebar-w);
-      margin-top: var(--header-h);
-      min-height: calc(100vh - var(--header-h));
-      padding: 32px 36px;
+      min-height: calc(100vh - var(--header-height));
+      margin-top: var(--header-height);
+      margin-left: var(--sidebar-width);
+      padding: 34px 36px 60px;
       display: flex;
       flex-direction: column;
       gap: 25px;
-      min-width: 0;
+    }
+
+    .conteudo-inner {
+      width: 100%;
+      max-width: 1450px;
+      margin: 0 auto;
+      animation: fadeUp .55s ease both;
     }
 
     .cabecalho-pagina {
       display: flex;
-      justify-content: space-between;
       align-items: flex-end;
+      justify-content: space-between;
       gap: 20px;
-      flex-wrap: wrap;
+      margin-bottom: 26px;
     }
 
-    .pagina-titulo {
-      min-width: 0;
-    }
-
-    .sobretitulo {
-      display: flex;
+    .titulo-identificador {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      color: var(--verde);
+      gap: 7px;
+      margin-bottom: 10px;
+      color: var(--lime);
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.25px;
       text-transform: uppercase;
-      margin-bottom: 9px;
     }
 
-    .sobretitulo::before {
+    .titulo-identificador::before {
       content: "";
-      width: 19px;
-      height: 2px;
-      border-radius: 5px;
-      background: var(--lima);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-bright);
+      box-shadow: 0 0 8px rgba(34, 197, 94, .6);
     }
 
     .pagina-titulo h1 {
-      font-family: 'Manrope', sans-serif;
-      font-size: clamp(25px, 3vw, 31px);
-      line-height: 1.2;
-      color: var(--verde-escuro);
-      margin: 0 0 8px;
-      letter-spacing: -.8px;
+      margin: 0 0 7px;
+      color: #f0fff3;
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(26px,3vw,30px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.25;
+      background: linear-gradient(110deg, #f0fff2 10%, #8ce8a7 55%, #a3e635 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
     }
 
     .pagina-titulo p {
-      color: var(--cinza);
-      font-size: 13px;
-      line-height: 1.6;
       margin: 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.65;
     }
 
     .status-mapa {
@@ -282,10 +421,10 @@
       align-items: center;
       gap: 8px;
       padding: 9px 13px;
-      border: 1px solid var(--borda);
+      border: 1px solid var(--border);
       border-radius: 30px;
-      background: white;
-      color: #65746b;
+      background: rgba(16,49,34,.6);
+      color: var(--text-muted);
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
@@ -300,22 +439,23 @@
     }
 
     .status-mapa.online .status-ponto {
-      background: #36a56a;
-      box-shadow: 0 0 0 3px rgba(54,165,106,.12);
+      background: var(--green-bright);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, .2);
     }
 
-    /* MAPA */
-
+    /* CARTÃO DO MAPA */
     .cartao-mapa {
-      background: var(--branco);
-      border: 1px solid var(--borda);
-      border-radius: 17px;
-      box-shadow: var(--sombra);
+      position: relative;
+      background: linear-gradient(145deg,rgba(16,49,34,.88),rgba(9,32,22,.90));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       flex: 1;
       min-height: 560px;
+      animation: fadeUp .6s ease both;
     }
 
     .mapa-cabecalho {
@@ -325,7 +465,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 15px;
-      border-bottom: 1px solid var(--borda);
+      border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
     }
 
@@ -336,14 +476,14 @@
     }
 
     .mapa-titulo strong {
-      font-family: 'Manrope', sans-serif;
-      color: var(--verde-escuro);
+      font-family: "Manrope", sans-serif;
+      color: #e4f6e9;
       font-size: 14px;
       font-weight: 800;
     }
 
     .mapa-titulo span {
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 11px;
     }
 
@@ -351,7 +491,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      color: #64736a;
+      color: var(--text-secondary);
       font-size: 11px;
       font-weight: 600;
     }
@@ -360,9 +500,9 @@
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: var(--verde);
-      border: 2px solid white;
-      box-shadow: 0 0 0 1px var(--verde);
+      background: var(--green-bright);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--green-bright), 0 0 8px var(--green-bright);
     }
 
     .mapa-area {
@@ -370,7 +510,7 @@
       flex: 1;
       min-height: 480px;
       padding: 10px;
-      background: #edf2ed;
+      background: rgba(5,26,17,.42);
     }
 
     #map {
@@ -378,7 +518,7 @@
       height: 100%;
       min-height: 460px;
       border-radius: 10px;
-      background: #e7ece7;
+      background: #0b2419;
       z-index: 1;
     }
 
@@ -391,9 +531,9 @@
       justify-content: center;
       flex-direction: column;
       gap: 12px;
-      background: rgba(255,255,255,.94);
+      background: rgba(7, 27, 19, .94);
       border-radius: 10px;
-      color: var(--verde-escuro);
+      color: #e4f6e9;
       font-size: 13px;
       font-weight: 700;
       text-align: center;
@@ -403,47 +543,43 @@
     .loading-icone {
       width: 38px;
       height: 38px;
-      border: 3px solid #dcebe0;
-      border-top-color: var(--verde);
+      border: 3px solid rgba(34, 197, 94, .2);
+      border-top-color: var(--green-bright);
       border-radius: 50%;
       animation: girar .9s linear infinite;
     }
 
     @keyframes girar {
-      to {
-        transform: rotate(360deg);
-      }
+      to { transform: rotate(360deg); }
     }
 
     .mapa-rodape {
       padding: 12px 21px;
-      border-top: 1px solid var(--borda);
+      border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      color: var(--cinza);
+      color: var(--text-muted);
       font-size: 10px;
     }
 
     .mapa-rodape strong {
-      color: #52645a;
+      color: var(--green-highlight);
       font-weight: 700;
     }
 
-    .overlay {
-      display: none;
-      position: fixed;
-      inset: var(--header-h) 0 0;
-      background: rgba(8, 30, 19, .4);
-      z-index: 850;
+    /* POPUPS DO LEAFLET (CUSTOMIZADO) */
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #0b2419;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
     }
 
-    /* POPUPS */
-
     .leaflet-popup-content {
-      font-family: 'DM Sans', Arial, sans-serif;
+      font-family: 'DM Sans', sans-serif;
       margin: 14px;
       line-height: 1.6;
       min-width: 170px;
@@ -451,155 +587,79 @@
 
     .leaflet-popup-content h4 {
       margin: 0 0 8px;
-      color: var(--verde-escuro);
-      font-family: 'Manrope', sans-serif;
+      color: var(--lime);
+      font-family: "Manrope", sans-serif;
       font-size: 14px;
     }
 
     .leaflet-popup-content p {
       margin: 3px 0;
       font-size: 11px;
-      color: var(--cinza);
+      color: var(--text-secondary);
       overflow-wrap: anywhere;
     }
 
     .leaflet-popup-content strong {
-      color: #405349;
+      color: var(--green-highlight);
     }
 
+    /* MARCADOR PERSONALIZADO (MAIOR E COM BROTO) */
     .custom-div-icon {
       background: transparent;
       border: none;
     }
 
     .marcador-solosmart {
-      width: 19px;
-      height: 19px;
+      width: 48px;               /* Aumentado */
+      height: 48px;              /* Aumentado */
       border-radius: 50%;
-      background: #236b45;
-      border: 3px solid white;
-      box-shadow: 0 2px 9px rgba(0,0,0,.35);
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%); 
+      border: 3px solid #fff;    /* Borda mais grossa */
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5), 0 0 15px rgba(34, 197, 94, 0.8); 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;           /* Emoji bem maior */
+      line-height: 1;
     }
 
     /* RESPONSIVIDADE */
-
     @media (max-width: 1000px) {
-      .conteudo {
-        padding: 27px 24px;
-      }
+      .conteudo { padding: 27px 24px; }
     }
 
     @media (max-width: 850px) {
-      .menu-toggle {
-        display: block;
-      }
-
-      .sidebar {
-        transform: translateX(-100%);
-        box-shadow: 10px 0 30px rgba(0,0,0,.08);
-      }
-
-      .sidebar.aberta {
-        transform: translateX(0);
-      }
-
-      .overlay.ativo {
-        display: block;
-      }
-
-      .conteudo {
-        margin-left: 0;
-      }
+      .menu-toggle { display: grid; }
+      .topbar { padding: 0 16px; }
+      .sidebar { transform: translateX(-100%); box-shadow: 12px 0 30px rgba(0,0,0,.28); }
+      .sidebar.aberta { transform: translateX(0); }
+      .overlay.ativo { display: block; }
+      .conteudo { margin-left: 0; padding: 26px 20px; }
+      .cabecalho-pagina { flex-direction: column; align-items: flex-start; gap: 13px; }
     }
 
     @media (max-width: 550px) {
-      :root {
-        --header-h: 62px;
-      }
-
-      .topbar {
-        padding: 0 13px;
-      }
-
-      .marca {
-        gap: 8px;
-        font-size: 16px;
-      }
-
-      .simbolo {
-        width: 34px;
-        height: 34px;
-        font-size: 18px;
-      }
-
-      .topbar-acoes {
-        gap: 9px;
-      }
-
-      .usuario-topo {
-        gap: 6px;
-      }
-
-      .avatar {
-        width: 31px;
-        height: 31px;
-      }
-
-      .nome-topo {
-        display: none;
-      }
-
-      .botao-sair {
-        padding: 7px 10px;
-        font-size: 11px;
-      }
-
-      .conteudo {
-        padding: 23px 14px;
-        gap: 19px;
-      }
-
-      .cabecalho-pagina {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 13px;
-      }
-
-      .pagina-titulo h1 {
-        font-size: 25px;
-      }
-
-      .cartao-mapa {
-        min-height: 570px;
-        border-radius: 13px;
-      }
-
-      .mapa-cabecalho {
-        padding: 15px;
-      }
-
-      .mapa-area {
-        min-height: 450px;
-        padding: 7px;
-      }
-
-      #map {
-        min-height: 435px;
-      }
-
-      .loading-mapa {
-        inset: 7px;
-      }
-
-      .mapa-rodape {
-        padding: 11px 14px;
-      }
+      :root { --header-height: 62px; }
+      .topbar { padding: 0 12px; }
+      .marca { gap: 8px; font-size: 17px; }
+      .marca-simbolo { width: 36px; height: 36px; border-radius: 11px; font-size: 20px; }
+      .topbar-acoes { gap: 9px; }
+      .avatar { width: 33px; height: 33px; }
+      .nome-topo { display: none; }
+      .botao-sair { min-height: 35px; padding: 7px 10px; font-size: 11px; }
+      .conteudo { padding: 22px 14px; gap: 19px; }
+      .pagina-titulo h1 { font-size: 24px; }
+      .pagina-titulo p { font-size: 12px; }
+      .cartao-mapa { min-height: 570px; border-radius: 13px; }
+      .mapa-cabecalho { padding: 15px; }
+      .mapa-area { min-height: 450px; padding: 7px; }
+      #map { min-height: 435px; }
+      .loading-mapa { inset: 7px; }
+      .mapa-rodape { padding: 11px 14px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
+      *, *::before, *::after {
         scroll-behavior: auto !important;
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
@@ -612,18 +672,12 @@
 <body>
 
   <header class="topbar">
-    <div class="marca">
-      <button
-        class="menu-toggle"
-        id="menuToggle"
-        type="button"
-        aria-label="Abrir menu"
-        aria-expanded="false"
-        aria-controls="sidebar"
-      >☰</button>
-
-      <div class="simbolo">🌱</div>
-      <span>SoloSmart</span>
+    <div class="topbar-marca">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <a href="painel.html" class="marca" aria-label="SoloSmart, painel principal">
+        <span class="marca-simbolo" aria-hidden="true">🌱</span>
+        <span>SoloSmart</span>
+      </a>
     </div>
 
     <div class="topbar-acoes">
@@ -631,15 +685,13 @@
         <div class="avatar" id="avatarTopo">?</div>
         <span class="nome-topo" id="nomeTopo">Carregando...</span>
       </div>
-
       <button id="botaoSair" class="botao-sair" type="button">Sair</button>
     </div>
   </header>
 
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
     <div class="sidebar-secao">Principal</div>
-
-    <nav aria-label="Navegação principal">
+    <nav>
       <a href="painel.html"><span class="icone">📊</span> Visão geral</a>
       <a href="propriedades.html"><span class="icone">🌾</span> Propriedades</a>
       <a href="talhoes.html"><span class="icone">🔲</span> Talhões</a>
@@ -648,120 +700,117 @@
     </nav>
 
     <div class="sidebar-secao">Gestão</div>
-
-    <nav aria-label="Gestão">
+    <nav>
       <a href="campanhas.html"><span class="icone">📋</span> Campanhas</a>
       <a href="fotografias.html"><span class="icone">📷</span> Fotografias</a>
-      <a href="#"><span class="icone">📡</span> Dispositivos IoT</a>
-      <a href="#"><span class="icone">📈</span> Relatórios</a>
+      <a href="dispositivos-iot.html"><span class="icone">📡</span> Dispositivos IoT</a>
+      <a href="relatorios.html"><span class="icone">📈</span> Relatórios</a>
     </nav>
 
     <div class="sidebar-secao">Conta</div>
-
-    <nav aria-label="Conta">
-      <a href="#"><span class="icone">👤</span> Meu perfil</a>
-      <a href="#"><span class="icone">🏢</span> Empresa</a>
-      <a href="#"><span class="icone">⚙️</span> Configurações</a>
+    <nav>
+      <a href="meu-perfil.html"><span class="icone">👤</span> Meu perfil</a>
+      <a href="empresa.html"><span class="icone">🏢</span> Empresa</a>
+      <a href="configuracoes.html"><span class="icone">⚙️</span> Configurações</a>
     </nav>
   </aside>
 
   <div class="overlay" id="overlay"></div>
 
   <main class="conteudo">
+    <div class="conteudo-inner">
 
-    <section class="cabecalho-pagina">
-      <div class="pagina-titulo">
-        <div class="sobretitulo">Inteligência geográfica</div>
-        <h1>Mapa de Amostras</h1>
-        <p>Visualize a distribuição geográfica dos pontos de coleta da sua empresa.</p>
-      </div>
-
-      <div class="status-mapa" id="statusMapa" role="status" aria-live="polite">
-        <span class="status-ponto"></span>
-        <span id="textoStatusMapa">Conectando ao mapa</span>
-      </div>
-    </section>
-
-    <section class="cartao-mapa">
-
-      <div class="mapa-cabecalho">
-        <div class="mapa-titulo">
-          <strong>Distribuição das coletas</strong>
-          <span>Localização geográfica das amostras cadastradas</span>
+      <section class="cabecalho-pagina">
+        <div class="pagina-titulo">
+          <div class="titulo-identificador">Inteligência geográfica</div>
+          <h1>Mapa de Amostras</h1>
+          <p>Visualize a distribuição geográfica dos pontos de coleta da sua empresa.</p>
         </div>
 
-        <div class="mapa-legenda">
-          <span class="legenda-marcador"></span>
-          Ponto de coleta
+        <div class="status-mapa" id="statusMapa" role="status" aria-live="polite">
+          <span class="status-ponto"></span>
+          <span id="textoStatusMapa">Conectando ao mapa</span>
         </div>
-      </div>
+      </section>
 
-      <div class="mapa-area">
+      <section class="cartao-mapa">
+        <div class="mapa-cabecalho">
+          <div class="mapa-titulo">
+            <strong>Distribuição das coletas</strong>
+            <span>Localização geográfica das amostras cadastradas</span>
+          </div>
 
-        <div
-          id="loading-mapa"
-          class="loading-mapa"
-          role="status"
-          aria-live="polite"
-        >
-          <div class="loading-icone" aria-hidden="true"></div>
-          <span id="textoLoading">Carregando mapa e amostras...</span>
+          <div class="mapa-legenda">
+            <span class="legenda-marcador"></span>
+            Ponto de coleta
+          </div>
         </div>
 
-        <div
-          id="map"
-          role="application"
-          aria-label="Mapa geográfico interativo com a localização das amostras"
-        ></div>
+        <div class="mapa-area">
+          <div id="loading-mapa" class="loading-mapa" role="status" aria-live="polite">
+            <div class="loading-icone" aria-hidden="true"></div>
+            <span id="textoLoading">Carregando mapa e amostras...</span>
+          </div>
 
-      </div>
+          <div id="map" role="application" aria-label="Mapa geográfico interativo"></div>
+        </div>
 
-      <div class="mapa-rodape">
-        <span>Dados geográficos das amostras cadastradas</span>
-        <strong>Base cartográfica: OpenStreetMap</strong>
-      </div>
+        <div class="mapa-rodape">
+          <span>Dados geográficos das amostras cadastradas</span>
+          <strong>Base cartográfica: OpenStreetMap</strong>
+        </div>
+      </section>
 
-    </section>
-
+    </div>
   </main>
 
-  <!-- FIREBASE -->
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-
-  <!-- AUTENTICAÇÃO -->
-
-  <script src="auth.js"></script>
-
-  <!-- LEAFLET -->
-
+  <!-- LEAFLET E AUTENTICAÇÃO -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    // VARIÁVEIS
-
-    let idTokenAtual = "";
+    const API_URL = "http://localhost:8787";
     let mapa = null;
     let marcadores = [];
+    let empresaAtualId = null;
 
     const elementoLoading = document.getElementById("loading-mapa");
     const textoLoading = document.getElementById("textoLoading");
     const statusMapa = document.getElementById("statusMapa");
     const textoStatusMapa = document.getElementById("textoStatusMapa");
 
-    // MENSAGENS DE STATUS
+    // Funções de API
+    async function api(path, options = {}) {
+      const response = await fetch(`${API_URL}${path}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+      return response;
+    }
 
+    async function getSession() {
+      const response = await api("/api/auth/get-session");
+      if (!response.ok) return null;
+      const body = await response.json();
+      return body && body.user ? body : null;
+    }
+
+    async function sair() {
+      try { await api("/api/auth/sign-out", { method: "POST" }); } catch (e) {}
+      window.location.href = "login.html";
+    }
+
+    // Status
     function mostrarLoading(mensagem) {
       elementoLoading.replaceChildren();
-
       const icone = document.createElement("div");
       icone.className = "loading-icone";
       icone.setAttribute("aria-hidden", "true");
-
       const texto = document.createElement("span");
       texto.textContent = mensagem;
-
       elementoLoading.append(icone, texto);
       elementoLoading.style.display = "flex";
     }
@@ -777,260 +826,111 @@
 
     function mostrarErro(mensagem) {
       elementoLoading.replaceChildren();
-
       const icone = document.createElement("div");
       icone.textContent = "⚠️";
       icone.style.fontSize = "30px";
       icone.setAttribute("aria-hidden", "true");
-
       const texto = document.createElement("span");
       texto.textContent = mensagem;
-
       elementoLoading.append(icone, texto);
       elementoLoading.style.display = "flex";
-
       atualizarStatus("Falha ao carregar");
     }
 
-    // INICIALIZAÇÃO DA PÁGINA
-
-    async function inicializarPagina() {
-      try {
-        if (
-          typeof SoloSmart === "undefined" ||
-          typeof SoloSmart.protegerPagina !== "function"
-        ) {
-          throw new Error("Módulo de autenticação não foi carregado.");
-        }
-
-        const usuario = await SoloSmart.protegerPagina({
-          paginaLogin: "login.html"
-        });
-
-        if (!usuario) {
-          throw new Error("Usuário não autenticado.");
-        }
-
-        const nome = usuario.nome || usuario.email || "?";
-
-        document.getElementById("nomeTopo").textContent = nome;
-
-        document.getElementById("avatarTopo").textContent =
-          nome.charAt(0).toUpperCase();
-
-        if (
-          typeof firebase === "undefined" ||
-          !firebase.auth ||
-          !firebase.auth().currentUser
-        ) {
-          throw new Error("Sessão Firebase não encontrada.");
-        }
-
-        const usuarioFirebase = firebase.auth().currentUser;
-
-        idTokenAtual = await usuarioFirebase.getIdToken();
-
-        if (!idTokenAtual) {
-          throw new Error("Não foi possível obter o token de autenticação.");
-        }
-
-        inicializarMapa();
-
-        await carregarAmostrasNoMapa();
-
-      } catch (erro) {
-        mostrarErro(
-          "Não foi possível inicializar o mapa: " +
-          (erro.message || "Erro desconhecido.")
-        );
-      }
-    }
-
-    // INICIALIZAÇÃO DO LEAFLET
-
+    // Mapa
     function inicializarMapa() {
-      if (typeof L === "undefined") {
-        throw new Error("Biblioteca Leaflet não foi carregada.");
-      }
+      if (typeof L === "undefined") throw new Error("Biblioteca Leaflet não carregada.");
+      if (mapa) { mapa.remove(); mapa = null; marcadores = []; }
 
-      if (mapa) {
-        mapa.remove();
-        mapa = null;
-        marcadores = [];
-      }
+      mapa = L.map("map", { zoomControl: true, scrollWheelZoom: true }).setView([-15.7801, -47.9292], 4);
 
-      mapa = L.map("map", {
-        zoomControl: true,
-        scrollWheelZoom: true
-      }).setView([-15.7801, -47.9292], 4);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(mapa);
 
-      L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-          maxZoom: 19,
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }
-      ).addTo(mapa);
-
-      requestAnimationFrame(() => {
-        if (mapa) {
-          mapa.invalidateSize(true);
-        }
-      });
+      requestAnimationFrame(() => { if (mapa) mapa.invalidateSize(true); });
     }
-
-    // NORMALIZAÇÃO DAS COORDENADAS
 
     function normalizarCoordenada(valor, tipo) {
-      if (
-        valor === null ||
-        valor === undefined ||
-        String(valor).trim() === ""
-      ) {
-        return null;
-      }
-
+      if (valor === null || valor === undefined || String(valor).trim() === "") return null;
       let numero = Number(valor);
-
-      if (!Number.isFinite(numero)) {
-        return null;
-      }
-
+      if (!Number.isFinite(numero)) return null;
       const limite = tipo === "latitude" ? 90 : 180;
-
-      const limiteMicros = tipo === "latitude"
-        ? 90000000
-        : 180000000;
-
-      if (
-        Math.abs(numero) > limite &&
-        Math.abs(numero) <= limiteMicros
-      ) {
-        numero = numero / 1000000;
-      }
-
-      if (Math.abs(numero) > limite) {
-        return null;
-      }
-
+      if (Math.abs(numero) > limite) return null;
       return numero;
     }
-
-    // ÍCONE PERSONALIZADO
 
     function criarIconeVerde() {
       return L.divIcon({
         className: "custom-div-icon",
-        html: '<div class="marcador-solosmart"></div>',
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
-        popupAnchor: [0, -12]
+        html: '<div class="marcador-solosmart">🌱</div>',
+        iconSize: [48, 48],      // Tamanho do ícone no mapa
+        iconAnchor: [24, 24],    // Ponto de ancoragem centralizado
+        popupAnchor: [0, -24]
       });
     }
-
-    // PROTEÇÃO DO HTML DOS POPUPS
-
-    function escaparHTML(valor) {
-      return String(valor ?? "").replace(/[&<>"']/g, caractere => {
-        const mapaCaracteres = {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;"
-        };
-
-        return mapaCaracteres[caractere];
-      });
-    }
-
-    // FORMATAÇÃO DE DATA SEM DESLOCAMENTO DE FUSO
-
-    function formatarData(iso) {
-      if (!iso) {
-        return "Sem data";
-      }
-
-      const texto = String(iso);
-
-      if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
-        const [ano, mes, dia] = texto.split("-");
-
-        return `${dia}/${mes}/${ano}`;
-      }
-
-      const data = new Date(texto);
-
-      if (Number.isNaN(data.getTime())) {
-        return texto;
-      }
-
-      return data.toLocaleDateString("pt-BR");
-    }
-
-    // LIMPEZA DE MARCADORES
 
     function limparMarcadores() {
-      marcadores.forEach(marker => {
-        if (mapa && mapa.hasLayer(marker)) {
-          mapa.removeLayer(marker);
-        }
-      });
-
+      marcadores.forEach(marker => { if (mapa && mapa.hasLayer(marker)) mapa.removeLayer(marker); });
       marcadores = [];
     }
 
-    // CARREGAMENTO DAS AMOSTRAS
+    // Inicialização
+    (async function inicializarPagina() {
+      try {
+        const sessao = await getSession();
+        if (!sessao || !sessao.user) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        const nome = sessao.user.name || sessao.user.email || "?";
+        document.getElementById("nomeTopo").textContent = nome;
+        document.getElementById("avatarTopo").textContent = nome.charAt(0).toUpperCase();
+
+        const resEmp = await api("/api/companies");
+        if (resEmp.ok) {
+          const dataEmp = await resEmp.json();
+          if (dataEmp.companies && dataEmp.companies.length > 0) {
+            empresaAtualId = dataEmp.companies[0].id;
+          }
+        }
+
+        if (!empresaAtualId) throw new Error("Nenhuma empresa vinculada.");
+
+        inicializarMapa();
+        await carregarAmostrasNoMapa();
+
+      } catch (erro) {
+        mostrarErro("Não foi possível inicializar o mapa: " + erro.message);
+      }
+    })();
 
     async function carregarAmostrasNoMapa() {
       mostrarLoading("Buscando amostras...");
       atualizarStatus("Consultando amostras");
-
       limparMarcadores();
 
-      const payload = {
-        action: "listarAmostras",
-        idToken: idTokenAtual
-      };
-
       try {
-        const resposta = await fetch(SoloSmart.URL_API, {
-          method: "POST",
-          headers: {
-            "Content-Type": "text/plain"
-          },
-          body: JSON.stringify(payload)
-        });
+        const resCamp = await api(`/api/companies/${empresaAtualId}/campaigns`);
+        if (!resCamp.ok) throw new Error("Erro ao buscar campanhas.");
+        const dataCamp = await resCamp.json();
+        const campanhas = dataCamp.campaigns || [];
 
-        if (!resposta.ok) {
-          throw new Error(
-            "Erro HTTP " + resposta.status + " ao consultar a API."
-          );
+        let todasAmostras = [];
+
+        for (const camp of campanhas) {
+           const resPoints = await api(`/api/companies/${empresaAtualId}/campaigns/${camp.id}/points`);
+           if (resPoints.ok) {
+               const dataPoints = await resPoints.json();
+               if (dataPoints.points) {
+                   todasAmostras = todasAmostras.concat(dataPoints.points);
+               }
+           }
         }
 
-        const dados = await resposta.json();
-
-        if (!dados || !dados.sucesso) {
-          throw new Error(
-            dados?.mensagem || "A API não retornou sucesso."
-          );
-        }
-
-        if (!Array.isArray(dados.resultado)) {
-          throw new Error(
-            "A resposta da API não contém uma lista válida de amostras."
-          );
-        }
-
-        const amostras = dados.resultado.filter(amostra => {
-          return (
-            amostra &&
-            String(amostra.status || "").toLowerCase() !== "inativa"
-          );
-        });
-
-        if (amostras.length === 0) {
+        if (todasAmostras.length === 0) {
           mostrarLoading("Nenhuma amostra ativa encontrada.");
           atualizarStatus("Nenhuma amostra encontrada");
           return;
@@ -1038,144 +938,52 @@
 
         const iconeVerde = criarIconeVerde();
         const limites = [];
-
         let coordenadasInvalidas = 0;
 
-        amostras.forEach(amostra => {
-          const lat = normalizarCoordenada(
-            amostra.latitude,
-            "latitude"
-          );
-
-          const lng = normalizarCoordenada(
-            amostra.longitude,
-            "longitude"
-          );
+        todasAmostras.forEach(amostra => {
+          const lat = normalizarCoordenada(amostra.latitude, "latitude");
+          const lng = normalizarCoordenada(amostra.longitude, "longitude");
 
           if (lat === null || lng === null) {
             coordenadasInvalidas++;
             return;
           }
 
-          const marker = L.marker(
-            [lat, lng],
-            { icon: iconeVerde }
-          ).addTo(mapa);
-
-          const identificador = escaparHTML(
-            String(amostra.amostra_id || "Sem ID").substring(0, 8)
-          );
-
-          const dataFormatada = escaparHTML(
-            formatarData(amostra.data_coleta)
-          );
-
-          const profundidade = escaparHTML(
-            amostra.profundidade_cm ?? "Não informada"
-          );
-
-          const observacoes = escaparHTML(
-            amostra.observacoes || "Sem observações"
-          );
+          const marker = L.marker([lat, lng], { icon: iconeVerde }).addTo(mapa);
 
           const popup = `
             <div>
-              <h4>Amostra #${identificador}</h4>
-
-              <p>
-                <strong>Data:</strong> ${dataFormatada}
-              </p>
-
-              <p>
-                <strong>Profundidade:</strong>
-                ${profundidade}${amostra.profundidade_cm !== null && amostra.profundidade_cm !== undefined && amostra.profundidade_cm !== "" ? " cm" : ""}
-              </p>
-
-              <p>
-                <strong>Latitude:</strong> ${lat}
-              </p>
-
-              <p>
-                <strong>Longitude:</strong> ${lng}
-              </p>
-
-              <p>
-                <strong>Observações:</strong> ${observacoes}
-              </p>
+              <h4>Amostra ${amostra.point_code || "-"}</h4>
+              <p><strong>Latitude:</strong> ${lat}</p>
+              <p><strong>Longitude:</strong> ${lng}</p>
+              <p><strong>Altitude:</strong> ${amostra.altitude_m ? amostra.altitude_m + ' m' : 'Não informada'}</p>
+              <p><strong>Obs:</strong> ${amostra.notes || 'Sem observações'}</p>
             </div>
           `;
 
           marker.bindPopup(popup);
-
           marcadores.push(marker);
           limites.push([lat, lng]);
         });
 
         if (limites.length > 0) {
-          mapa.fitBounds(limites, {
-            padding: [45, 45],
-            maxZoom: 16
-          });
-
+          mapa.fitBounds(limites, { padding: [45, 45], maxZoom: 16 });
           esconderLoading();
-
-          atualizarStatus(
-            coordenadasInvalidas > 0
-              ? "Mapa atualizado, alguns pontos sem coordenadas"
-              : "Mapa atualizado",
-            true
-          );
-
+          atualizarStatus(coordenadasInvalidas > 0 ? "Mapa atualizado (alguns pontos sem coordenadas)" : "Mapa atualizado", true);
         } else {
-          mostrarLoading(
-            "As amostras foram encontradas, mas nenhuma possui coordenadas válidas."
-          );
-
+          mostrarLoading("As amostras foram encontradas, mas nenhuma possui coordenadas válidas.");
           atualizarStatus("Sem coordenadas válidas");
         }
 
-        requestAnimationFrame(() => {
-          if (mapa) {
-            mapa.invalidateSize(true);
-          }
-        });
+        requestAnimationFrame(() => { if (mapa) mapa.invalidateSize(true); });
 
       } catch (erro) {
-        mostrarErro(
-          "Erro ao carregar amostras: " +
-          (erro.message || "Erro desconhecido.")
-        );
+        mostrarErro("Erro ao carregar amostras: " + erro.message);
       }
     }
 
-    // ATUALIZAÇÃO DO TAMANHO DO MAPA
-
-    let timerResize = null;
-
-    window.addEventListener("resize", () => {
-      clearTimeout(timerResize);
-
-      timerResize = setTimeout(() => {
-        if (mapa) {
-          mapa.invalidateSize(true);
-        }
-      }, 200);
-    });
-
-    // LOGOUT
-
-    document
-      .getElementById("botaoSair")
-      .addEventListener("click", () => {
-        if (
-          typeof SoloSmart !== "undefined" &&
-          typeof SoloSmart.sair === "function"
-        ) {
-          SoloSmart.sair();
-        }
-      });
-
-    // MENU RESPONSIVO
+    // Logout e Menu
+    document.getElementById("botaoSair").addEventListener("click", sair);
 
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
@@ -1184,49 +992,30 @@
     function fecharMenu() {
       sidebar.classList.remove("aberta");
       overlay.classList.remove("ativo");
-
       menuToggle.setAttribute("aria-expanded", "false");
       menuToggle.setAttribute("aria-label", "Abrir menu");
     }
 
     function alternarMenu() {
       const aberto = sidebar.classList.toggle("aberta");
-
       overlay.classList.toggle("ativo", aberto);
-
-      menuToggle.setAttribute(
-        "aria-expanded",
-        String(aberto)
-      );
-
-      menuToggle.setAttribute(
-        "aria-label",
-        aberto ? "Fechar menu" : "Abrir menu"
-      );
+      menuToggle.setAttribute("aria-expanded", String(aberto));
+      menuToggle.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
     }
 
     menuToggle.addEventListener("click", alternarMenu);
     overlay.addEventListener("click", fecharMenu);
-
     sidebar.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", fecharMenu);
+      link.addEventListener("click", () => { if (window.innerWidth <= 900) fecharMenu(); });
     });
+    window.addEventListener("resize", () => { if (window.innerWidth > 900) fecharMenu(); });
 
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        fecharMenu();
-      }
-    });
-
+    let timerResize = null;
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 850) {
-        fecharMenu();
-      }
+      clearTimeout(timerResize);
+      timerResize = setTimeout(() => { if (mapa) mapa.invalidateSize(true); }, 200);
     });
 
-    // EXECUÇÃO
-
-    inicializarPagina();
   </script>
 
 </body>

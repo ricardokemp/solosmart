@@ -3,124 +3,197 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#174b31">
+  <meta name="theme-color" content="#071b13">
+
   <title>Talhões | SoloSmart</title>
+  <meta name="description" content="Gestão de talhões do SoloSmart.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --verde: #236b45;
-      --verde-escuro: #174b31;
-      --verde-profundo: #103b29;
-      --verde-claro: #e9f5ed;
-      --verde-suave: #f2f8f3;
-      --fundo: #f4f7f4;
-      --texto: #203229;
-      --cinza: #718078;
-      --borda: #e0e8e1;
-      --branco: #ffffff;
-      --vermelho: #a33b3b;
-      --vermelho-claro: #fff1f0;
-      --sidebar-w: 258px;
-      --header-h: 68px;
-      --sombra: 0 8px 24px rgba(25, 67, 43, .045);
+      --forest: #123c29;
+      --forest-dark: #123c29;
+      --green: #22c55e;
+      --green-bright: #22c55e;
+      --green-highlight: #45d483;
+      --lime: #a3e635;
+
+      --background: #071b13;
+      --background-soft: #0b2419;
+      --surface: rgba(15, 43, 29, .82);
+      --surface-light: rgba(20, 55, 37, .94);
+
+      --text: #e5f3e9;
+      --text-secondary: #a0b8a8;
+      --text-muted: #81998a;
+
+      --border: rgba(116, 190, 139, .13);
+      --border-strong: rgba(116, 190, 139, .23);
+
+      --danger: #ff8585;
+      --danger-bg: rgba(220, 38, 38, .10);
+
+      --sidebar-width: 258px;
+      --header-height: 68px;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+
+      --shadow-card: 0 14px 38px rgba(0, 0, 0, .18);
+      --shadow-hover: 0 19px 45px rgba(0, 0, 0, .27);
     }
 
     * { box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; }
+    html {
+      min-height: 100%;
+      scroll-behavior: smooth;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--fundo);
-      color: var(--texto);
-      font-family: 'DM Sans', Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 5%, rgba(34, 197, 94, .13), transparent 34%),
+        radial-gradient(ellipse at 90% 85%, rgba(163, 230, 53, .055), transparent 32%),
+        #071b13;
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
     button, input, select { font: inherit; }
 
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible,
-    select:focus-visible {
-      outline: 3px solid rgba(35, 107, 69, .28);
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(34,197,94,.55);
       outline-offset: 3px;
     }
 
+    [hidden] { display: none !important; }
+
+    @keyframes lineFlow {
+      from { background-position: 0 0; }
+      to { background-position: 200% 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(.9); opacity: .8; box-shadow: 0 0 8px rgba(163, 230, 53, .6); }
+      100% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 15px rgba(163, 230, 53, 1), 0 0 25px rgba(163, 230, 53, .5); }
+    }
+
+    /* MARCA */
+    .marca-simbolo {
+      width: 41px;
+      height: 41px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: white;
+      font-size: 22px;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, .25), inset 0 0 12px rgba(255, 255, 255, .2);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .marca:hover .marca-simbolo {
+      transform: rotate(-7deg) scale(1.05);
+      box-shadow: 0 8px 24px rgba(34, 197, 94, .4);
+    }
+
+    /* CABEÇALHO */
     .topbar {
       position: fixed;
-      inset: 0 0 auto 0;
-      height: var(--header-h);
-      background: rgba(255, 255, 255, .97);
-      border-bottom: 1px solid var(--borda);
+      inset: 0 0 auto;
+      z-index: 50;
+      height: var(--header-height);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 28px;
-      z-index: 50;
-      box-shadow: 0 2px 12px rgba(28, 65, 43, .035);
+      background: rgba(7, 27, 19, .86);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 5px 25px rgba(0, 0, 0, .17);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
     }
 
-    .marca-area {
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(163, 230, 53, .65), transparent);
+      background-size: 200% 100%;
+      animation: lineFlow 5s linear infinite;
+      pointer-events: none;
+    }
+
+    .topbar-marca {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 13px;
+      min-width: 0;
     }
 
     .marca {
       display: flex;
       align-items: center;
       gap: 11px;
-      color: var(--verde-escuro);
-      font-family: 'Manrope', sans-serif;
+      color: #f0fff3;
+      font-family: "Manrope", sans-serif;
       font-size: 19px;
       font-weight: 800;
       letter-spacing: -.6px;
       text-decoration: none;
     }
 
-    .simbolo {
-      width: 39px;
-      height: 39px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      color: white;
-      background: linear-gradient(145deg, #2c8051, #174b31);
-      box-shadow: 0 4px 10px rgba(35, 107, 69, .17);
-      font-size: 20px;
-    }
-
     .menu-toggle {
       display: none;
       width: 38px;
       height: 38px;
-      border: 0;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--verde-escuro);
-      font-size: 21px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(34, 197, 94, .09);
+      color: var(--green-highlight);
+      font-size: 20px;
       cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(34, 197, 94, .17);
+      border-color: var(--border-strong);
+      color: var(--lime);
+      transform: scale(1.04);
     }
 
     .topbar-acoes {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
     }
 
     .usuario-topo {
       display: flex;
       align-items: center;
       gap: 10px;
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 13px;
       font-weight: 600;
+      min-width: 0;
     }
 
     .avatar {
@@ -128,45 +201,68 @@
       height: 36px;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(163, 230, 53, .2);
       border-radius: 50%;
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: #fff;
+      font-family: "Manrope", sans-serif;
+      font-size: 13px;
       font-weight: 800;
-      font-size: 14px;
+      box-shadow: 0 3px 12px rgba(34, 197, 94, .2);
+    }
+
+    .nome-topo {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .botao-sair {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 9px 15px;
-      border: 1px solid #f0d5d3;
+      border: 1px solid rgba(255, 133, 133, .2);
       border-radius: 9px;
-      background: var(--vermelho-claro);
-      color: var(--vermelho);
+      background: rgba(150, 48, 48, .13);
+      color: #ff9999;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: .2s;
+      transition: .2s ease;
     }
 
-    .botao-sair:hover { background: #ffe5e3; }
+    .botao-sair:hover {
+      background: rgba(180, 55, 55, .24);
+      border-color: rgba(255, 133, 133, .38);
+      transform: translateY(-1px);
+    }
 
+    /* MENU LATERAL */
     .sidebar {
       position: fixed;
-      top: var(--header-h);
+      top: var(--header-height);
       left: 0;
       bottom: 0;
-      width: var(--sidebar-w);
+      z-index: 40;
+      width: var(--sidebar-width);
       padding: 25px 0;
       overflow-y: auto;
-      background: var(--branco);
-      border-right: 1px solid var(--borda);
-      z-index: 40;
-      transition: transform .25s ease;
+      overscroll-behavior: contain;
+      background: rgba(8, 29, 20, .92);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform .3s ease;
     }
 
     .sidebar-secao {
-      padding: 0 23px;
       margin: 0 0 10px;
-      color: #8a9890;
+      padding: 0 23px;
+      color: #718d7a;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 1.1px;
@@ -176,60 +272,93 @@
     .sidebar nav {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       margin-bottom: 25px;
     }
 
     .sidebar a {
+      position: relative;
+      min-height: 44px;
       display: flex;
       align-items: center;
       gap: 12px;
+      margin: 0 10px;
       padding: 11px 22px;
-      border-left: 3px solid transparent;
-      color: #526158;
-      text-decoration: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #a4b9aa;
       font-size: 13px;
       font-weight: 600;
-      transition: background .18s, color .18s;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
     }
 
     .sidebar a:hover {
-      background: #f6faf6;
-      color: var(--verde-escuro);
+      background: rgba(34, 197, 94, .09);
+      color: #d9f8df;
+      transform: translateX(3px);
     }
 
     .sidebar a.ativo {
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
-      border-left-color: var(--verde);
+      background: linear-gradient(110deg, rgba(34, 197, 94, .15), rgba(163, 230, 53, .05));
+      border-color: rgba(116, 190, 139, .35);
+      color: #b7f7c8;
       font-weight: 800;
+      box-shadow: inset 3px 0 0 #4ade80, 0 4px 15px rgba(0, 0, 0, .12);
+      transform: translateX(0);
     }
 
-    .sidebar a .icone {
+    .sidebar a.ativo::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      animation: pulseGlow 2s infinite alternate;
+    }
+
+    .sidebar .icone {
       width: 22px;
-      text-align: center;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
       font-size: 16px;
+      line-height: 1;
+      transition: filter .2s ease;
+    }
+
+    .sidebar a:hover .icone,
+    .sidebar a.ativo .icone {
+      filter: drop-shadow(0 0 8px rgba(34, 197, 94, .5));
     }
 
     .overlay {
       display: none;
       position: fixed;
-      inset: var(--header-h) 0 0;
-      background: rgba(12, 35, 22, .35);
+      inset: var(--header-height) 0 0;
       z-index: 39;
+      background: rgba(0, 0, 0, .58);
+      backdrop-filter: blur(3px);
     }
 
+    .overlay.ativo { display: block; }
+
+    /* CONTEÚDO */
     .conteudo {
-      min-height: calc(100vh - var(--header-h));
-      margin-left: var(--sidebar-w);
-      margin-top: var(--header-h);
-      padding: 35px 38px 60px;
+      min-height: calc(100vh - var(--header-height));
+      margin-top: var(--header-height);
+      margin-left: var(--sidebar-width);
+      padding: 34px 36px 60px;
     }
 
     .conteudo-inner {
       width: 100%;
-      max-width: 1420px;
+      max-width: 1450px;
       margin: 0 auto;
+      animation: fadeUp .55s ease both;
     }
 
     .breadcrumb {
@@ -237,12 +366,12 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 13px;
-      color: #87948b;
+      color: var(--text-muted);
       font-size: 12px;
     }
 
     .breadcrumb span:last-child {
-      color: var(--verde);
+      color: var(--lime);
       font-weight: 700;
     }
 
@@ -254,31 +383,15 @@
       margin-bottom: 29px;
     }
 
-    .pagina-titulo h1 {
-      margin: 0 0 7px;
-      color: var(--verde-escuro);
-      font-family: 'Manrope', sans-serif;
-      font-size: 27px;
-      font-weight: 800;
-      letter-spacing: -.9px;
-    }
-
-    .pagina-titulo p {
-      margin: 0;
-      color: var(--cinza);
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
     .titulo-identificador {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       margin-bottom: 10px;
-      color: var(--verde);
-      font-size: 11px;
+      color: var(--lime);
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: .9px;
+      letter-spacing: 1.25px;
       text-transform: uppercase;
     }
 
@@ -287,9 +400,33 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #62a878;
+      background: var(--green-bright);
+      box-shadow: 0 0 8px rgba(34, 197, 94, .6);
     }
 
+    .pagina-titulo h1 {
+      margin: 0 0 7px;
+      color: #f0fff3;
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(26px,3vw,30px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.25;
+      background: linear-gradient(110deg, #f0fff2 10%, #8ce8a7 55%, #a3e635 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .pagina-titulo p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    /* MENSAGENS */
     .mensagem {
       display: none;
       padding: 14px 16px;
@@ -302,25 +439,36 @@
 
     .mensagem.sucesso {
       display: block;
-      background: #edf8ef;
-      border-color: #d5ead9;
-      color: #205d38;
+      background: rgba(34, 197, 94, .1);
+      border-color: rgba(34, 197, 94, .3);
+      color: #a3e6b4;
     }
 
     .mensagem.erro {
       display: block;
-      background: #fff1f0;
-      border-color: #f2d6d3;
-      color: #8a2525;
+      background: rgba(220, 38, 38, .1);
+      border-color: rgba(220, 38, 38, .3);
+      color: #fca5a5;
     }
 
+    /* CARTÕES */
     .cartao {
+      position: relative;
       margin-bottom: 23px;
       padding: 25px;
-      background: var(--branco);
-      border: 1px solid var(--borda);
-      border-radius: 15px;
-      box-shadow: var(--sombra);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg,rgba(16,49,34,.88),rgba(9,32,22,.90));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .3s,border-color .3s;
+      animation: fadeUp .6s ease both;
+    }
+
+    .cartao:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
     }
 
     .cartao-cabecalho {
@@ -344,15 +492,16 @@
       place-items: center;
       flex-shrink: 0;
       border-radius: 12px;
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
+      background: linear-gradient(145deg,rgba(34,197,94,.20),rgba(163,230,53,.09));
+      color: var(--lime);
       font-size: 19px;
+      box-shadow: inset 0 0 0 1px rgba(34,197,94,.20);
     }
 
     .cartao h2 {
       margin: 1px 0 5px;
-      color: var(--verde-escuro);
-      font-family: 'Manrope', sans-serif;
+      color: #e4f6e9;
+      font-family: "Manrope", sans-serif;
       font-size: 17px;
       font-weight: 800;
       letter-spacing: -.3px;
@@ -360,7 +509,7 @@
 
     .cartao-descricao {
       margin: 0;
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 12px;
       line-height: 1.5;
     }
@@ -368,13 +517,15 @@
     .etiqueta-formulario {
       padding: 6px 10px;
       border-radius: 20px;
-      background: var(--verde-suave);
-      color: var(--verde);
+      background: rgba(34,197,94,.10);
+      color: #a3e6b4;
       font-size: 10px;
       font-weight: 800;
       white-space: nowrap;
+      border: 1px solid rgba(34,197,94,.26);
     }
 
+    /* FORMULÁRIO */
     .form-grid {
       display: grid;
       grid-template-columns: 1.15fr 1.1fr .8fr 1fr auto;
@@ -390,12 +541,12 @@
     }
 
     .campo label {
-      color: #425248;
-      font-size: 12px;
+      color: var(--text-secondary);
+      font-size: 11px;
       font-weight: 700;
     }
 
-    .campo label .obrigatorio { color: #c34b42; }
+    .campo label .obrigatorio { color: var(--danger); }
 
     .campo input,
     .campo select {
@@ -403,26 +554,26 @@
       min-width: 0;
       height: 45px;
       padding: 0 13px;
-      border: 1px solid #dce5dd;
+      border: 1px solid var(--border);
       border-radius: 9px;
       outline: none;
-      background: #fff;
-      color: var(--texto);
+      background: rgba(5,26,17,.42);
+      color: var(--text);
       font-size: 13px;
       transition: border-color .18s, box-shadow .18s;
     }
 
-    .campo input::placeholder { color: #a5afa8; }
+    .campo input::placeholder { color: var(--text-muted); }
 
     .campo input:focus,
     .campo select:focus {
-      border-color: var(--verde);
-      box-shadow: 0 0 0 3px rgba(35, 107, 69, .09);
+      border-color: var(--green-bright);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, .15);
     }
 
     .campo select:disabled {
-      background: #f5f7f5;
-      color: #9aa59d;
+      background: rgba(255, 255, 255, .05);
+      color: var(--text-muted);
       cursor: not-allowed;
     }
 
@@ -435,19 +586,19 @@
       gap: 8px;
       border: 0;
       border-radius: 9px;
-      background: linear-gradient(135deg, #2d8052, #1d6240);
-      color: #fff;
+      background: linear-gradient(135deg,var(--lime),var(--green-bright));
+      color: #0b2b1b;
       font-size: 12px;
       font-weight: 800;
       white-space: nowrap;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(35, 107, 69, .13);
-      transition: transform .18s, box-shadow .18s;
+      box-shadow: 0 4px 15px rgba(34, 197, 94, .2);
+      transition: transform .18s, box-shadow .18s, background .18s;
     }
 
     .btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 14px rgba(35, 107, 69, .2);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(34, 197, 94, .3);
     }
 
     .btn:disabled {
@@ -456,6 +607,7 @@
       transform: none;
     }
 
+    /* LISTAGEM */
     .lista-cabecalho {
       display: flex;
       align-items: center;
@@ -466,9 +618,9 @@
 
     .lista-contagem {
       padding: 6px 11px;
-      border: 1px solid var(--borda);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      color: var(--cinza);
+      color: var(--text-muted);
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
@@ -477,8 +629,9 @@
     .tabela-container {
       width: 100%;
       overflow-x: auto;
-      border: 1px solid var(--borda);
+      border: 1px solid var(--border);
       border-radius: 11px;
+      background: rgba(5,26,17,.42);
     }
 
     table {
@@ -490,14 +643,14 @@
 
     th, td {
       padding: 15px 16px;
-      border-bottom: 1px solid #edf1ed;
+      border-bottom: 1px solid var(--border);
       text-align: left;
       vertical-align: middle;
     }
 
     th {
-      background: #f7faf7;
-      color: #77857c;
+      background: rgba(16,49,34,.6);
+      color: var(--text-muted);
       font-size: 10px;
       font-weight: 800;
       letter-spacing: .7px;
@@ -505,23 +658,23 @@
       white-space: nowrap;
     }
 
-    td { color: #536158; }
+    td { color: var(--text-secondary); }
 
     tbody tr:last-child td { border-bottom: 0; }
-    tbody tr:hover td { background: #fbfdfb; }
+    tbody tr:hover td { background: rgba(34, 197, 94, .05); }
 
     .nome-talhao {
-      color: var(--verde-escuro);
+      color: #e2f8e7;
       font-weight: 800;
     }
 
     .nome-propriedade {
-      color: #53685a;
+      color: var(--green-highlight);
       font-weight: 600;
     }
 
     .valor-area {
-      color: #344d3d;
+      color: var(--green-highlight);
       font-weight: 700;
       white-space: nowrap;
     }
@@ -532,11 +685,12 @@
       gap: 6px;
       padding: 5px 10px;
       border-radius: 20px;
-      background: #edf7ef;
-      color: #286440;
+      background: rgba(34,197,94,.10);
+      color: #a3e6b4;
       font-size: 10px;
       font-weight: 800;
       white-space: nowrap;
+      border: 1px solid rgba(34,197,94,.2);
     }
 
     .badge::before {
@@ -544,22 +698,24 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #4d9b65;
+      background: var(--green-bright);
+      box-shadow: 0 0 6px var(--green-bright);
     }
 
     .badge.inativa {
-      background: #f1f2f1;
-      color: #727b75;
+      background: rgba(255, 255, 255, .05);
+      color: var(--text-muted);
+      border-color: rgba(255, 255, 255, .1);
     }
 
-    .badge.inativa::before { background: #9ba39d; }
+    .badge.inativa::before { background: var(--text-muted); box-shadow: none; }
 
     .btn-excluir {
       padding: 7px 11px;
-      border: 1px solid #f0d6d4;
+      border: 1px solid rgba(255, 133, 133, .2);
       border-radius: 7px;
-      background: #fff;
-      color: #a13c3c;
+      background: rgba(150, 48, 48, .13);
+      color: #ff9999;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
@@ -567,8 +723,8 @@
     }
 
     .btn-excluir:hover:not(:disabled) {
-      background: var(--vermelho-claro);
-      border-color: #eabfbc;
+      background: rgba(180, 55, 55, .24);
+      border-color: rgba(255, 133, 133, .4);
     }
 
     .btn-excluir:disabled {
@@ -582,15 +738,15 @@
       justify-content: center;
       gap: 11px;
       padding: 38px 15px;
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 13px;
     }
 
     .spinner {
       width: 18px;
       height: 18px;
-      border: 2px solid #dce9df;
-      border-top-color: var(--verde);
+      border: 2px solid rgba(34, 197, 94, .2);
+      border-top-color: var(--green-bright);
       border-radius: 50%;
       animation: girar .8s linear infinite;
     }
@@ -612,21 +768,22 @@
       place-items: center;
       margin: 0 auto 14px;
       border-radius: 16px;
-      background: var(--verde-suave);
+      background: rgba(34, 197, 94, .1);
       font-size: 24px;
+      color: var(--lime);
     }
 
     .estado-vazio h3 {
       margin: 0 0 7px;
-      color: var(--verde-escuro);
-      font-family: 'Manrope', sans-serif;
+      color: #e4f6e9;
+      font-family: "Manrope", sans-serif;
       font-size: 15px;
     }
 
     .estado-vazio p {
       max-width: 380px;
       margin: 0 auto;
-      color: var(--cinza);
+      color: var(--text-secondary);
       font-size: 12px;
       line-height: 1.6;
     }
@@ -635,7 +792,7 @@
       display: none;
       padding: 25px 15px;
       text-align: center;
-      color: var(--vermelho);
+      color: #fca5a5;
       font-size: 13px;
     }
 
@@ -644,97 +801,54 @@
       align-items: flex-start;
       gap: 11px;
       padding: 15px 17px;
-      border: 1px solid #e0ebe1;
+      border: 1px solid var(--border);
       border-radius: 11px;
-      background: #f7faf7;
-      color: #68766d;
+      background: rgba(16,49,34,.4);
+      color: var(--text-secondary);
       font-size: 11px;
       line-height: 1.6;
     }
 
-    .nota-informativa span:first-child { font-size: 16px; }
+    .nota-informativa span:first-child { font-size: 16px; color: var(--lime); }
 
+    /* RESPONSIVIDADE */
     @media (max-width: 1250px) {
       .conteudo { padding: 30px 25px 50px; }
-
-      .form-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .form-grid .campo:last-child {
-        grid-column: 1 / -1;
-      }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid .campo:last-child { grid-column: 1 / -1; }
     }
 
     @media (max-width: 900px) {
-      .menu-toggle {
-        display: grid;
-        place-items: center;
-      }
-
-      .sidebar { transform: translateX(-100%); }
+      .menu-toggle { display: grid; }
+      .topbar { padding: 0 16px; }
+      .sidebar { transform: translateX(-100%); box-shadow: 12px 0 30px rgba(0,0,0,.28); }
       .sidebar.aberta { transform: translateX(0); }
-      .overlay.ativo { display: block; }
-
-      .conteudo {
-        margin-left: 0;
-        padding: 28px 22px 45px;
-      }
+      .conteudo { margin-left: 0; padding: 26px 20px 50px; }
     }
 
     @media (max-width: 600px) {
-      :root { --header-h: 62px; }
-
-      .topbar { padding: 0 14px; }
-      .marca { font-size: 17px; }
-
-      .simbolo {
-        width: 34px;
-        height: 34px;
-        font-size: 18px;
-      }
-
+      :root { --header-height: 62px; }
+      .topbar { padding: 0 12px; }
+      .marca { gap: 8px; font-size: 17px; }
+      .marca-simbolo { width: 36px; height: 36px; border-radius: 11px; font-size: 20px; }
       .topbar-acoes { gap: 9px; }
-      .usuario-topo { gap: 7px; }
+      .avatar { width: 33px; height: 33px; }
       .nome-topo { display: none; }
-
-      .avatar {
-        width: 33px;
-        height: 33px;
-      }
-
-      .botao-sair {
-        padding: 8px 11px;
-        font-size: 11px;
-      }
-
-      .conteudo { padding: 24px 15px 40px; }
-      .pagina-titulo h1 { font-size: 23px; }
-
-      .cartao {
-        padding: 19px 16px;
-        border-radius: 12px;
-      }
-
-      .cartao-cabecalho { margin-bottom: 19px; }
-
+      .botao-sair { min-height: 35px; padding: 7px 10px; font-size: 11px; }
+      .conteudo { padding: 22px 14px 40px; }
+      .pagina-titulo h1 { font-size: 24px; }
+      .pagina-titulo p { font-size: 12px; }
+      .cartao { padding: 18px 15px; }
+      .cartao-cabecalho { flex-direction: column; gap: 10px; }
       .form-grid { grid-template-columns: 1fr; }
-
       .form-grid .campo:last-child { grid-column: auto; }
       .form-grid .btn { width: 100%; }
-
-      .lista-cabecalho {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
+      .lista-cabecalho { align-items: flex-start; flex-direction: column; }
       .etiqueta-formulario { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
+      *, *::before, *::after {
         scroll-behavior: auto !important;
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
@@ -747,18 +861,10 @@
 <body>
 
   <header class="topbar">
-    <div class="marca-area">
-      <button
-        class="menu-toggle"
-        id="menuToggle"
-        type="button"
-        aria-label="Abrir menu"
-        aria-controls="sidebar"
-        aria-expanded="false"
-      >☰</button>
-
-      <a href="painel.html" class="marca">
-        <div class="simbolo">🌱</div>
+    <div class="topbar-marca">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <a href="painel.html" class="marca" aria-label="SoloSmart, painel principal">
+        <span class="marca-simbolo" aria-hidden="true">🌱</span>
         <span>SoloSmart</span>
       </a>
     </div>
@@ -768,84 +874,33 @@
         <div class="avatar" id="avatarTopo">?</div>
         <span class="nome-topo" id="nomeTopo">Carregando...</span>
       </div>
-
-      <button id="botaoSair" class="botao-sair" type="button">
-        Sair
-      </button>
+      <button id="botaoSair" class="botao-sair" type="button">Sair</button>
     </div>
   </header>
 
   <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
     <div class="sidebar-secao">Principal</div>
-
     <nav>
-      <a href="painel.html">
-        <span class="icone">📊</span>
-        Visão geral
-      </a>
-
-      <a href="propriedades.html">
-        <span class="icone">🌾</span>
-        Propriedades
-      </a>
-
-      <a href="talhoes.html" class="ativo" aria-current="page">
-        <span class="icone">🔲</span>
-        Talhões
-      </a>
-
-      <a href="amostras.html">
-        <span class="icone">🧪</span>
-        Amostras
-      </a>
-
-      <a href="mapas.html">
-        <span class="icone">🗺️</span>
-        Mapas
-      </a>
+      <a href="painel.html"><span class="icone">📊</span> Visão geral</a>
+      <a href="propriedades.html"><span class="icone">🌾</span> Propriedades</a>
+      <a href="talhoes.html" class="ativo" aria-current="page"><span class="icone">🔲</span> Talhões</a>
+      <a href="amostras.html"><span class="icone">🧪</span> Amostras</a>
+      <a href="mapas.html"><span class="icone">🗺️</span> Mapas</a>
     </nav>
 
     <div class="sidebar-secao">Gestão</div>
-
     <nav>
-      <a href="campanhas.html">
-        <span class="icone">📋</span>
-        Campanhas
-      </a>
-
-      <a href="fotografias.html">
-        <span class="icone">📷</span>
-        Fotografias
-      </a>
-
-      <a href="dispositivos-iot.html">
-        <span class="icone">📡</span>
-        Dispositivos IoT
-      </a>
-
-      <a href="relatorios.html">
-        <span class="icone">📈</span>
-        Relatórios
-      </a>
+      <a href="campanhas.html"><span class="icone">📋</span> Campanhas</a>
+      <a href="fotografias.html"><span class="icone">📷</span> Fotografias</a>
+      <a href="dispositivos-iot.html"><span class="icone">📡</span> Dispositivos IoT</a>
+      <a href="relatorios.html"><span class="icone">📈</span> Relatórios</a>
     </nav>
 
     <div class="sidebar-secao">Conta</div>
-
     <nav>
-      <a href="meu-perfil.html">
-        <span class="icone">👤</span>
-        Meu perfil
-      </a>
-
-      <a href="empresa.html">
-        <span class="icone">🏢</span>
-        Empresa
-      </a>
-
-      <a href="configuracoes.html">
-        <span class="icone">⚙️</span>
-        Configurações
-      </a>
+      <a href="meu-perfil.html"><span class="icone">👤</span> Meu perfil</a>
+      <a href="empresa.html"><span class="icone">🏢</span> Empresa</a>
+      <a href="configuracoes.html"><span class="icone">⚙️</span> Configurações</a>
     </nav>
   </aside>
 
@@ -878,9 +933,7 @@
             <div class="cartao-icone">🔲</div>
             <div>
               <h2>Novo Talhão</h2>
-              <p class="cartao-descricao">
-                Defina a propriedade, a identificação e as características da área.
-              </p>
+              <p class="cartao-descricao">Defina a propriedade, a identificação e as características da área.</p>
             </div>
           </div>
           <span class="etiqueta-formulario">NOVO CADASTRO</span>
@@ -888,64 +941,30 @@
 
         <form id="formTalhao" class="form-grid">
           <div class="campo">
-            <label for="propriedade">
-              Propriedade <span class="obrigatorio">*</span>
-            </label>
-
+            <label for="propriedade">Propriedade <span class="obrigatorio">*</span></label>
             <select id="propriedade" name="propriedade" required disabled>
               <option value="">Carregando propriedades...</option>
             </select>
           </div>
 
           <div class="campo">
-            <label for="nome">
-              Nome do Talhão <span class="obrigatorio">*</span>
-            </label>
-
-            <input
-              id="nome"
-              name="nome"
-              type="text"
-              maxlength="150"
-              required
-              autocomplete="off"
-              placeholder="Ex.: Talhão Norte"
-            >
+            <label for="nome">Nome do Talhão <span class="obrigatorio">*</span></label>
+            <input id="nome" name="nome" type="text" maxlength="150" required autocomplete="off" placeholder="Ex.: Talhão Norte">
           </div>
 
           <div class="campo">
-            <label for="area">
-              Área (hectares) <span class="obrigatorio">*</span>
-            </label>
-
-            <input
-              id="area"
-              name="area"
-              type="number"
-              min="0.01"
-              step="0.01"
-              required
-              placeholder="Ex.: 50.50"
-            >
+            <label for="area">Área (hectares) <span class="obrigatorio">*</span></label>
+            <input id="area" name="area" type="number" min="0.01" step="0.01" required placeholder="Ex.: 50.50">
           </div>
 
           <div class="campo">
             <label for="cultura">Cultura plantada</label>
-
-            <input
-              id="cultura"
-              name="cultura"
-              type="text"
-              maxlength="100"
-              autocomplete="off"
-              placeholder="Ex.: Soja, Milho"
-            >
+            <input id="cultura" name="cultura" type="text" maxlength="100" autocomplete="off" placeholder="Ex.: Soja, Milho">
           </div>
 
           <div class="campo">
             <button type="submit" id="btnSalvar" class="btn" disabled>
-              <span>＋</span>
-              Cadastrar talhão
+              <span>＋</span> Cadastrar talhão
             </button>
           </div>
         </form>
@@ -957,20 +976,14 @@
             <div class="cartao-icone">🌾</div>
             <div>
               <h2>Meus Talhões</h2>
-              <p class="cartao-descricao">
-                Consulte os talhões cadastrados e suas respectivas propriedades.
-              </p>
+              <p class="cartao-descricao">Consulte os talhões cadastrados e suas respectivas propriedades.</p>
             </div>
           </div>
-
-          <span class="lista-contagem" id="contadorTalhoes">
-            Carregando...
-          </span>
+          <span class="lista-contagem" id="contadorTalhoes">Carregando...</span>
         </div>
 
         <div id="loadingTabela" class="loading">
-          <span class="spinner"></span>
-          Carregando talhões...
+          <span class="spinner"></span> Carregando talhões...
         </div>
 
         <div id="erroListagem" class="erro-listagem" role="alert">
@@ -980,10 +993,7 @@
         <div id="vazioTabela" class="estado-vazio">
           <div class="estado-vazio-icone">🔲</div>
           <h3>Nenhum talhão cadastrado</h3>
-          <p>
-            Você ainda não possui talhões cadastrados.
-            Utilize o formulário acima para organizar as áreas das suas propriedades.
-          </p>
+          <p>Você ainda não possui talhões cadastrados. Utilize o formulário acima para organizar as áreas das suas propriedades.</p>
         </div>
 
         <div id="containerTabela" class="tabela-container" style="display: none;">
@@ -1005,25 +1015,45 @@
 
       <div class="nota-informativa">
         <span>ℹ️</span>
-        <span>
-          Os talhões representam as divisões operacionais das propriedades.
-          Eles podem ser utilizados para organizar campanhas de coleta,
-          amostras georreferenciadas e o monitoramento das condições do solo.
-        </span>
+        <span>Os talhões representam as divisões operacionais das propriedades. Eles podem ser utilizados para organizar campanhas de coleta, amostras georreferenciadas e o monitoramento das condições do solo.</span>
       </div>
 
     </div>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="auth.js"></script>
-
+  <!-- AUTENTICAÇÃO E LÓGICA DA PÁGINA (INTEGRADO) -->
   <script>
-    let idTokenAtual = "";
+    const API_URL = "http://localhost:8787";
+    let empresaAtualId = null;
     let listaPropriedades = [];
     let cadastroEmAndamento = false;
 
+    // Funções de API
+    async function api(path, options = {}) {
+      const response = await fetch(`${API_URL}${path}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+      return response;
+    }
+
+    async function getSession() {
+      const response = await api("/api/auth/get-session");
+      if (!response.ok) return null;
+      const body = await response.json();
+      return body && body.user ? body : null;
+    }
+
+    async function sair() {
+      try { await api("/api/auth/sign-out", { method: "POST" }); } catch (e) {}
+      window.location.href = "login.html";
+    }
+
+    // Elementos da UI
     const elementoMensagem = document.getElementById("mensagem");
     const elementoLoading = document.getElementById("loadingTabela");
     const elementoErro = document.getElementById("erroListagem");
@@ -1038,10 +1068,8 @@
 
     function mostrarMensagem(texto, tipo) {
       clearTimeout(temporizadorMensagem);
-
       elementoMensagem.textContent = texto;
       elementoMensagem.className = "mensagem " + tipo;
-
       temporizadorMensagem = setTimeout(() => {
         elementoMensagem.className = "mensagem";
         elementoMensagem.textContent = "";
@@ -1050,80 +1078,39 @@
 
     function escaparHTML(valor) {
       return String(valor ?? "").replace(/[&<>"']/g, caractere => {
-        const entidades = {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;"
-        };
-
+        const entidades = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
         return entidades[caractere];
       });
     }
 
-    function obterTokenAtual() {
-      const usuarioFirebase = firebase.auth().currentUser;
-
-      if (!usuarioFirebase) {
-        throw new Error("Sua sessão expirou. Faça login novamente.");
-      }
-
-      return usuarioFirebase.getIdToken();
-    }
-
-    async function chamarAPI(payload) {
-      if (!SoloSmart || !SoloSmart.URL_API) {
-        throw new Error("Endereço da API não configurado.");
-      }
-
-      const resposta = await fetch(SoloSmart.URL_API, {
-        method: "POST",
-        headers: {
-          "Content-Type": "text/plain"
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (!resposta.ok) {
-        throw new Error(
-          "Não foi possível comunicar com o servidor. Tente novamente."
-        );
-      }
-
-      const dados = await resposta.json();
-
-      if (!dados || typeof dados !== "object") {
-        throw new Error("O servidor retornou uma resposta inválida.");
-      }
-
-      return dados;
-    }
-
     function atualizarEstadoBotao() {
-      elementoBotaoSalvar.disabled =
-        cadastroEmAndamento || listaPropriedades.length === 0;
+      elementoBotaoSalvar.disabled = cadastroEmAndamento || listaPropriedades.length === 0;
     }
 
-    // Inicialização e autenticação
-
+    // INICIALIZAÇÃO
     (async function inicializarPagina() {
       try {
-        const usuario = await SoloSmart.protegerPagina({
-          paginaLogin: "login.html"
-        });
-
-        if (!usuario) {
+        const sessao = await getSession();
+        if (!sessao || !sessao.user) {
+          window.location.href = "login.html";
           return;
         }
 
-        const nome = usuario.nome || usuario.email || "?";
-
+        const nome = sessao.user.name || sessao.user.email || "?";
         document.getElementById("nomeTopo").textContent = nome;
-        document.getElementById("avatarTopo").textContent =
-          nome.charAt(0).toUpperCase();
+        document.getElementById("avatarTopo").textContent = nome.charAt(0).toUpperCase();
 
-        idTokenAtual = await obterTokenAtual();
+        const resEmp = await api("/api/companies");
+        if (resEmp.ok) {
+          const dataEmp = await resEmp.json();
+          if (dataEmp.companies && dataEmp.companies.length > 0) {
+            empresaAtualId = dataEmp.companies[0].id;
+          }
+        }
+
+        if (!empresaAtualId) {
+          throw new Error("Nenhuma empresa vinculada ao seu perfil.");
+        }
 
         await carregarSelectPropriedades();
         await carregarTalhoes();
@@ -1131,10 +1118,7 @@
       } catch (erro) {
         elementoLoading.style.display = "none";
         elementoErro.style.display = "block";
-
-        elementoErro.textContent =
-          erro.message || "Não foi possível inicializar a página.";
-
+        elementoErro.textContent = erro.message || "Não foi possível inicializar a página.";
         elementoContador.textContent = "Indisponível";
         elementoSelectPropriedade.disabled = true;
         listaPropriedades = [];
@@ -1142,93 +1126,48 @@
       }
     })();
 
-    // Carregamento das propriedades disponíveis
-
+    // CARREGAR SELECT DE PROPRIEDADES
     async function carregarSelectPropriedades() {
       elementoSelectPropriedade.disabled = true;
-      elementoSelectPropriedade.innerHTML =
-        '<option value="">Carregando propriedades...</option>';
-
+      elementoSelectPropriedade.innerHTML = '<option value="">Carregando...</option>';
       listaPropriedades = [];
       atualizarEstadoBotao();
 
       try {
-        idTokenAtual = await obterTokenAtual();
+        if (!empresaAtualId) throw new Error("Empresa não encontrada.");
+        
+        const response = await api(`/api/companies/${empresaAtualId}/properties`);
+        if (!response.ok) throw new Error("Erro ao buscar propriedades.");
+        
+        const dados = await response.json();
+        listaPropriedades = dados.properties || [];
 
-        const payload = {
-          action: "listarPropriedades",
-          idToken: idTokenAtual
-        };
+        elementoSelectPropriedade.innerHTML = '<option value="">Selecione uma propriedade</option>';
 
-        const dados = await chamarAPI(payload);
-
-        if (!dados.sucesso) {
-          throw new Error(
-            dados.mensagem || "Erro ao carregar propriedades."
-          );
-        }
-
-        if (!Array.isArray(dados.resultado)) {
-          throw new Error(
-            "O servidor retornou uma lista de propriedades inválida."
-          );
-        }
-
-        listaPropriedades = dados.resultado.filter(propriedade =>
-          propriedade &&
-          propriedade.status !== "inativa" &&
-          propriedade.propriedade_id !== undefined &&
-          propriedade.propriedade_id !== null
-        );
-
-        elementoSelectPropriedade.innerHTML =
-          '<option value="">Selecione uma propriedade</option>';
-
-        listaPropriedades.forEach(propriedade => {
+        listaPropriedades.forEach(prop => {
           const opcao = document.createElement("option");
-
-          opcao.value = String(propriedade.propriedade_id);
-          opcao.textContent =
-            propriedade.nome || "Propriedade sem nome";
-
+          opcao.value = String(prop.id);
+          opcao.textContent = prop.name || "Propriedade sem nome";
           elementoSelectPropriedade.appendChild(opcao);
         });
 
-        elementoSelectPropriedade.disabled =
-          listaPropriedades.length === 0;
-
+        elementoSelectPropriedade.disabled = listaPropriedades.length === 0;
         atualizarEstadoBotao();
 
         if (listaPropriedades.length === 0) {
-          elementoSelectPropriedade.innerHTML =
-            '<option value="">Cadastre uma propriedade primeiro</option>';
-
-          mostrarMensagem(
-            "Você precisa cadastrar uma propriedade antes de criar um talhão.",
-            "erro"
-          );
+          elementoSelectPropriedade.innerHTML = '<option value="">Cadastre uma propriedade primeiro</option>';
+          mostrarMensagem("Você precisa cadastrar uma propriedade antes de criar um talhão.", "erro");
         }
 
       } catch (erro) {
         listaPropriedades = [];
-
-        elementoSelectPropriedade.innerHTML =
-          '<option value="">Erro ao carregar propriedades</option>';
-
-        elementoSelectPropriedade.disabled = true;
+        elementoSelectPropriedade.innerHTML = '<option value="">Erro ao carregar</option>';
         atualizarEstadoBotao();
-
-        mostrarMensagem(
-          erro.message || "Não foi possível carregar as propriedades.",
-          "erro"
-        );
-
-        throw erro;
+        mostrarMensagem(erro.message || "Erro ao carregar propriedades.", "erro");
       }
     }
 
-    // Listagem dos talhões
-
+    // LISTAGEM DE TALHÕES
     async function carregarTalhoes() {
       elementoLoading.style.display = "flex";
       elementoErro.style.display = "none";
@@ -1236,36 +1175,35 @@
       elementoContainerTabela.style.display = "none";
 
       try {
-        idTokenAtual = await obterTokenAtual();
+        if (!empresaAtualId) throw new Error("Empresa não encontrada.");
 
-        const payload = {
-          action: "listarTalhoes",
-          idToken: idTokenAtual
-        };
-
-        const dados = await chamarAPI(payload);
-
-        if (!dados.sucesso) {
-          throw new Error(
-            dados.mensagem || "Erro ao carregar talhões."
-          );
+        // A rota de talhões do Worker (precisa ser implementada no index.ts)
+        // Usaremos /api/companies/:id/fields (que é o equivalente a talhões no seu backend)
+        const response = await api(`/api/companies/${empresaAtualId}/properties`);
+        
+        // Como a rota global de listar todos os talhões ainda não existe, 
+        // vamos buscar os talhões de cada propriedade (simulação).
+        // Recomendação: implementar GET /api/companies/:id/fields no Worker.
+        let todosTalhoes = [];
+        
+        for (const prop of listaPropriedades) {
+           const resFields = await api(`/api/companies/${empresaAtualId}/properties/${prop.id}/fields`);
+           if (resFields.ok) {
+               const dataFields = await resFields.json();
+               if (dataFields.fields) {
+                   // Adiciona o nome da propriedade para exibir na tabela
+                   const fieldsComProp = dataFields.fields.map(f => ({ ...f, property_name: prop.name }));
+                   todosTalhoes = todosTalhoes.concat(fieldsComProp);
+               }
+           }
         }
 
-        if (!Array.isArray(dados.resultado)) {
-          throw new Error(
-            "O servidor retornou uma lista de talhões inválida."
-          );
-        }
-
-        renderizarTabela(dados.resultado);
+        renderizarTabela(todosTalhoes);
 
       } catch (erro) {
-        elementoErro.textContent =
-          erro.message || "Não foi possível carregar os talhões.";
-
+        elementoErro.textContent = erro.message || "Erro ao carregar talhões.";
         elementoErro.style.display = "block";
         elementoContador.textContent = "Indisponível";
-
       } finally {
         elementoLoading.style.display = "none";
       }
@@ -1273,16 +1211,9 @@
 
     function renderizarTabela(talhoes) {
       elementoCorpoTabela.replaceChildren();
-
-      const ativos = talhoes.filter(talhao =>
-        talhao &&
-        talhao.status !== "inativa"
-      );
-
-      elementoContador.textContent =
-        ativos.length + (ativos.length === 1
-          ? " talhão"
-          : " talhões");
+      const ativos = talhoes.filter(t => t.status !== "archived");
+      
+      elementoContador.textContent = ativos.length + (ativos.length === 1 ? " talhão" : " talhões");
 
       if (ativos.length === 0) {
         elementoContainerTabela.style.display = "none";
@@ -1294,316 +1225,147 @@
       elementoContainerTabela.style.display = "block";
 
       ativos.forEach(talhao => {
-        const propriedade = listaPropriedades.find(item =>
-          String(item.propriedade_id) === String(talhao.propriedade_id)
-        );
-
-        const nomePropriedade = propriedade
-          ? propriedade.nome
-          : "Propriedade não encontrada";
-
-        const nome = escaparHTML(talhao.nome || "-");
-        const propriedadeTexto = escaparHTML(nomePropriedade);
-        const area = escaparHTML(talhao.area_hectares ?? "0");
-        const cultura = escaparHTML(talhao.cultura || "-");
-
-        const status = String(talhao.status || "ativa");
-        const statusTexto = escaparHTML(status);
-        const statusClasse = status === "ativa" ? "" : "inativa";
-
-        const id = escaparHTML(talhao.talhao_id ?? "");
+        const nome = escaparHTML(talhao.name || "-");
+        const propriedadeTexto = escaparHTML(talhao.property_name || "-");
+        const area = escaparHTML(talhao.area_ha ?? "0");
+        const cultura = escaparHTML(talhao.notes || "-"); // Usando notes como "cultura" para simplificar
+        const status = talhao.status || "active";
+        const statusTexto = escaparHTML(status === "active" ? "Ativa" : status);
+        const statusClasse = status === "active" ? "" : "inativa";
+        const id = escaparHTML(talhao.id);
 
         const linha = document.createElement("tr");
-
         linha.innerHTML = `
-          <td>
-            <span class="nome-talhao">${nome}</span>
-          </td>
-
-          <td>
-            <span class="nome-propriedade">${propriedadeTexto}</span>
-          </td>
-
-          <td>
-            <span class="valor-area">${area} ha</span>
-          </td>
-
+          <td><span class="nome-talhao">${nome}</span></td>
+          <td><span class="nome-propriedade">${propriedadeTexto}</span></td>
+          <td><span class="valor-area">${area} ha</span></td>
           <td>${cultura}</td>
-
+          <td><span class="badge ${statusClasse}">${statusTexto}</span></td>
           <td>
-            <span class="badge ${statusClasse}">
-              ${statusTexto}
-            </span>
-          </td>
-
-          <td>
-            <button
-              class="btn-excluir"
-              type="button"
-              data-id="${id}"
-              aria-label="Excluir talhão ${nome}"
-              ${id ? "" : "disabled"}
-            >
+            <button class="btn-excluir" type="button" data-id="${id}" aria-label="Excluir talhão ${nome}">
               Excluir
             </button>
           </td>
         `;
-
         elementoCorpoTabela.appendChild(linha);
       });
     }
 
-    // Exclusão de talhão
+    // CADASTRO DE TALHÃO
+    document.getElementById("formTalhao").addEventListener("submit", async function(evento) {
+      evento.preventDefault();
+      if (cadastroEmAndamento) return;
 
+      const botao = document.getElementById("btnSalvar");
+      const nome = document.getElementById("nome").value.trim();
+      const propriedadeId = elementoSelectPropriedade.value;
+      const area = document.getElementById("area").value;
+      const cultura = document.getElementById("cultura").value.trim();
+
+      if (!propriedadeId) {
+        mostrarMensagem("Selecione uma propriedade.", "erro");
+        return;
+      }
+
+      if (!nome) {
+        mostrarMensagem("Informe o nome do talhão.", "erro");
+        return;
+      }
+
+      if (area === "" || !Number.isFinite(Number(area)) || Number(area) <= 0) {
+        mostrarMensagem("Informe uma área válida maior que zero.", "erro");
+        return;
+      }
+
+      cadastroEmAndamento = true;
+      atualizarEstadoBotao();
+      botao.textContent = "Salvando...";
+
+      try {
+        const payload = {
+          name: nome,
+          area_ha: Number(area),
+          notes: cultura || null
+        };
+
+        // A rota correta é POST /api/companies/:id/properties/:propertyId/fields
+        const response = await api(`/api/companies/${empresaAtualId}/properties/${propriedadeId}/fields`, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const erroDados = await response.json();
+          throw new Error(erroDados.message || "Erro ao cadastrar talhão.");
+        }
+
+        mostrarMensagem("Talhão cadastrado com sucesso!", "sucesso");
+        this.reset();
+        await carregarTalhoes();
+
+      } catch (erro) {
+        mostrarMensagem(erro.message || "Não foi possível cadastrar o talhão.", "erro");
+      } finally {
+        cadastroEmAndamento = false;
+        botao.innerHTML = "<span>＋</span> Cadastrar talhão";
+        atualizarEstadoBotao();
+      }
+    });
+
+    // EXCLUSÃO (Ainda não implementada no Worker)
     async function excluirTalhao(id, botao) {
-      if (!id) {
-        mostrarMensagem(
-          "Identificador do talhão não encontrado.",
-          "erro"
-        );
-        return;
-      }
-
-      if (!confirm("Tem certeza que deseja excluir este talhão?")) {
-        return;
-      }
+      if (!id) return;
+      if (!confirm("Tem certeza que deseja excluir este talhão?")) return;
 
       botao.disabled = true;
       botao.textContent = "Excluindo...";
 
       try {
-        idTokenAtual = await obterTokenAtual();
-
-        const payload = {
-          action: "excluirTalhao",
-          idToken: idTokenAtual,
-          id: id
-        };
-
-        const dados = await chamarAPI(payload);
-
-        if (!dados.sucesso) {
-          throw new Error(
-            dados.mensagem || "Erro ao excluir talhão."
-          );
-        }
-
-        mostrarMensagem(
-          "Talhão excluído com sucesso!",
-          "sucesso"
-        );
-
-        await carregarTalhoes();
-
+        mostrarMensagem("A rota de exclusão de talhões ainda não está ativa no servidor.", "erro");
+        botao.disabled = false;
+        botao.textContent = "Excluir";
       } catch (erro) {
-        mostrarMensagem(
-          erro.message || "Não foi possível excluir o talhão.",
-          "erro"
-        );
-
+        mostrarMensagem("Erro ao excluir.", "erro");
         botao.disabled = false;
         botao.textContent = "Excluir";
       }
     }
 
-    // Evento de exclusão por delegação
-
     elementoCorpoTabela.addEventListener("click", evento => {
       const botao = evento.target.closest(".btn-excluir");
-
-      if (!botao || botao.disabled) {
-        return;
-      }
-
+      if (!botao || botao.disabled) return;
       const id = botao.getAttribute("data-id");
-
       excluirTalhao(id, botao);
     });
 
-    // Cadastro de talhão
+    // LOGOUT
+    document.getElementById("botaoSair").addEventListener("click", sair);
 
-    document
-      .getElementById("formTalhao")
-      .addEventListener("submit", async function(evento) {
-        evento.preventDefault();
-
-        if (cadastroEmAndamento) {
-          return;
-        }
-
-        const nome = document.getElementById("nome").value.trim();
-        const propriedadeId = elementoSelectPropriedade.value;
-        const area = document.getElementById("area").value;
-        const cultura = document.getElementById("cultura").value.trim();
-
-        if (!propriedadeId) {
-          mostrarMensagem(
-            "Selecione uma propriedade para cadastrar o talhão.",
-            "erro"
-          );
-
-          elementoSelectPropriedade.focus();
-          return;
-        }
-
-        if (!nome) {
-          mostrarMensagem(
-            "Informe o nome do talhão.",
-            "erro"
-          );
-
-          document.getElementById("nome").focus();
-          return;
-        }
-
-        if (
-          area === "" ||
-          !Number.isFinite(Number(area)) ||
-          Number(area) <= 0
-        ) {
-          mostrarMensagem(
-            "Informe uma área válida, maior que zero.",
-            "erro"
-          );
-
-          document.getElementById("area").focus();
-          return;
-        }
-
-        const propriedadeExiste = listaPropriedades.some(propriedade =>
-          String(propriedade.propriedade_id) === String(propriedadeId)
-        );
-
-        if (!propriedadeExiste) {
-          mostrarMensagem(
-            "A propriedade selecionada não está disponível. Atualize a página e tente novamente.",
-            "erro"
-          );
-          return;
-        }
-
-        cadastroEmAndamento = true;
-        atualizarEstadoBotao();
-        elementoBotaoSalvar.textContent = "Salvando...";
-
-        try {
-          idTokenAtual = await obterTokenAtual();
-
-          const novoTalhao = {
-            propriedade_id: propriedadeId,
-            nome: nome,
-            area_hectares: area,
-            cultura: cultura
-          };
-
-          const payload = {
-            action: "criarTalhao",
-            idToken: idTokenAtual,
-            dados: novoTalhao
-          };
-
-          const dados = await chamarAPI(payload);
-
-          if (!dados.sucesso) {
-            throw new Error(
-              dados.mensagem || "Erro ao cadastrar talhão."
-            );
-          }
-
-          mostrarMensagem(
-            "Talhão cadastrado com sucesso!",
-            "sucesso"
-          );
-
-          this.reset();
-
-          await carregarTalhoes();
-
-        } catch (erro) {
-          mostrarMensagem(
-            erro.message || "Não foi possível cadastrar o talhão.",
-            "erro"
-          );
-
-        } finally {
-          cadastroEmAndamento = false;
-          elementoBotaoSalvar.innerHTML =
-            "<span>＋</span> Cadastrar talhão";
-
-          atualizarEstadoBotao();
-        }
-      });
-
-    // Logout
-
-    document
-      .getElementById("botaoSair")
-      .addEventListener("click", () => {
-        SoloSmart.sair();
-      });
-
-    // Menu responsivo
-
+    // MENU RESPONSIVO
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
     const menuToggle = document.getElementById("menuToggle");
 
-    function fecharMenu(devolverFoco = false) {
-      const estavaAberto = sidebar.classList.contains("aberta");
-
+    function fecharMenu() {
       sidebar.classList.remove("aberta");
       overlay.classList.remove("ativo");
-
       menuToggle.setAttribute("aria-expanded", "false");
       menuToggle.setAttribute("aria-label", "Abrir menu");
-
-      if (devolverFoco && estavaAberto) {
-        menuToggle.focus();
-      }
     }
 
     function alternarMenu() {
       const aberto = sidebar.classList.toggle("aberta");
-
       overlay.classList.toggle("ativo", aberto);
-
       menuToggle.setAttribute("aria-expanded", String(aberto));
-      menuToggle.setAttribute(
-        "aria-label",
-        aberto ? "Fechar menu" : "Abrir menu"
-      );
-
-      if (aberto) {
-        const primeiroLink = sidebar.querySelector("a");
-        if (primeiroLink) primeiroLink.focus();
-      }
+      menuToggle.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
     }
 
     menuToggle.addEventListener("click", alternarMenu);
-
-    overlay.addEventListener("click", () => {
-      fecharMenu(true);
-    });
-
+    overlay.addEventListener("click", fecharMenu);
     sidebar.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        if (window.innerWidth <= 900) {
-          fecharMenu();
-        }
-      });
+      link.addEventListener("click", () => { if (window.innerWidth <= 900) fecharMenu(); });
     });
-
-    document.addEventListener("keydown", evento => {
-      if (evento.key === "Escape" && sidebar.classList.contains("aberta")) {
-        fecharMenu(true);
-      }
-    });
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 900) {
-        fecharMenu();
-      }
-    });
+    window.addEventListener("resize", () => { if (window.innerWidth > 900) fecharMenu(); });
   </script>
 
 </body>
