@@ -1048,6 +1048,17 @@
       *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
     }
 
+  
+    .brand-mark{width:62px;height:62px;min-width:62px;border-radius:19px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#29cf75,#07934e);box-shadow:0 0 25px rgba(34,197,94,.2),inset 0 1px 0 rgba(255,255,255,.18);color:transparent;font-size:0}
+    .brand-mark svg{width:52px;height:52px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+    .brand{gap:14px}.brand-name{font-size:25px;letter-spacing:-1px}
+    .nav-link{position:relative;padding-right:38px}
+    .nav-link.active{box-shadow:inset 4px 0 #45d483,0 5px 18px rgba(34,197,94,.07);border:1px solid rgba(69,212,131,.27);background:linear-gradient(100deg,rgba(34,197,94,.2),rgba(34,197,94,.07));color:#b8f2ca}
+    .nav-active-dot{position:absolute;right:15px;top:50%;width:10px;height:10px;transform:translateY(-50%);border-radius:50%;background:#a3e635;box-shadow:0 0 9px 2px rgba(163,230,53,.48);animation:activeDotPulse 2.2s ease-in-out infinite}
+    @keyframes activeDotPulse{0%,100%{box-shadow:0 0 7px 1px rgba(163,230,53,.35);opacity:1}50%{box-shadow:0 0 13px 4px rgba(163,230,53,.55);opacity:.82}}
+    @media(max-width:650px){.brand-mark{width:48px;height:48px;min-width:48px;border-radius:15px}.brand-mark svg{width:41px;height:41px}.brand-name{font-size:21px}}
+    @media(prefers-reduced-motion:reduce){.nav-active-dot{animation:none}}
+
   </style>
 </head>
 
@@ -1065,7 +1076,7 @@
       >☰</button>
 
       <a href="painel.html" class="brand" aria-label="SoloSmart, página inicial">
-        <div class="brand-mark">S</div>
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M29 29C14 27 11 17 12 10c11-1 21 5 21 17v7" fill="#b7ef55"/><path d="M34 29c1-12 10-18 21-17 1 10-5 19-18 21" fill="#a3e635"/><path d="M32 28v22" stroke="#e4f6a6" stroke-width="4" stroke-linecap="round"/><path d="M19 49c0-5 5-9 13-9s13 4 13 9v4H19z" fill="#a96e58"/><path d="M19 49c3-3 8-5 13-5s10 2 13 5" fill="#c58a6e"/></svg></div>
         <div class="brand-name">Solo<span>Smart</span></div>
       </a>
 
@@ -1106,7 +1117,7 @@
       </div>
       <div class="nav-label">Conta</div>
       <div class="nav-group">
-        <a href="conta.html" class="nav-link active" aria-current="page"><span class="nav-icon">⚙</span><span>Conta</span></a>
+        <a href="conta.html" class="nav-link active" aria-current="page"><span class="nav-icon">⚙</span><span>Conta</span><span class="nav-active-dot" aria-hidden="true"></span></a>
       </div>
     </nav>
     <div class="sidebar-footer"><p>SoloSmart<br>Gestão inteligente para o agronegócio.</p></div>
