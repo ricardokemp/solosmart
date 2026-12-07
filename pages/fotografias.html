@@ -644,6 +644,37 @@
 
     .foto-imagem-erro span { font-size: 28px; }
 
+    .foto-documento {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 18px;
+      background: linear-gradient(145deg,rgba(34,197,94,.12),rgba(7,30,20,.55));
+      color: #d8f5df;
+      text-align: center;
+    }
+
+    .foto-documento-icone {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 66px;
+      border: 1px solid rgba(163,230,53,.35);
+      border-radius: 9px;
+      background: rgba(34,197,94,.12);
+      color: var(--lime);
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .foto-documento strong { font-size: 12px; }
+    .foto-documento span { color: var(--text-secondary); font-size: 11px; }
+
     .foto-info {
       flex: 1;
       display: flex;
@@ -1419,7 +1450,19 @@
         const urlImagem = obterUrlImagem(foto);
         const urlOriginal = obterUrlOriginal(foto);
 
-        if (urlImagem) {
+        const nomeArquivoDetectado = foto.nome_arquivo || foto.fileName || foto.filename || "";
+        const tipoArquivoDetectado = foto.mime_type || foto.mimeType || foto.content_type || foto.file_type || "";
+        const ehPdf = /\\.pdf(?:$|[?#])/i.test(String(nomeArquivoDetectado || urlOriginal || urlImagem)) ||
+          /application\\/pdf/i.test(String(tipoArquivoDetectado));
+
+        if (ehPdf) {
+          const documento = criarElemento("div", "foto-documento");
+          documento.appendChild(criarElemento("div", "foto-documento-icone", "PDF"));
+          documento.appendChild(criarElemento("strong", "", "Laudo em PDF"));
+          documento.appendChild(criarElemento("span", "", "Use “Abrir original” para visualizar o documento."));
+          containerImagem.appendChild(documento);
+
+        } else if (urlImagem) {
           const imagem = document.createElement("img");
 
           imagem.className = "foto-img";
