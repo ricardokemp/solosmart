@@ -100,6 +100,27 @@ body{
 @media(max-width:600px){.topbar{padding:0 12px}.top-title{font-size:17px}.top-actions{gap:9px}.user-chip{padding-left:8px}.content{padding:22px 14px 40px}.welcome{flex-direction:column;align-items:flex-start}.date-label{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* ÍCONES DOS ATALHOS, PADRÃO CARTAO-ICONE DOS MÓDULOS */
+.quick{gap:13px}
+.quick .quick-icon{
+ width:48px;height:48px;min-width:48px;flex:0 0 48px;
+ margin:0;padding:0;display:grid;place-items:center;
+ border-radius:12px;
+ background:linear-gradient(145deg,rgba(34,197,94,.20),rgba(163,230,53,.09));
+ color:#a3e635;font-size:26px!important;line-height:1;
+ box-shadow:inset 0 0 0 1px rgba(34,197,94,.20);
+ transition:transform .25s ease,filter .25s ease,box-shadow .25s ease;
+}
+.quick:hover .quick-icon{
+ transform:translateY(-2px) scale(1.08);
+ filter:drop-shadow(0 0 9px rgba(34,197,94,.45));
+ box-shadow:inset 0 0 0 1px rgba(163,230,53,.35),0 5px 16px rgba(34,197,94,.12);
+}
+.quick .quick-copy{display:block;min-width:0;margin:0!important;font-size:inherit;color:inherit}
+.quick .quick-copy strong{font-size:12px}
+.quick .quick-copy span{margin-top:4px;font-size:10px}
+
 </style>
 </head>
 <body>
@@ -162,12 +183,12 @@ body{
       <section class="card">
         <div class="card-head"><div><h2>Acesso rápido</h2><p>Atalhos para os módulos do SoloSmart</p></div></div>
         <div class="quick-grid">
-          <a class="quick" href="propriedades.html"><span class="quick-icon">🌾</span><span><strong>Propriedades</strong><span>Gerenciar áreas</span></span></a>
-          <a class="quick" href="talhoes.html"><span class="quick-icon">▦</span><span><strong>Talhões</strong><span>Divisões de manejo</span></span></a>
-          <a class="quick" href="campanhas.html"><span class="quick-icon">▤</span><span><strong>Campanhas</strong><span>Organizar coletas</span></span></a>
-          <a class="quick" href="amostras.html"><span class="quick-icon">🧪</span><span><strong>Amostras</strong><span>Consultar registros</span></span></a>
-          <a class="quick" href="mapas.html"><span class="quick-icon">⌖</span><span><strong>Mapas</strong><span>Visualizar pontos</span></span></a>
-          <a class="quick" href="relatorios.html"><span class="quick-icon">▥</span><span><strong>Relatórios</strong><span>Consultar resultados</span></span></a>
+          <a class="quick" href="propriedades.html"><span class="quick-icon" aria-hidden="true">🌾</span><span class="quick-copy"><strong>Propriedades</strong><span>Gerenciar áreas</span></span></a>
+          <a class="quick" href="talhoes.html"><span class="quick-icon" aria-hidden="true">🔲</span><span class="quick-copy"><strong>Talhões</strong><span>Divisões de manejo</span></span></a>
+          <a class="quick" href="campanhas.html"><span class="quick-icon" aria-hidden="true">📋</span><span class="quick-copy"><strong>Campanhas</strong><span>Organizar coletas</span></span></a>
+          <a class="quick" href="amostras.html"><span class="quick-icon" aria-hidden="true">🧪</span><span class="quick-copy"><strong>Amostras</strong><span>Consultar registros</span></span></a>
+          <a class="quick" href="mapas.html"><span class="quick-icon" aria-hidden="true">🗺️</span><span class="quick-copy"><strong>Mapas</strong><span>Visualizar pontos</span></span></a>
+          <a class="quick" href="relatorios.html"><span class="quick-icon" aria-hidden="true">📈</span><span class="quick-copy"><strong>Relatórios</strong><span>Consultar resultados</span></span></a>
         </div>
       </section>
       <section class="card">
