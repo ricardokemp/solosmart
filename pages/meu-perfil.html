@@ -793,6 +793,27 @@
     @media(max-width:900px){.sidebar{background:#061d13;box-shadow:16px 0 44px rgba(0,0,0,.35)}}
     @media(prefers-reduced-motion:reduce){.profile-summary,.profile-form-card,.security-card{animation:none}}
 
+    /* Navegação padronizada com a referência da página Propriedades */
+    .app-header{height:68px;background:rgba(7,27,19,.92);border-bottom:1px solid rgba(116,190,139,.18);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%)}
+    .brand{min-width:258px;gap:12px}
+    .brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#22c55e 0%,#15803d 100%);color:#fff;font-size:23px;box-shadow:0 6px 20px rgba(34,197,94,.25),inset 0 0 12px rgba(255,255,255,.2)}
+    .brand:hover .brand-mark{transform:rotate(-7deg) scale(1.05);box-shadow:0 8px 24px rgba(34,197,94,.4)}
+    .sidebar{top:68px;width:258px;padding:25px 0;background:rgba(8,29,20,.97);border-right:1px solid rgba(116,190,139,.16);scrollbar-color:rgba(160,184,168,.5) transparent}
+    .sidebar nav{display:flex;flex-direction:column}
+    .nav-label{margin:0 0 10px;padding:0 23px;color:#718d7a;font-size:10px;font-weight:800;letter-spacing:1.1px}
+    .nav-group{display:flex;flex-direction:column;gap:4px;margin:0 0 25px}
+    .nav-link{position:relative;min-height:48px;display:flex;align-items:center;gap:12px;margin:0 10px;padding:11px 22px;border:1px solid transparent;border-radius:11px;color:#a4b9aa;font-size:14px;font-weight:600;text-decoration:none;transition:background .22s ease,color .22s ease,transform .22s ease,border-color .22s ease}
+    .nav-link:hover{background:rgba(34,197,94,.09);border-color:rgba(116,190,139,.13);color:#d9f8df;transform:translateX(3px)}
+    .nav-link.active{background:linear-gradient(110deg,rgba(34,197,94,.18),rgba(163,230,53,.055));border-color:rgba(116,190,139,.35);color:#b7f7c8;font-weight:800;box-shadow:inset 3px 0 0 #4ade80,0 4px 15px rgba(0,0,0,.12);transform:none}
+    .nav-active-dot{width:8px;height:8px;flex:0 0 8px;margin-left:auto;border-radius:50%;background:#a3e635;box-shadow:0 0 9px rgba(163,230,53,.8);animation:navDotPulse 1.8s ease-in-out infinite alternate}
+    @keyframes navDotPulse{from{transform:scale(.88);opacity:.72;box-shadow:0 0 6px rgba(163,230,53,.5)}to{transform:scale(1.12);opacity:1;box-shadow:0 0 14px rgba(163,230,53,1),0 0 22px rgba(163,230,53,.35)}}
+    .nav-icon{width:22px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;font-size:17px;line-height:1}
+    .sidebar-footer{margin:0 14px;padding:15px 10px 5px;border-top:1px solid rgba(116,190,139,.16)}
+    .sidebar-footer p{color:#718b7a;font-size:11px;line-height:1.6}
+    @media(max-width:900px){.sidebar{top:68px;background:rgba(6,29,19,.98);box-shadow:16px 0 44px rgba(0,0,0,.35)}}
+    @media(prefers-reduced-motion:reduce){.nav-active-dot{animation:none}}
+
+
   
     /* Identidade visual SoloSmart, alinhada às páginas de gestão */
     :root {
@@ -1117,18 +1138,21 @@
       <div class="nav-group">
         <a href="painel.html" class="nav-link"><span class="nav-icon">📊</span><span>Visão geral</span></a>
       </div>
+
       <div class="nav-label">Gestão</div>
       <div class="nav-group">
         <a href="propriedades.html" class="nav-link"><span class="nav-icon">🌾</span><span>Propriedades</span></a>
-        <a href="talhoes.html" class="nav-link"><span class="nav-icon">🔲</span><span>Talhões</span></a>
+        <a href="talhoes.html" class="nav-link"><span class="nav-icon">🟪</span><span>Talhões</span></a>
         <a href="amostras.html" class="nav-link"><span class="nav-icon">🧪</span><span>Amostras</span></a>
         <a href="mapas.html" class="nav-link"><span class="nav-icon">🗺️</span><span>Mapas</span></a>
         <a href="campanhas.html" class="nav-link"><span class="nav-icon">📋</span><span>Campanhas</span></a>
         <a href="fotografias.html" class="nav-link"><span class="nav-icon">📷</span><span>Fotografias</span></a>
         <a href="relatorios.html" class="nav-link"><span class="nav-icon">📈</span><span>Relatórios</span></a>
       </div>
+
       <div class="nav-label">Conta</div>
       <div class="nav-group">
+        <a href="conta.html" class="nav-link"><span class="nav-icon">👤</span><span>Conta</span></a>
         <a href="meu-perfil.html" class="nav-link active" aria-current="page"><span class="nav-icon">👤</span><span>Meu perfil</span><span class="nav-active-dot" aria-hidden="true"></span></a>
         <a href="empresa.html" class="nav-link"><span class="nav-icon">🏢</span><span>Empresa</span></a>
         <a href="configuracoes.html" class="nav-link"><span class="nav-icon">⚙️</span><span>Configurações</span></a>
