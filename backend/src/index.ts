@@ -554,6 +554,70 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
     }
 
+    const samplesMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/campaigns\/([^/]+)\/samples$/);
+    if (samplesMatch && request.method === "GET") {
+      const [, companyId, campaignId] = samplesMatch;
+      const { auth, client } = createAuth(env);
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
+
+        const profile = await getUserProfile(client, session.user.id);
+        if (!profile) return json({ error: "user_profile_not_found" }, 403);
+
+        const membership = await client.execute({
+          sql: `SELECT cm.company_id
+                FROM company_memberships cm
+                INNER JOIN companies co ON co.id = cm.company_id
+                WHERE cm.company_id = ?
+                  AND cm.user_id = ?
+                  AND cm.status = 'active'
+                  AND co.status = 'active'
+                LIMIT 1`,
+          args: [companyId, profile.id]
+        });
+        if (!membership.rows.length) return json({ error: "company_access_denied" }, 403);
+
+        const result = await client.execute({
+          sql: `SELECT
+                  ss.id,
+                  ss.company_id,
+                  ss.sampling_point_id,
+                  ss.sample_code,
+                  ss.collected_at,
+                  ss.depth_from_cm,
+                  ss.depth_to_cm,
+                  ss.sample_kind,
+                  ss.laboratory_name,
+                  ss.laboratory_reference,
+                  ss.status,
+                  ss.notes,
+                  ss.created_at,
+                  sp.point_code,
+                  c.id AS campaign_id,
+                  c.name AS campaign_name
+                FROM soil_samples ss
+                INNER JOIN sampling_points sp
+                  ON sp.id = ss.sampling_point_id
+                 AND sp.company_id = ss.company_id
+                INNER JOIN sampling_campaigns c
+                  ON c.id = sp.campaign_id
+                 AND c.company_id = ss.company_id
+                WHERE ss.company_id = ?
+                  AND c.id = ?
+                ORDER BY ss.created_at DESC, ss.sample_code COLLATE NOCASE`,
+          args: [companyId, campaignId]
+        });
+
+        return json({ samples: result.rows });
+      } catch (error) {
+        console.error("samples_list_error:", error);
+        return json({ error: "samples_list_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
     const pointsMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/campaigns\/([^/]+)\/points$/);
     if (pointsMatch && (request.method === "GET" || request.method === "POST")) {
       const [, companyId, campaignId] = pointsMatch;
