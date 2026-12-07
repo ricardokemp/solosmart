@@ -28,6 +28,7 @@ export function createAuth(env: AuthEnv) {
 
   const trustedOrigins = Array.from(new Set([
     ...origins,
+    "https://ricardokemp.github.io",
     DEFAULT_AUTH_URL,
     "http://localhost:3000",
     "http://127.0.0.1:3000",
