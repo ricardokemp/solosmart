@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#102d24">
-    <meta name="description" content="Crie sua conta no SoloSmart e gerencie propriedades, amostragens e dados do solo em uma única plataforma.">
+    <meta name="description" content="Crie sua conta no SoloSmart. Organize propriedades, talhões, campanhas e amostras georreferenciadas em uma única plataforma.">
     <title>Criar conta | SoloSmart</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -760,6 +760,196 @@
                 transition-duration: .01ms !important;
             }
         }
+
+        /* IDENTIDADE ALINHADA À PÁGINA INICIAL */
+
+        .topbar {
+            min-height: 80px;
+            padding-inline: max(4%, calc((100% - 1240px) / 2));
+        }
+
+        .logo-icon {
+            background: var(--forest);
+            color: var(--lime);
+            border-radius: 12px;
+        }
+
+        .back-link {
+            color: var(--muted) !important;
+            font-weight: 600 !important;
+        }
+
+        .topbar-separator {
+            color: #c3cdc4;
+            margin: 0 3px;
+        }
+
+        .page {
+            width: min(1240px, 92%);
+            grid-template-columns: .92fr 1.08fr;
+            gap: 30px;
+            padding: 42px 0 56px;
+        }
+
+        .visual-panel {
+            background:
+                radial-gradient(circle at 90% 10%, rgba(181, 215, 106, .18), transparent 30%),
+                linear-gradient(145deg, #174b37 0%, #102d24 72%);
+            border-radius: 26px;
+            padding: 44px 40px;
+        }
+
+        .panel-content h1 {
+            font-size: clamp(32px, 3.2vw, 44px);
+            letter-spacing: -1.9px;
+        }
+
+        .panel-content p {
+            color: #d0ddd4;
+        }
+
+        .workflow-preview {
+            padding: 20px;
+            animation: none;
+        }
+
+        .workflow-list {
+            display: grid;
+            gap: 9px;
+        }
+
+        .workflow-item {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr) 20px;
+            align-items: center;
+            gap: 11px;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 11px;
+            background: rgba(255,255,255,.055);
+        }
+
+        .workflow-number {
+            width: 31px;
+            height: 31px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: rgba(181,215,106,.14);
+            color: var(--lime);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .workflow-item strong,
+        .workflow-item small {
+            display: block;
+        }
+
+        .workflow-item strong {
+            color: #fff;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .workflow-item small {
+            margin-top: 3px;
+            color: #c1d2c8;
+            font-size: 9px;
+            line-height: 1.45;
+        }
+
+        .workflow-item > b {
+            color: var(--lime);
+            font-size: 14px;
+        }
+
+        .form-panel {
+            border-radius: 26px;
+            padding: 42px;
+            box-shadow: 0 20px 60px rgba(16,45,36,.07);
+        }
+
+        .form-heading h2 {
+            font-size: clamp(25px, 2.5vw, 31px);
+            letter-spacing: -1.2px;
+        }
+
+        .section-icon {
+            background: #edf5ed;
+            color: var(--green);
+        }
+
+        .submit-button {
+            min-height: 52px;
+            border-radius: 11px;
+            background: var(--green);
+        }
+
+        .submit-button:hover:not(:disabled) {
+            background: var(--forest);
+        }
+
+        .notice {
+            background: #f2f7ed;
+            border: 1px solid #e5eedb;
+            color: #647568;
+        }
+
+        @media (max-width: 900px) {
+            .page {
+                grid-template-columns: 1fr;
+                max-width: 720px;
+            }
+
+            .visual-panel {
+                padding: 36px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                min-height: 68px;
+                padding: 0 4%;
+            }
+
+            .topbar-right {
+                gap: 5px;
+                font-size: 10px;
+            }
+
+            .back-link {
+                display: none;
+            }
+
+            .topbar-separator {
+                display: none;
+            }
+
+            .page {
+                width: 94%;
+                padding: 20px 0 34px;
+            }
+
+            .visual-panel {
+                padding: 27px 23px;
+                border-radius: 19px;
+            }
+
+            .panel-content h1 {
+                font-size: 31px;
+            }
+
+            .workflow-preview {
+                padding: 14px;
+            }
+
+            .form-panel {
+                padding: 28px 20px;
+                border-radius: 19px;
+            }
+        }
+
     </style>
 </head>
 
@@ -772,6 +962,8 @@
     </a>
 
     <div class="topbar-right">
+        <a class="back-link" href="../index.html">Conheça a plataforma</a>
+        <span class="topbar-separator" aria-hidden="true">·</span>
         Já possui uma conta?
         <a href="login.html">Entrar</a>
     </div>
@@ -784,69 +976,52 @@
     <aside class="visual-panel animate-in">
 
         <div>
-            <div class="panel-label">Tecnologia para o agronegócio</div>
+            <div class="panel-label">Gestão rural em um só lugar</div>
 
             <div class="panel-content">
                 <h1>
-                    O futuro da gestão do solo começa com
-                    <span>dados inteligentes.</span>
+                    Gestão do solo com informação organizada em
+                    <span>cada etapa.</span>
                 </h1>
 
                 <p>
-                    Centralize informações das suas propriedades, organize
-                    amostragens georreferenciadas e acompanhe dados em uma
-                    plataforma integrada.
+                    Crie sua conta para organizar propriedades, talhões,
+                    campanhas e amostras georreferenciadas. Um espaço de
+                    trabalho para produtores, consultores, laboratórios
+                    e equipes do agronegócio.
                 </p>
             </div>
 
-            <div class="preview">
-
+            <div class="preview workflow-preview">
                 <div class="preview-header">
-                    <span class="preview-title">Visão geral da plataforma</span>
-                    <span class="preview-tag">PRÉVIA ILUSTRATIVA</span>
+                    <span class="preview-title">Sua jornada no SoloSmart</span>
+                    <span class="preview-tag">PASSO A PASSO</span>
                 </div>
 
-                <div class="preview-grid">
-                    <div class="preview-item">
-                        <span>Propriedades</span>
-                        <strong>--</strong>
+                <div class="workflow-list">
+                    <div class="workflow-item">
+                        <span class="workflow-number">01</span>
+                        <span><strong>Cadastre propriedades</strong><small>Comece pela estrutura da operação</small></span>
+                        <b aria-hidden="true">✓</b>
                     </div>
-
-                    <div class="preview-item">
-                        <span>Amostras</span>
-                        <strong>--</strong>
+                    <div class="workflow-item">
+                        <span class="workflow-number">02</span>
+                        <span><strong>Organize talhões e campanhas</strong><small>Planeje as atividades de coleta</small></span>
+                        <b aria-hidden="true">✓</b>
                     </div>
-
-                    
-
-                    <div class="preview-item">
-                        <span>Campanhas</span>
-                        <strong>--</strong>
-                    </div>
-                </div>
-
-                <div class="preview-bottom">
-                    <span>Acompanhamento e análise de dados</span>
-
-                    <div class="chart" aria-hidden="true">
-                        <div class="chart-bar" style="height:35%"></div>
-                        <div class="chart-bar" style="height:55%"></div>
-                        <div class="chart-bar" style="height:43%"></div>
-                        <div class="chart-bar" style="height:70%"></div>
-                        <div class="chart-bar" style="height:50%"></div>
-                        <div class="chart-bar" style="height:85%"></div>
-                        <div class="chart-bar" style="height:65%"></div>
-                        <div class="chart-bar" style="height:95%"></div>
+                    <div class="workflow-item">
+                        <span class="workflow-number">03</span>
+                        <span><strong>Registre e consulte amostras</strong><small>Localize pontos e consulte relatórios</small></span>
+                        <b aria-hidden="true">✓</b>
                     </div>
                 </div>
-
             </div>
         </div>
 
         <div class="panel-footer">
-            <span class="panel-footer-icon" aria-hidden="true">✦</span>
+            <span class="panel-footer-icon" aria-hidden="true">↗</span>
             <span>
-                Gestão, geolocalização e monitoramento do solo em um único ambiente.
+                Comece com os dados que você já tem e amplie seus registros conforme sua rotina.
             </span>
         </div>
 
@@ -859,11 +1034,12 @@
         <div class="form-heading">
             <div class="eyebrow">Comece sua jornada</div>
 
-            <h2>Crie sua conta</h2>
+            <h2>Crie sua conta no SoloSmart</h2>
 
             <p>
-                Cadastre sua empresa e o responsável pela administração
-                da conta no SoloSmart.
+                Preencha os dados da organização e do responsável.
+                Depois do cadastro, você poderá acessar a plataforma
+                e começar a organizar suas informações.
             </p>
         </div>
 
