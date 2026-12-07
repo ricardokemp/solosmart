@@ -950,9 +950,9 @@ function fmtDate(v){const d=date(v);return d?d.toLocaleDateString("pt-BR"):"Não
 function propName(id){return db.properties.find(p=>p.id===id)?.name||"Não vinculada";}
 async function loadData(){
  const base="/api/companies/"+encodeURIComponent(db.company);
- const [pr,ca,ph,an]=await Promise.all([
-  api(base+"/properties"),api(base+"/campaigns"),
-  
+ const [pr,ca,an]=await Promise.all([
+  api(base+"/properties"),
+  api(base+"/campaigns"),
   api(base+"/soil-analyses").catch(e=>({analyses:[],warning:e.message}))
  ]);
  db.properties=pr.properties||[];db.campaigns=ca.campaigns||[];db.analyses=an.analyses||[];
