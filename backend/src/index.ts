@@ -26,11 +26,16 @@ function normalizeCompanyName(value: unknown): string | null {
 }
 
 function parseAllowedOrigins(raw: string | undefined): string[] {
-  if (!raw) return [];
-  return raw
+  // O GitHub Pages do SoloSmart é uma origem pública fixa e deve continuar
+  // autorizada mesmo se APP_ORIGIN estiver ausente ou mal configurado.
+  const configured = (raw || "")
     .split(",")
     .map(o => o.trim())
     .filter(o => o.length > 0);
+  return Array.from(new Set([
+    ...configured,
+    "https://ricardokemp.github.io"
+  ]));
 }
 
 function isAllowedOrigin(origin: string | null, allowed: string[]): boolean {
@@ -903,7 +908,13 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
-      const response = await handleRequest(request, env);
+      let response: Response;
+      try {
+        response = await handleRequest(request, env);
+      } catch (error) {
+        console.error("api_unhandled_error:", error);
+        response = json({ error: "internal_server_error" }, 500);
+      }
       return withCors(request, env, response);
     }
     return env.ASSETS.fetch(request);
