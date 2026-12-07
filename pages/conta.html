@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#174b35">
+  <meta name="theme-color" content="#071b13">
   <meta name="description" content="Gerencie sua conta e as preferências do SoloSmart.">
   <title>Conta | SoloSmart</title>
 
@@ -611,6 +611,124 @@
         animation-iteration-count: 1 !important;
       }
     }
+
+    /* IDENTIDADE VISUAL ATUAL DO SOLOSMART */
+    :root {
+      --green:#22c55e; --green-dark:#123c29; --green-deep:#e5f3e9;
+      --green-light:rgba(34,197,94,.12); --lime:#a3e635;
+      --background:#071b13; --surface:rgba(15,43,29,.82);
+      --text:#e5f3e9; --muted:#a0b8a8; --border:rgba(116,190,139,.16);
+      --shadow:0 14px 38px rgba(0,0,0,.18);
+      --header-height:68px;
+    }
+    html{min-height:100%;scroll-behavior:smooth}
+    body{
+      background:radial-gradient(ellipse at 12% 5%,rgba(34,197,94,.13),transparent 34%),
+        radial-gradient(ellipse at 90% 85%,rgba(163,230,53,.055),transparent 32%),#071b13;
+      color:var(--text);-webkit-font-smoothing:antialiased;
+    }
+    @keyframes contaFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes contaLineFlow{from{background-position:0 0}to{background-position:200% 0}}
+    @keyframes contaPulse{0%{transform:scale(.9);opacity:.8;box-shadow:0 0 8px rgba(163,230,53,.6)}100%{transform:scale(1.2);opacity:1;box-shadow:0 0 15px rgba(163,230,53,1),0 0 25px rgba(163,230,53,.5)}}
+    a:focus-visible,button:focus-visible{outline:3px solid rgba(34,197,94,.55);outline-offset:3px}
+    .app-header{
+      height:var(--header-height);background:rgba(7,27,19,.88);border-bottom:1px solid var(--border);
+      box-shadow:0 5px 25px rgba(0,0,0,.17);backdrop-filter:blur(20px) saturate(145%);
+      -webkit-backdrop-filter:blur(20px) saturate(145%);
+    }
+    .app-header::after{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(163,230,53,.65),transparent);
+      background-size:200% 100%;animation:contaLineFlow 5s linear infinite;pointer-events:none}
+    .brand{color:#f0fff3}
+    .brand-mark{width:41px;height:41px;border-radius:13px;background:linear-gradient(135deg,#22c55e,#15803d);
+      box-shadow:0 6px 20px rgba(34,197,94,.25),inset 0 0 12px rgba(255,255,255,.2);
+      transition:transform .25s ease,box-shadow .25s ease}
+    .brand:hover .brand-mark{transform:rotate(-7deg) scale(1.05);box-shadow:0 8px 24px rgba(34,197,94,.4)}
+    .brand-name{color:#f0fff3}.brand-name span{color:#8ce8a7}
+    .header-caption,.user-label{color:var(--muted)}
+    .user-name{color:var(--text)}
+    .user-avatar{width:36px;height:36px;border:2px solid rgba(163,230,53,.2);
+      background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 3px 12px rgba(34,197,94,.2)}
+    .logout-button{min-height:38px;border:1px solid rgba(255,133,133,.2);background:rgba(150,48,48,.13);
+      color:#ff9999;font-size:13px;font-weight:700}
+    .logout-button:hover{background:rgba(180,55,55,.24);border-color:rgba(255,133,133,.38);transform:translateY(-1px)}
+    .menu-toggle{border:1px solid var(--border);background:rgba(34,197,94,.09);color:#45d483}
+    .menu-toggle:hover{background:rgba(34,197,94,.17);border-color:rgba(116,190,139,.23)}
+    .sidebar{top:var(--header-height);padding:25px 10px 18px;background:rgba(8,29,20,.94);
+      border-right:1px solid var(--border);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      transition:transform .3s ease}
+    .nav-label{margin:8px 13px 10px;color:#718d7a;font-weight:800;letter-spacing:1.1px}
+    .nav-group{gap:4px;margin-bottom:25px}
+    .nav-link{position:relative;min-height:44px;margin:0;padding:11px 12px;border:1px solid transparent;
+      border-radius:10px;color:#a4b9aa;font-weight:600;transition:background .2s,color .2s,transform .2s,border-color .2s}
+    .nav-link:hover{background:rgba(34,197,94,.09);color:#d9f8df;transform:translateX(3px)}
+    .nav-link.active{background:linear-gradient(110deg,rgba(34,197,94,.15),rgba(163,230,53,.05));
+      border-color:rgba(116,190,139,.35);color:#b7f7c8;font-weight:800;
+      box-shadow:inset 3px 0 #4ade80,0 4px 15px rgba(0,0,0,.12)}
+    .nav-link.active::after{content:"";position:absolute;right:14px;width:7px;height:7px;border-radius:50%;
+      background:var(--lime);animation:contaPulse 2s infinite alternate}
+    .nav-icon{width:22px;height:22px;display:grid;place-items:center;color:inherit}
+    .nav-link:hover .nav-icon,.nav-link.active .nav-icon{filter:drop-shadow(0 0 8px rgba(34,197,94,.5))}
+    .sidebar-footer{border-color:var(--border)}
+    .sidebar-footer p{color:#81998a}
+    .main-content{margin-left:var(--sidebar-width);padding:calc(var(--header-height) + 34px) 36px 60px}
+    .content-container{max-width:1450px;animation:contaFadeUp .55s ease both}
+    .breadcrumb{margin-bottom:13px;color:#81998a}
+    .breadcrumb span:last-child{color:var(--lime)}
+    .page-heading{margin-bottom:29px}
+    .page-heading h1{color:#f0fff3;background:linear-gradient(110deg,#f0fff2 10%,#8ce8a7 55%,#a3e635 100%);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .page-heading p{color:var(--text-secondary)}
+    .account-overview{position:relative;margin-bottom:25px;padding:25px;
+      border:1px solid var(--border);border-radius:18px;
+      background:linear-gradient(145deg,rgba(16,49,34,.88),rgba(9,32,22,.90));
+      box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .overview-icon,.card-icon,.help-icon{border:1px solid rgba(116,190,139,.16);
+      background:linear-gradient(145deg,rgba(34,197,94,.20),rgba(163,230,53,.09));color:var(--lime)}
+    .overview-icon{width:58px;height:58px;border-radius:15px;font-size:27px;
+      box-shadow:inset 0 0 0 1px rgba(34,197,94,.20)}
+    .overview-text h2,.account-card h3{color:#e4f6e9}
+    .overview-text p,.section-heading p,.account-card p,.help-content p{color:var(--text-secondary)}
+    .section-heading h2{color:#e5f3e9}
+    .account-grid{gap:18px}
+    .account-card{position:relative;min-height:235px;padding:24px;
+      border:1px solid var(--border);border-radius:16px;
+      background:linear-gradient(145deg,rgba(16,49,34,.88),rgba(9,32,22,.90));
+      box-shadow:var(--shadow);transition:transform .25s,border-color .25s,box-shadow .25s;
+      animation:contaFadeUp .6s ease both}
+    .account-card:hover{transform:translateY(-4px);border-color:rgba(116,190,139,.35);
+      box-shadow:0 19px 45px rgba(0,0,0,.27)}
+    .card-icon{width:52px;height:52px;margin-bottom:19px;border-radius:14px;font-size:25px;
+      box-shadow:inset 0 0 0 1px rgba(34,197,94,.20);transition:transform .25s,filter .25s}
+    .account-card:hover .card-icon{transform:translateY(-2px) scale(1.07);filter:drop-shadow(0 0 9px rgba(34,197,94,.4))}
+    .account-card h3{font-size:16px}
+    .account-card p{font-size:12px}
+    .card-link{border-color:var(--border);color:#8ce8a7}
+    .help-section{margin-top:28px;padding:21px 23px;border:1px solid var(--border);border-radius:16px;
+      background:rgba(15,43,29,.82);box-shadow:var(--shadow)}
+    .help-icon{width:44px;height:44px;border-radius:12px;font-size:20px}
+    .help-content h3{color:#e5f3e9}
+    .help-status{border:1px solid rgba(34,197,94,.22);background:rgba(34,197,94,.08);color:#9be7ad}
+    .mobile-overlay.visible{background:rgba(0,0,0,.58);backdrop-filter:blur(3px)}
+    @media(max-width:900px){
+      .sidebar{box-shadow:12px 0 30px rgba(0,0,0,.28)}
+      .main-content{margin-left:0;padding-right:25px;padding-left:25px}
+    }
+    @media(max-width:650px){
+      .app-header{padding:0 16px}
+      .main-content{padding:calc(var(--header-height) + 25px) 17px 35px}
+      .page-heading{margin-bottom:23px}
+      .account-overview{padding:18px}
+      .overview-icon{width:48px;height:48px}
+      .account-grid{grid-template-columns:1fr;gap:13px}
+      .account-card{min-height:205px;padding:20px}
+      .help-section{align-items:flex-start;flex-direction:column}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;
+        animation-duration:.01ms!important;animation-iteration-count:1!important}
+    }
+
   </style>
 </head>
 
@@ -628,7 +746,7 @@
       >☰</button>
 
       <a href="dashboard.html" class="brand" aria-label="SoloSmart, dashboard principal">
-        <div class="brand-mark">S</div>
+        <div class="brand-mark" aria-hidden="true">🌱</div>
         <div class="brand-name">Solo<span>Smart</span></div>
       </a>
 
@@ -657,7 +775,7 @@
       <div class="nav-group">
         <a href="dashboard.html" class="nav-link">
           <span class="nav-icon">▦</span>
-          <span>Painel</span>
+          <span>Dashboard</span>
         </a>
       </div>
 
