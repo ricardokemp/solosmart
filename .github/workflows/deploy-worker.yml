@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p public/pages
           cp ../index.html ../favicon.ico public/
-          cp ../pages/* public/pages/
+          cp -R ../pages/. public/pages/
 
       - name: Typecheck
         run: npm run typecheck
