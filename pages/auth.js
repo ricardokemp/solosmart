@@ -11,7 +11,7 @@ const SoloSmart = (function () {
   // Detecção automática de ambiente:
   // - localhost / 127.0.0.1 -> Worker local (wrangler dev)
   // - github.io -> Worker de produção
-  const API_URL = window.location.origin;
+  const API_URL = "https://solosmart-api.kemp-ricardo.workers.dev";
 
   // ----------------------------------------------------------
   // Wrapper de fetch
