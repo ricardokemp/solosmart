@@ -1492,22 +1492,40 @@
       }
 
       try {
-        const resProp = await api(`/api/companies/${empresaId}/properties`);
-        if (resProp.ok) {
-          const dataProp = await resProp.json();
-          const qtd = dataProp.properties?.length || 0;
-          elementos.kpis.propriedades.textContent = formatarNumero(qtd);
-          elementos.banner.hidden = qtd !== 0;
-        }
+        const [resProp, resCamp] = await Promise.all([
+          api(`/api/companies/${empresaId}/properties`),
+          api(`/api/companies/${empresaId}/campaigns`)
+        ]);
+        if (!resProp.ok) throw new Error("Não foi possível consultar propriedades.");
+        if (!resCamp.ok) throw new Error("Não foi possível consultar campanhas.");
 
-        const resCamp = await api(`/api/companies/${empresaId}/campaigns`);
-        if (resCamp.ok) {
-          const dataCamp = await resCamp.json();
-          elementos.kpis.campanhas.textContent = formatarNumero(dataCamp.campaigns?.length || 0);
-        }
+        const dataProp = await resProp.json();
+        const dataCamp = await resCamp.json();
+        const propriedades = dataProp.properties || [];
+        const campanhas = dataCamp.campaigns || [];
 
-        elementos.kpis.talhoes.textContent = "0";
-        elementos.kpis.amostras.textContent = "0";
+        elementos.kpis.propriedades.textContent = formatarNumero(propriedades.length);
+        elementos.kpis.campanhas.textContent = formatarNumero(campanhas.length);
+        elementos.banner.hidden = propriedades.length !== 0;
+
+        const listasTalhoes = await Promise.all(propriedades.map(async propriedade => {
+          const resposta = await api(`/api/companies/${empresaId}/properties/${propriedade.id}/fields`);
+          if (!resposta.ok) throw new Error("Não foi possível consultar os talhões.");
+          const dados = await resposta.json();
+          return dados.fields || [];
+        }));
+        const totalTalhoes = listasTalhoes.reduce((total, lista) => total + lista.length, 0);
+
+        const listasPontos = await Promise.all(campanhas.map(async campanha => {
+          const resposta = await api(`/api/companies/${empresaId}/campaigns/${campanha.id}/points`);
+          if (!resposta.ok) throw new Error("Não foi possível consultar os pontos de coleta.");
+          const dados = await resposta.json();
+          return dados.points || [];
+        }));
+        const totalPontos = listasPontos.reduce((total, lista) => total + lista.length, 0);
+
+        elementos.kpis.talhoes.textContent = formatarNumero(totalTalhoes);
+        elementos.kpis.amostras.textContent = formatarNumero(totalPontos);
 
       } catch (erro) {
         console.error("Erro ao carregar indicadores:", erro);
