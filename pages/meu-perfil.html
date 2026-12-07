@@ -1087,7 +1087,7 @@
       if(name===originalName)return show("Nenhuma alteração foi realizada.");
       save.disabled=true;save.textContent="Salvando...";
       try{
-        const response=await SoloSmart.api("/api/auth/update-user",{method:"PATCH",body:JSON.stringify({name})});
+        const response=await SoloSmart.api("/api/auth/update-user",{method:"POST",body:JSON.stringify({name})});
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.message||data.error||"Não foi possível atualizar o nome.");
         const updated=data.user||data;
