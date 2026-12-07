@@ -1,6 +1,10 @@
 name: Deploy SoloSmart API
 
 on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 
 permissions:
