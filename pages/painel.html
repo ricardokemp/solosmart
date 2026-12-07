@@ -1396,7 +1396,11 @@
   <!-- SCRIPT DE AUTENTICAÇÃO E DADOS (INTEGRADO) -->
   <script>
     // Define a URL da API diretamente aqui para evitar problemas de importação
-    const API_URL = "http://localhost:8787";
+    const API_URL =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1"
+        ? "http://localhost:8787"
+        : "https://solosmart-api.kemp-ricardo.workers.dev";
 
     // Funções de API
     async function api(path, options = {}) {
