@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#174b35">
+  <meta name="theme-color" content="#071b13">
   <title>Relatórios | SoloSmart</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1398,115 +1398,104 @@
     </div>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="auth.js"></script>
-
   <script>
-    document.addEventListener("DOMContentLoaded", iniciarPagina);
+    "use strict";
+    const API_URL = "https://solosmart-api.kemp-ricardo.workers.dev";
+    let empresaAtualId = null;
+
+    async function api(path, options = {}) {
+      return fetch(`${API_URL}${path}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+    }
+
+    async function lerResposta(response) {
+      const dados = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(dados?.message || dados?.error || `Falha na comunicação com o servidor (${response.status}).`);
+      return dados || {};
+    }
 
     async function iniciarPagina() {
-      document.getElementById("anoAtual").textContent =
-        new Date().getFullYear();
-
+      document.getElementById("anoAtual").textContent = new Date().getFullYear();
       configurarMenu();
       configurarFiltros();
-
       try {
-        if (
-          !window.SoloSmart ||
-          typeof SoloSmart.protegerPagina !== "function"
-        ) {
-          throw new Error("Não foi possível inicializar a autenticação.");
+        const sessao = await lerResposta(await api("/api/auth/get-session"));
+        if (!sessao.user) {
+          window.location.href = "login.html";
+          return;
         }
-
-        const usuario = await SoloSmart.protegerPagina({
-          paginaLogin: "login.html"
-        });
-
-        const usuarioAtual =
-          usuario || firebase.auth().currentUser;
-
-        if (usuarioAtual) {
-          atualizarUsuario(usuarioAtual);
-        }
-
+        const nome = sessao.user.name || sessao.user.email || "Usuário";
+        document.getElementById("userName").textContent = nome;
+        document.getElementById("userAvatar").textContent = nome.trim().charAt(0).toUpperCase() || "U";
+        await carregarPropriedades();
       } catch (erro) {
-        mostrarMensagem(
-          "Não foi possível carregar os dados da sua sessão. Atualize a página ou entre novamente.",
-          "error"
-        );
+        console.error("Erro ao inicializar Relatórios:", erro);
+        mostrarMensagem(erro.message || "Não foi possível carregar os dados da página. Verifique sua conexão e tente novamente.", "error");
+        document.getElementById("userName").textContent = "Sessão indisponível";
       }
     }
 
-    function atualizarUsuario(usuario) {
-      const nome =
-        usuario.displayName ||
-        usuario.email ||
-        "Usuário";
-
-      document.getElementById("userName").textContent = nome;
-
-      const primeiraLetra =
-        nome.trim().charAt(0).toUpperCase() || "U";
-
-      document.getElementById("userAvatar").textContent =
-        primeiraLetra;
+    async function carregarPropriedades() {
+      const seletor = document.getElementById("propriedade");
+      try {
+        const dadosEmpresas = await lerResposta(await api("/api/companies"));
+        const empresas = dadosEmpresas.companies || [];
+        if (!empresas.length) {
+          seletor.innerHTML = '<option value="">Nenhuma empresa vinculada</option>';
+          return;
+        }
+        empresaAtualId = empresas[0].id;
+        const dados = await lerResposta(await api(`/api/companies/${encodeURIComponent(empresaAtualId)}/properties`));
+        seletor.innerHTML = '<option value="">Todas as propriedades</option>';
+        (dados.properties || []).forEach((propriedade) => {
+          const opcao = document.createElement("option");
+          opcao.value = propriedade.id;
+          opcao.textContent = propriedade.name || propriedade.nome || "Propriedade sem nome";
+          seletor.appendChild(opcao);
+        });
+      } catch (erro) {
+        console.warn("Não foi possível carregar as propriedades:", erro);
+        seletor.innerHTML = '<option value="">Não foi possível carregar</option>';
+      }
     }
 
     function mostrarMensagem(texto, tipo) {
       const elemento = document.getElementById("mensagem");
-
       elemento.textContent = texto;
       elemento.className = "message visible " + tipo;
     }
 
     function configurarFiltros() {
       const periodo = document.getElementById("periodo");
-      const dataInicialGrupo =
-        document.getElementById("dataInicialGrupo");
-      const dataFinalGrupo =
-        document.getElementById("dataFinalGrupo");
-
-      periodo.addEventListener("change", function() {
+      const dataInicialGrupo = document.getElementById("dataInicialGrupo");
+      const dataFinalGrupo = document.getElementById("dataFinalGrupo");
+      periodo.addEventListener("change", () => {
         const personalizado = periodo.value === "personalizado";
-
         dataInicialGrupo.hidden = !personalizado;
         dataFinalGrupo.hidden = !personalizado;
       });
-
-      document.getElementById("formFiltros")
-        .addEventListener("submit", function(evento) {
-          evento.preventDefault();
-
-          mostrarMensagem(
-            "A geração de relatórios será habilitada após a integração com o backend.",
-            "error"
-          );
-        });
-
-      document.getElementById("formFiltros")
-        .addEventListener("reset", function() {
-          window.setTimeout(function() {
-            dataInicialGrupo.hidden = true;
-            dataFinalGrupo.hidden = true;
-          }, 0);
-        });
+      document.getElementById("formFiltros").addEventListener("submit", (evento) => {
+        evento.preventDefault();
+        mostrarMensagem("Os filtros foram preparados. A geração e exportação dos relatórios ainda precisam da integração específica de cada categoria no backend.", "error");
+      });
+      document.getElementById("formFiltros").addEventListener("reset", () => {
+        window.setTimeout(() => {
+          dataInicialGrupo.hidden = true;
+          dataFinalGrupo.hidden = true;
+        }, 0);
+      });
     }
 
     function configurarMenu() {
       const sidebar = document.getElementById("sidebar");
       const toggle = document.getElementById("menuToggle");
       const overlay = document.getElementById("overlay");
-
-      function abrirMenu() {
-        sidebar.classList.add("aberta");
-        overlay.classList.add("ativo");
-        overlay.setAttribute("aria-hidden", "false");
-        toggle.setAttribute("aria-expanded", "true");
-        toggle.setAttribute("aria-label", "Fechar menu");
-      }
-
       function fecharMenu() {
         sidebar.classList.remove("aberta");
         overlay.classList.remove("ativo");
@@ -1514,53 +1503,30 @@
         toggle.setAttribute("aria-expanded", "false");
         toggle.setAttribute("aria-label", "Abrir menu");
       }
-
-      toggle.addEventListener("click", function() {
-        if (sidebar.classList.contains("aberta")) {
-          fecharMenu();
-        } else {
-          abrirMenu();
-        }
+      toggle.addEventListener("click", () => {
+        const aberto = sidebar.classList.toggle("aberta");
+        overlay.classList.toggle("ativo", aberto);
+        overlay.setAttribute("aria-hidden", String(!aberto));
+        toggle.setAttribute("aria-expanded", String(aberto));
+        toggle.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
       });
-
       overlay.addEventListener("click", fecharMenu);
-
-      document.addEventListener("keydown", function(evento) {
-        if (evento.key === "Escape") {
-          fecharMenu();
-        }
-      });
-
-      sidebar.querySelectorAll("a").forEach(function(link) {
-        link.addEventListener("click", fecharMenu);
-      });
-
-      window.addEventListener("resize", function() {
-        if (window.innerWidth > 900) {
-          fecharMenu();
-        }
-      });
+      document.addEventListener("keydown", (evento) => { if (evento.key === "Escape") fecharMenu(); });
+      sidebar.querySelectorAll("a").forEach((link) => link.addEventListener("click", fecharMenu));
+      window.addEventListener("resize", () => { if (window.innerWidth > 900) fecharMenu(); });
     }
 
-    document.getElementById("btnSair")
-      .addEventListener("click", async function() {
-        try {
-          if (
-            window.SoloSmart &&
-            typeof SoloSmart.sair === "function"
-          ) {
-            await SoloSmart.sair();
-          } else {
-            await firebase.auth().signOut();
-            window.location.href = "login.html";
-          }
-        } catch (erro) {
-          mostrarMensagem(
-            "Não foi possível encerrar a sessão. Tente novamente.",
-            "error"
-          );
-        }
-      });
+    document.getElementById("btnSair").addEventListener("click", async () => {
+      try {
+        await api("/api/auth/sign-out", { method: "POST" });
+      } catch (erro) {
+        console.warn("Falha ao encerrar sessão no servidor:", erro);
+      } finally {
+        window.location.href = "login.html";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", iniciarPagina);
   </script>
 
 </body>
