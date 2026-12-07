@@ -747,7 +747,7 @@
       try {
         const sessao = await SoloSmart.getSession();
         if (sessao) {
-          window.location.href = "painel.html";
+          window.location.href = "dashboard.html";
         }
       } catch (e) {
         // Sem sessão — segue para o formulário
@@ -787,7 +787,7 @@
         );
 
         setTimeout(() => {
-          window.location.href = "painel.html";
+          window.location.href = "dashboard.html";
         }, 700);
 
       } catch (erro) {
