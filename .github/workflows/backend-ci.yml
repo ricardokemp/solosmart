@@ -35,5 +35,8 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
 
+      - name: Prepare Worker assets directory
+        run: mkdir -p public
+
       - name: Build Worker bundle
         run: npm run build
