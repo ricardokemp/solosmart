@@ -855,7 +855,16 @@
         transition-duration: .01ms !important;
       }
     }
-  </style>
+ 
+ /* Padrão estrutural do menu lateral alinhado ao Meu Perfil */
+ .sidebar{padding:24px 14px 28px}
+ .sidebar-secao{margin:10px 4px 12px;padding:0;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+ .sidebar nav{display:flex;flex-direction:column;gap:7px;margin-bottom:24px}
+ .sidebar a{min-height:48px;margin:0;padding:0 14px;gap:13px;border-radius:13px;font-size:13px;font-weight:600}
+ .sidebar a.ativo{font-weight:800}
+ .sidebar .icone{width:22px;height:22px;font-size:16px;flex:0 0 22px}
+ 
+</style>
 </head>
 
 <body>
