@@ -192,8 +192,10 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         return json({ error: "unauthorized" }, 401);
       }
 
-      const { auth, client } = createAuth(env);
+      let client: ReturnType<typeof createAuth>["client"] | undefined;
       try {
+        const { auth, client: authClient } = createAuth(env);
+        client = authClient;
         let body: any;
         try { body = await request.json(); }
         catch { return json({ error: "invalid_json" }, 400); }
@@ -233,7 +235,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         console.error("password_setup_error:", error);
         return json({ error: "password_setup_failed" }, 500);
       } finally {
-        client.close();
+        if (client) client.close();
       }
     }
 
