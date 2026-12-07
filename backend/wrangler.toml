@@ -10,5 +10,7 @@ run_worker_first = ["/api/*"]
 
 [vars]
 APP_ENV = "development"
+APP_ORIGIN = "https://ricardokemp.github.io"
+TURSO_DATABASE_URL = "libsql://solosmart-dev-rwkemp.aws-sa-east-1.turso.io"
 
-# Configure credenciais no painel Cloudflare. Nunca commite segredos.
+# Configure credenciais secretas no painel Cloudflare. Nunca commite segredos.
