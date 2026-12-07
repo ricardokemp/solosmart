@@ -1369,7 +1369,7 @@
       contadorFotos.textContent = "";
 
       try {
-        const response = await api("/api/photos");
+        const response = await api(`/api/photos?company_id=${encodeURIComponent(empresaAtualId)}`);
         const dados = await lerResposta(response);
 
         const fotos = Array.isArray(dados)
