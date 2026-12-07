@@ -1,40 +1,154 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071b13">
-  <title>Configurações | SoloSmart</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      padding: 24px; background: #071b13; color: #e5f3e9;
-      font-family: Arial, sans-serif;
-    }
-    main {
-      width: min(100%, 560px); padding: 36px; border-radius: 18px;
-      border: 1px solid rgba(116,190,139,.2); background: #0b2419;
-      text-align: center;
-    }
-    h1 { margin-top: 0; color: #a3e6b4; }
-    p { color: #a0b8a8; line-height: 1.7; }
-    nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-    a {
-      display: inline-block; padding: 11px 17px; border-radius: 9px;
-      background: #22c55e; color: #071b13; font-weight: 700; text-decoration: none;
-    }
-    a.secondary { background: transparent; color: #a3e6b4; border: 1px solid rgba(116,190,139,.3); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061b13">
+<meta name="description" content="Configure suas preferências de uso do SoloSmart.">
+<title>Configurações | SoloSmart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#061b13;--bg2:#092419;--panel:#0c2b1e;--panel2:#0e3021;--line:rgba(86,157,112,.22);--text:#e7f5eb;--muted:#9ab5a5;--green:#22c55e;--lime:#a3e635;--sidebar:308px;--header:92px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 5%,rgba(23,91,55,.16),transparent 42%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;font-size:15px}button,a,input{font:inherit}a{color:inherit;text-decoration:none}
+.topbar{position:fixed;inset:0 0 auto;height:var(--header);z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(5,25,17,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.topbar-marca,.marca,.topbar-acoes,.usuario-topo{display:flex;align-items:center}.topbar-marca{gap:14px}.marca{gap:13px;color:#f0fff3;font-family:Manrope,sans-serif;font-size:25px;font-weight:800;letter-spacing:-.8px}.marca-simbolo{width:41px;height:41px;display:grid;place-items:center;flex-shrink:0;border-radius:13px;background:linear-gradient(135deg,#22c55e,#15803d);font-size:22px;box-shadow:0 6px 20px rgba(34,197,94,.25),inset 0 0 12px rgba(255,255,255,.2);transition:transform .25s,box-shadow .25s}.marca:hover .marca-simbolo{transform:rotate(-7deg) scale(1.05);box-shadow:0 8px 24px rgba(34,197,94,.4)}
+.topbar-acoes{gap:14px}.usuario-topo{gap:14px}.avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-weight:800;font-size:18px;box-shadow:0 0 0 4px rgba(34,197,94,.1)}.nome-topo{color:#b7cdbf;font-weight:700}.botao-sair{padding:13px 20px;border:1px solid rgba(240,130,130,.3);border-radius:12px;background:rgba(90,40,35,.16);color:#f3a0a0;font-weight:700;cursor:pointer;transition:.2s}.botao-sair:hover{background:rgba(120,45,45,.25);transform:translateY(-1px)}
+.menu-toggle{display:none}.sidebar{position:fixed;top:var(--header);bottom:0;left:0;width:var(--sidebar);z-index:40;overflow-y:auto;padding:27px 13px 22px;background:#071f16;border-right:1px solid var(--line)}.sidebar-secao{margin:8px 15px 15px;color:#718e7c;font-size:12px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}.sidebar nav{margin-bottom:32px}.sidebar a.nav-link{position:relative;min-height:60px;display:flex;align-items:center;gap:17px;margin:4px 0;padding:0 38px 0 18px;border:1px solid transparent;border-radius:14px;color:#a6bdaf;font-size:16px;font-weight:700;transition:background .22s,color .22s,border-color .22s,transform .22s}.sidebar a.nav-link:hover{background:rgba(26,92,54,.2);color:#d6f6df;transform:translateX(2px)}.sidebar a.nav-link.ativo{background:linear-gradient(100deg,rgba(21,106,56,.36),rgba(25,80,44,.22));border-color:rgba(75,190,112,.35);color:#b8f2c8;box-shadow:inset 4px 0 #39d982,0 5px 18px rgba(0,0,0,.12)}.sidebar a.nav-link.ativo::after{content:"";position:absolute;right:17px;width:11px;height:11px;border-radius:50%;background:#9be52e;box-shadow:0 0 12px rgba(163,230,53,.8);animation:pulsar 2.2s ease-in-out infinite}.icone{width:25px;display:inline-grid;place-items:center;font-size:20px;flex-shrink:0}
+.overlay{display:none}.conteudo{min-height:100vh;margin-left:var(--sidebar);padding:calc(var(--header) + 45px) 48px 55px}.conteudo-inner{width:100%;max-width:1250px;margin:0 auto}.breadcrumb{display:flex;gap:10px;margin-bottom:28px;color:#819d8d;font-size:14px}.breadcrumb strong{color:var(--lime)}.pagina-titulo{margin-bottom:34px}.titulo-identificador{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--lime);font-size:13px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}.titulo-identificador:before{content:"";width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e}.pagina-titulo h1{margin:0 0 12px;font-family:Manrope,sans-serif;font-size:clamp(30px,3vw,40px);letter-spacing:-1.4px}.pagina-titulo p{max-width:760px;color:#a0b9aa;font-size:17px;line-height:1.65}
+.mensagem{display:none;margin-bottom:20px;padding:14px 17px;border:1px solid var(--line);border-radius:12px}.mensagem.sucesso,.mensagem.erro{display:block}.mensagem.sucesso{background:rgba(22,120,64,.16);color:#a9efbf;border-color:rgba(60,190,105,.35)}.mensagem.erro{background:rgba(130,45,45,.15);color:#f3aaaa;border-color:rgba(220,100,100,.35)}
+.cartao{margin-bottom:26px;padding:29px 32px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(135deg,rgba(13,48,32,.96),rgba(8,36,24,.96));box-shadow:0 18px 45px rgba(0,0,0,.12);animation:subir .55s ease both}.cartao-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px}.cartao-titulo-grupo{display:flex;align-items:center;gap:17px}.cartao-icone{width:56px;height:56px;display:grid;place-items:center;border:1px solid rgba(64,190,105,.25);border-radius:17px;background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(22,101,52,.18));font-size:27px}.cartao h2{margin:0;font-family:Manrope,sans-serif;font-size:21px;letter-spacing:-.5px}.cartao-descricao{margin:6px 0 0;color:#9db7a7;line-height:1.6}.etiqueta{padding:9px 14px;border:1px solid rgba(50,190,100,.3);border-radius:22px;background:rgba(18,105,55,.2);color:#a9eac0;font-size:12px;font-weight:800;white-space:nowrap}
+.opcao{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:20px 0;border-top:1px solid var(--line)}.opcao:first-of-type{border-top:0}.opcao-texto{min-width:0}.opcao-texto strong{display:block;margin-bottom:5px;color:#d9efe0;font-size:15px}.opcao-texto span{display:block;color:#91ad9c;font-size:13px;line-height:1.55}
+.switch{position:relative;display:inline-flex;align-items:center;flex-shrink:0;width:54px;height:30px}.switch input{position:absolute;width:1px;height:1px;opacity:0}.switch-trilho{position:absolute;inset:0;border:1px solid rgba(116,190,139,.28);border-radius:30px;background:#183b2a;cursor:pointer;transition:background .2s,border-color .2s}.switch-trilho:before{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#a9bdaf;transition:transform .2s,background .2s}.switch input:checked+.switch-trilho{background:linear-gradient(100deg,#238d4e,#22c55e);border-color:#3bd27c}.switch input:checked+.switch-trilho:before{transform:translateX(24px);background:#f2fff5}.switch input:focus-visible+.switch-trilho{outline:3px solid rgba(163,230,53,.35);outline-offset:3px}
+.select-wrap{width:min(100%,330px)}.select-wrap select{width:100%;height:48px;padding:0 14px;border:1px solid rgba(83,151,108,.3);border-radius:11px;background:#092419;color:#e5f5e9;outline:none}.select-wrap select:focus{border-color:#35c979;box-shadow:0 0 0 3px rgba(34,197,94,.12)}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.info-item{padding:17px;border:1px solid var(--line);border-radius:13px;background:rgba(5,29,19,.35)}.info-item span{display:block;color:#819d8d;font-size:12px;margin-bottom:7px}.info-item strong{color:#d8eee0;font-size:14px;overflow-wrap:anywhere}
+.form-acoes{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}.btn{min-height:47px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 22px;border:1px solid transparent;border-radius:12px;font-weight:800;cursor:pointer;transition:transform .2s,filter .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn-primario{background:linear-gradient(100deg,#9be52e,#20c56a);color:#082516;box-shadow:0 8px 22px rgba(42,194,94,.18)}.btn-secundario{border-color:var(--line);background:rgba(8,34,23,.55);color:#b6cdbd}
+body.compacto .cartao{padding:21px 25px}body.compacto .opcao{padding:14px 0}body.sem-animacoes *,body.sem-animacoes *:before,body.sem-animacoes *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.rodape-nota{color:#789685;font-size:12px;line-height:1.6;margin:4px 2px 0}
+@keyframes subir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes pulsar{0%,100%{box-shadow:0 0 7px 1px rgba(163,230,53,.35);opacity:1}50%{box-shadow:0 0 13px 4px rgba(163,230,53,.55);opacity:.82}}
+@media(max-width:1050px){.conteudo{padding-left:30px;padding-right:30px}}@media(max-width:900px){.menu-toggle{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:rgba(34,197,94,.1);color:#b9f2c9;font-size:21px;cursor:pointer}.sidebar{transform:translateX(-100%);transition:transform .25s ease}.sidebar.aberto{transform:translateX(0)}.overlay.visivel{display:block;position:fixed;inset:var(--header) 0 0;z-index:35;background:rgba(0,0,0,.55)}.conteudo{margin-left:0;padding-right:24px;padding-left:24px}}@media(max-width:600px){:root{--header:76px}.topbar{padding:0 14px}.marca{font-size:19px;gap:9px}.marca-simbolo{width:39px;height:39px;border-radius:12px;font-size:21px}.topbar-acoes{gap:9px}.avatar{width:39px;height:39px}.nome-topo{display:none}.botao-sair{padding:10px 12px}.conteudo{padding:calc(var(--header) + 28px) 15px 35px}.pagina-titulo p{font-size:15px}.cartao{padding:20px 17px;border-radius:18px}.cartao-cabecalho{align-items:flex-start;flex-direction:column}.cartao h2{font-size:19px}.opcao{align-items:flex-start}.info-grid{grid-template-columns:1fr}.select-wrap{width:100%}.form-acoes{flex-direction:column-reverse}.btn{width:100%}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
-  <main>
-    <h1>Configurações</h1>
-    <p>A área de configurações ainda está em desenvolvimento. As opções serão disponibilizadas nesta página quando estiverem prontas.</p>
-    <nav aria-label="Navegação">
-      <a href="conta.html">Voltar para Conta</a>
-      <a class="secondary" href="painel.html">Ir para o Painel</a>
-    </nav>
-  </main>
+<header class="topbar">
+  <div class="topbar-marca">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <a href="painel.html" class="marca" aria-label="SoloSmart, painel principal"><span class="marca-simbolo" aria-hidden="true">🌱</span><span>SoloSmart</span></a>
+  </div>
+  <div class="topbar-acoes">
+    <div class="usuario-topo"><div class="avatar" id="avatarTopo">?</div><span class="nome-topo" id="nomeTopo">Carregando...</span></div>
+    <button class="botao-sair" id="botaoSair" type="button">Sair</button>
+  </div>
+</header>
+<aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+  <div class="sidebar-secao">Principal</div>
+  <nav>
+    <a class="nav-link" href="painel.html"><span class="icone">📊</span>Visão geral</a>
+    <a class="nav-link" href="propriedades.html"><span class="icone">🌾</span>Propriedades</a>
+    <a class="nav-link" href="talhoes.html"><span class="icone">🟪</span>Talhões</a>
+    <a class="nav-link" href="amostras.html"><span class="icone">🧪</span>Amostras</a>
+    <a class="nav-link" href="mapas.html"><span class="icone">🗺️</span>Mapas</a>
+  </nav>
+  <div class="sidebar-secao">Gestão</div>
+  <nav>
+    <a class="nav-link" href="campanhas.html"><span class="icone">📋</span>Campanhas</a>
+    <a class="nav-link" href="fotografias.html"><span class="icone">📷</span>Fotografias</a>
+    <a class="nav-link" href="relatorios.html"><span class="icone">📈</span>Relatórios</a>
+  </nav>
+  <div class="sidebar-secao">Conta</div>
+  <nav>
+    <a class="nav-link" href="conta.html"><span class="icone">👤</span>Conta</a>
+    <a class="nav-link" href="meu-perfil.html"><span class="icone">👤</span>Meu perfil</a>
+    <a class="nav-link" href="empresa.html"><span class="icone">🏢</span>Empresa</a>
+    <a class="nav-link ativo" href="configuracoes.html" aria-current="page"><span class="icone">⚙️</span>Configurações</a>
+  </nav>
+</aside>
+<div class="overlay" id="overlay"></div>
+<main class="conteudo"><div class="conteudo-inner">
+  <div class="breadcrumb"><a href="painel.html">SoloSmart</a><span>›</span><span>Conta</span><span>›</span><strong>Configurações</strong></div>
+  <section class="pagina-titulo"><div class="titulo-identificador">Preferências da plataforma</div><h1>Configurações</h1><p>Personalize sua experiência no SoloSmart, ajuste a apresentação da interface e consulte as informações da sua sessão.</p></section>
+  <div id="mensagem" class="mensagem" role="status" aria-live="polite"></div>
+  <section class="cartao">
+    <div class="cartao-cabecalho"><div class="cartao-titulo-grupo"><div class="cartao-icone">🎛️</div><div><h2>Preferências de interface</h2><p class="cartao-descricao">Essas opções são aplicadas neste navegador e ficam salvas neste dispositivo.</p></div></div><span class="etiqueta">PERSONALIZAÇÃO</span></div>
+    <form id="settingsForm">
+      <div class="opcao"><div class="opcao-texto"><strong>Layout compacto</strong><span>Reduz o espaçamento interno dos cartões para exibir mais informações na tela.</span></div><label class="switch"><input id="compactMode" type="checkbox"><span class="switch-trilho"></span></label></div>
+      <div class="opcao"><div class="opcao-texto"><strong>Animações da interface</strong><span>Ativa transições suaves e animações decorativas. Desative para uma navegação mais estática.</span></div><label class="switch"><input id="animations" type="checkbox"><span class="switch-trilho"></span></label></div>
+      <div class="opcao"><div class="opcao-texto"><strong>Confirmar antes de sair</strong><span>Exibe uma confirmação antes de encerrar sua sessão nesta página.</span></div><label class="switch"><input id="confirmLogout" type="checkbox"><span class="switch-trilho"></span></label></div>
+      <div class="form-acoes"><button class="btn btn-secundario" id="resetButton" type="button">Restaurar padrão</button><button class="btn btn-primario" type="submit">Salvar preferências</button></div>
+    </form>
+  </section>
+  <section class="cartao">
+    <div class="cartao-cabecalho"><div class="cartao-titulo-grupo"><div class="cartao-icone">🔐</div><div><h2>Sessão e segurança</h2><p class="cartao-descricao">Informações retornadas pelo serviço de autenticação do SoloSmart.</p></div></div><span class="etiqueta" id="sessionStatus">VERIFICANDO</span></div>
+    <div class="info-grid">
+      <div class="info-item"><span>Usuário autenticado</span><strong id="sessionUser">Carregando...</strong></div>
+      <div class="info-item"><span>E-mail de acesso</span><strong id="sessionEmail">Carregando...</strong></div>
+      <div class="info-item"><span>Provedor de autenticação</span><strong>SoloSmart / Better Auth</strong></div>
+      <div class="info-item"><span>Armazenamento das preferências</span><strong>Este navegador</strong></div>
+    </div>
+    <p class="rodape-nota">As preferências desta tela não alteram dados da empresa, permissões de usuários ou configurações do servidor. O gerenciamento de senha e dos dados pessoais está disponível nas páginas Meu perfil e Empresa.</p>
+    <div class="form-acoes"><a class="btn btn-secundario" href="meu-perfil.html">Meu perfil</a><a class="btn btn-primario" href="empresa.html">Dados da empresa</a></div>
+  </section>
+</div></main>
+<script src="auth.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const STORAGE_KEY="solosmart_preferences_v1";
+const DEFAULTS={compactMode:false,animations:true,confirmLogout:true};
+let preferences={...DEFAULTS};
+function showMessage(text,type="sucesso"){const el=$("mensagem");el.textContent=text;el.className="mensagem "+type;}
+function loadPreferences(){
+  try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");preferences={...DEFAULTS,...saved};}
+  catch(error){preferences={...DEFAULTS};}
+  $("compactMode").checked=!!preferences.compactMode;
+  $("animations").checked=!!preferences.animations;
+  $("confirmLogout").checked=!!preferences.confirmLogout;
+  applyPreferences();
+}
+function applyPreferences(){
+  document.body.classList.toggle("compacto",!!preferences.compactMode);
+  document.body.classList.toggle("sem-animacoes",!preferences.animations);
+}
+function savePreferences(event){
+  if(event)event.preventDefault();
+  preferences={compactMode:$("compactMode").checked,animations:$("animations").checked,confirmLogout:$("confirmLogout").checked};
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(preferences));applyPreferences();showMessage("Suas preferências foram salvas neste navegador.","sucesso");}
+  catch(error){showMessage("Não foi possível salvar as preferências. Verifique se o armazenamento do navegador está habilitado.","erro");}
+}
+function initials(value){return String(value||"U").trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"U";}
+function closeMenu(){ $("sidebar").classList.remove("aberto");$("overlay").classList.remove("visivel");$("menuToggle").setAttribute("aria-expanded","false");$("menuToggle").setAttribute("aria-label","Abrir menu");}
+$("menuToggle").addEventListener("click",()=>{const open=$("sidebar").classList.toggle("aberto");$("overlay").classList.toggle("visivel",open);$("menuToggle").setAttribute("aria-expanded",String(open));$("menuToggle").setAttribute("aria-label",open?"Fechar menu":"Abrir menu");});
+$("overlay").addEventListener("click",closeMenu);
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();});
+window.addEventListener("resize",()=>{if(window.innerWidth>900)closeMenu();});
+$("sidebar").querySelectorAll("a").forEach(link=>link.addEventListener("click",closeMenu));
+$("settingsForm").addEventListener("submit",savePreferences);
+$("resetButton").addEventListener("click",()=>{$("compactMode").checked=DEFAULTS.compactMode;$("animations").checked=DEFAULTS.animations;$("confirmLogout").checked=DEFAULTS.confirmLogout;savePreferences();});
+$("botaoSair").addEventListener("click",async()=>{
+  if(preferences.confirmLogout&&!window.confirm("Deseja realmente sair da sua conta SoloSmart?"))return;
+  $("botaoSair").disabled=true;$("botaoSair").textContent="Saindo...";
+  try{await SoloSmart.sair();}catch(error){$("botaoSair").disabled=false;$("botaoSair").textContent="Sair";showMessage("Não foi possível encerrar a sessão. Tente novamente.","erro");}
+});
+async function init(){
+  loadPreferences();
+  try{
+    if(!window.SoloSmart)throw new Error("Módulo de autenticação indisponível.");
+    const user=await SoloSmart.protegerPagina({paginaLogin:"login.html"});
+    const display=user.name||user.email||"Usuário";
+    $("nomeTopo").textContent=display;$("avatarTopo").textContent=initials(display);
+    $("sessionUser").textContent=display;$("sessionEmail").textContent=user.email||"Não informado";
+    $("sessionStatus").textContent="AUTENTICADA";
+  }catch(error){
+    $("sessionStatus").textContent="INDISPONÍVEL";
+    $("sessionUser").textContent="Não foi possível validar";
+    $("sessionEmail").textContent="Não disponível";
+    if(error.message!=="Não autenticado.")showMessage(error.message||"Falha ao consultar a sessão.","erro");
+  }
+}
+init();
+})();
+</script>
 </body>
 </html>
