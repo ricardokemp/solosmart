@@ -64,7 +64,8 @@ export function createAuth(env: AuthEnv) {
     advanced: {
       defaultCookieAttributes: {
         sameSite: "none",
-        secure: true
+        secure: true,
+        partitioned: true
       }
     },
   });
