@@ -8,9 +8,11 @@ export interface AuthEnv {
   TURSO_DATABASE_URL: string;
   TURSO_AUTH_TOKEN: string;
   BETTER_AUTH_SECRET: string;
-  BETTER_AUTH_URL: string;
+  BETTER_AUTH_URL?: string;
   APP_ORIGIN: string;
 }
+
+const DEFAULT_AUTH_URL = "https://solosmart-api.kemp-ricardo.workers.dev";
 
 export function createAuth(env: AuthEnv) {
   const client = createClient({
@@ -20,15 +22,13 @@ export function createAuth(env: AuthEnv) {
 
   const db = drizzle({ client, schema: authSchema });
 
-  // Transforma a string "url1,url2,url3" em um array ["url1", "url2", "url3"]
-  // O .trim() remove qualquer espaço acidental que tenha ficado no .dev.vars
   const origins = env.APP_ORIGIN
     ? env.APP_ORIGIN.split(",").map(o => o.trim()).filter(Boolean)
     : [];
 
-  // Garante que as origens locais padrão estejam sempre na lista para o dev
   const trustedOrigins = Array.from(new Set([
     ...origins,
+    DEFAULT_AUTH_URL,
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:5500",
@@ -37,14 +37,24 @@ export function createAuth(env: AuthEnv) {
     "http://127.0.0.1:8787"
   ]));
 
+  let baseURL = DEFAULT_AUTH_URL;
+  try {
+    const configuredURL = new URL(env.BETTER_AUTH_URL || "");
+    if (configuredURL.protocol === "https:" || configuredURL.hostname === "localhost" || configuredURL.hostname === "127.0.0.1") {
+      baseURL = configuredURL.origin;
+    }
+  } catch {
+    console.warn("BETTER_AUTH_URL ausente ou inválida; usando a URL padrão do SoloSmart.");
+  }
+
   const auth = betterAuth({
     database: drizzleAdapter(db, {
       provider: "sqlite",
       schema: authSchema
     }),
     secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.BETTER_AUTH_URL,
-    trustedOrigins: trustedOrigins,
+    baseURL,
+    trustedOrigins,
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false
