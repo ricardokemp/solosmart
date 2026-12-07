@@ -59,6 +59,14 @@ export function createAuth(env: AuthEnv) {
       enabled: true,
       requireEmailVerification: false
     },
+    // O frontend está no github.io e a API em workers.dev.
+    // O cookie precisa ser enviado em requisições cross-site com credentials: include.
+    advanced: {
+      defaultCookieAttributes: {
+        sameSite: "none",
+        secure: true
+      }
+    },
   });
 
   return { auth, client };
