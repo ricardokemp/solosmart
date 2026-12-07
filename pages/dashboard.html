@@ -156,6 +156,20 @@ body{
 .kpi:hover .kpi-icon{transform:translateY(-2px) scale(1.07);background:linear-gradient(145deg,rgba(34,197,94,.30),rgba(163,230,53,.15))!important;box-shadow:0 0 18px rgba(34,197,94,.20),inset 0 0 0 1px rgba(163,230,53,.22)}
 @media(max-width:440px){.kpi .kpi-icon{width:48px!important;height:48px!important;min-width:48px;flex-basis:48px;font-size:27px!important}}
 
+.account-card{margin-bottom:22px}
+.account-badge{align-self:center;padding:7px 10px;border:1px solid rgba(34,197,94,.22);border-radius:8px;background:rgba(34,197,94,.08);color:#9be7ad;font-size:10px;font-weight:700;white-space:nowrap}
+.account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.account-item{display:flex;flex-direction:column;gap:7px;min-width:0;padding:15px 18px;border-bottom:1px solid var(--line)}
+.account-item:nth-last-child(-n+3){border-bottom:0}
+.account-item span{color:var(--muted);font-size:11px}
+.account-item strong{color:#e5f3e9;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.first-access{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 22px;padding:22px 24px;border:1px solid rgba(163,230,53,.22);border-radius:14px;background:linear-gradient(110deg,rgba(34,197,94,.13),rgba(15,43,29,.82))}
+.first-access h2{margin:0 0 7px;color:#e5f3e9;font-size:17px}
+.first-access p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.first-access a{flex:0 0 auto;padding:11px 15px;border-radius:9px;background:linear-gradient(135deg,#22c55e,#15803d);color:white;font-size:12px;font-weight:750;text-decoration:none;box-shadow:0 5px 16px rgba(34,197,94,.2);transition:transform .2s,box-shadow .2s}
+.first-access a:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(34,197,94,.3)}
+@media(max-width:760px){.account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-item:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.account-item:nth-last-child(-n+2){border-bottom:0}.first-access{align-items:flex-start;flex-direction:column}}
+@media(max-width:440px){.account-grid{grid-template-columns:1fr}.account-item{padding:13px 15px;border-bottom:1px solid var(--line)!important}.account-item:last-child{border-bottom:0!important}.account-badge{display:none}}
 </style>
 </head>
 <body>
@@ -192,13 +206,24 @@ body{
 </header>
 <main class="content">
   <section class="welcome"><div><div class="eyebrow">Central de inteligência rural</div><h1 id="greeting">Bem-vindo ao SoloSmart</h1><p>Acompanhe suas propriedades, áreas, campanhas e amostragens em um só lugar.</p></div><div class="date-label" id="today"></div></section>
-  <section class="kpis" aria-label="Indicadores da operação">
+  <section class="first-access" id="firstAccess" hidden><div><h2>Vamos começar sua gestão rural?</h2><p>Cadastre sua primeira propriedade para organizar talhões, campanhas e pontos de coleta no SoloSmart.</p></div><a href="propriedades.html">Cadastrar propriedade</a></section>
+<section class="kpis" aria-label="Indicadores da operação">
     <article class="kpi"><div class="kpi-top"><span>Propriedades</span><span class="kpi-icon" aria-hidden="true">🌾</span></div><div class="kpi-value" id="kpiProperties">--</div><div class="kpi-foot">Propriedades cadastradas</div></article>
     <article class="kpi"><div class="kpi-top"><span>Área cadastrada</span><span class="kpi-icon" aria-hidden="true">🗺️</span></div><div class="kpi-value" id="kpiArea">--</div><div class="kpi-foot">Soma das áreas informadas</div></article>
     <article class="kpi"><div class="kpi-top"><span>Talhões</span><span class="kpi-icon" aria-hidden="true">🟩</span></div><div class="kpi-value" id="kpiFields">--</div><div class="kpi-foot">Talhões vinculados às propriedades</div></article>
     <article class="kpi"><div class="kpi-top"><span>Campanhas</span><span class="kpi-icon" aria-hidden="true">📋</span></div><div class="kpi-value" id="kpiCampaigns">--</div><div class="kpi-foot">Campanhas cadastradas</div></article>
   </section>
-  <div class="grid-main">
+<section class="card account-card">
+<div class="card-head"><div><h2>Informações da conta</h2><p>Dados da sua sessão atual e do cadastro no SoloSmart</p></div><span class="account-badge">Sessão autenticada</span></div>
+<div class="account-grid">
+<div class="account-item"><span>Usuário</span><strong id="accountName">--</strong></div>
+<div class="account-item"><span>E-mail</span><strong id="accountEmail">--</strong></div>
+<div class="account-item"><span>Empresa</span><strong id="accountCompany">--</strong></div>
+<div class="account-item"><span>Perfil</span><strong id="accountProfile">--</strong></div>
+<div class="account-item"><span>Status</span><strong id="accountStatus">--</strong></div>
+<div class="account-item"><span>Autenticação</span><strong id="accountAuth">Sessão protegida</strong></div>
+</div></section>
+<div class="grid-main">
     <div>
       <section class="card">
         <div class="card-head"><div><h2>Suas propriedades</h2><p>Visão rápida das propriedades vinculadas à sua empresa</p></div><a class="text-link" href="propriedades.html">Ver propriedades →</a></div>
@@ -254,11 +279,18 @@ async function load(){
     document.getElementById("avatar").textContent=name.trim().charAt(0).toLocaleUpperCase("pt-BR");
     document.getElementById("greeting").textContent="Olá, "+name.trim().split(/\s+/)[0];
     document.getElementById("sumUser").textContent=name;
+    document.getElementById("accountName").textContent=user.name||"Não informado";
+    document.getElementById("accountEmail").textContent=user.email||"Não informado";
     document.getElementById("today").textContent=new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
+    let profile=null;
+    try{const boot=await api("/api/profile/bootstrap",{method:"POST"});if(boot.ok){const data=await boot.json();profile=data.profile||null}}catch(e){console.warn("Não foi possível consultar o perfil:",e)}
+    document.getElementById("accountProfile").textContent=profile?.full_name||profile?.role||"Não informado";
+    document.getElementById("accountStatus").textContent=profile?.status||"Ativo";
     let company=null;
     try{const r=await api("/api/companies");if(r.ok){const d=await r.json();company=d.companies?.[0]||null}}catch(e){}
     document.getElementById("companyName").textContent=company?.name||"Ambiente de gestão";
     document.getElementById("sumCompany").textContent=company?.name||"Não identificada";
+    document.getElementById("accountCompany").textContent=company?.name||"Nenhuma empresa vinculada";
     if(!company?.id){
       ["kpiProperties","kpiFields","kpiCampaigns","kpiPoints","sumProperties","sumFields","sumCampaigns","sumPoints"].forEach(id=>document.getElementById(id).textContent="0");
       document.getElementById("kpiArea").textContent="--";
@@ -275,6 +307,7 @@ async function load(){
     const totalPoints=pointsByCampaign.reduce((n,a)=>n+a.length,0);
     const areas=properties.map(areaValue).filter(v=>v!==null);
     const totalArea=areas.reduce((a,b)=>a+b,0);
+    document.getElementById("firstAccess").hidden=properties.length!==0;
     document.getElementById("kpiProperties").textContent=number(properties.length);
     document.getElementById("kpiArea").textContent=areas.length?number(totalArea)+" ha":"Não informado";
     document.getElementById("kpiFields").textContent=number(totalFields);
