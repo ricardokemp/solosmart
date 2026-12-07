@@ -28,6 +28,15 @@ body.compacto .cartao{padding:21px 25px}body.compacto .opcao{padding:14px 0}body
 .rodape-nota{color:#789685;font-size:12px;line-height:1.6;margin:4px 2px 0}
 @keyframes subir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes pulsar{0%,100%{box-shadow:0 0 7px 1px rgba(163,230,53,.35);opacity:1}50%{box-shadow:0 0 13px 4px rgba(163,230,53,.55);opacity:.82}}
 @media(max-width:1050px){.conteudo{padding-left:30px;padding-right:30px}}@media(max-width:900px){.menu-toggle{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:rgba(34,197,94,.1);color:#b9f2c9;font-size:21px;cursor:pointer}.sidebar{transform:translateX(-100%);transition:transform .25s ease}.sidebar.aberto{transform:translateX(0)}.overlay.visivel{display:block;position:fixed;inset:var(--header) 0 0;z-index:35;background:rgba(0,0,0,.55)}.conteudo{margin-left:0;padding-right:24px;padding-left:24px}}@media(max-width:600px){:root{--header:76px}.topbar{padding:0 14px}.marca{font-size:19px;gap:9px}.marca-simbolo{width:39px;height:39px;border-radius:12px;font-size:21px}.topbar-acoes{gap:9px}.avatar{width:39px;height:39px}.nome-topo{display:none}.botao-sair{padding:10px 12px}.conteudo{padding:calc(var(--header) + 28px) 15px 35px}.pagina-titulo p{font-size:15px}.cartao{padding:20px 17px;border-radius:18px}.cartao-cabecalho{align-items:flex-start;flex-direction:column}.cartao h2{font-size:19px}.opcao{align-items:flex-start}.info-grid{grid-template-columns:1fr}.select-wrap{width:100%}.form-acoes{flex-direction:column-reverse}.btn{width:100%}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+ 
+ /* Padrão estrutural do menu lateral alinhado ao Meu Perfil */
+ .sidebar{padding:24px 14px 28px}
+ .sidebar-secao{margin:10px 4px 12px;padding:0;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+ .sidebar nav{display:flex;flex-direction:column;gap:7px;margin-bottom:24px}
+ .sidebar a{min-height:48px;margin:0;padding:0 14px;gap:13px;border-radius:13px;font-size:13px;font-weight:600}
+ .sidebar a.ativo{font-weight:800}
+ .sidebar .icone{width:22px;height:22px;font-size:16px;flex:0 0 22px}
+ 
 </style>
 </head>
 <body>
