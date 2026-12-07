@@ -4,7 +4,7 @@
 //  Uso: <script src="auth.js"></script> antes de outros scripts
 // ============================================================
 
-const SoloSmart = (function () {
+window.SoloSmart = (function () {
   const CHAVE_USUARIO = "solosmart_usuario";
   // ----------------------------------------------------------
   // Configuração da API
