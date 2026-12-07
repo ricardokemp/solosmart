@@ -899,8 +899,16 @@
 @media(max-width:1100px){.relatorio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.relatorio-grid,.filtros-grid,.relatorio-resumo{grid-template-columns:1fr}.relatorio-card{min-height:180px}.filtros-acoes{flex-direction:column}.filtros-acoes button{width:100%}.relatorio-acoes{align-items:flex-start;flex-direction:column}}
 @media print{.topbar,.sidebar,.overlay,.pagina-titulo,.relatorio-aviso,.relatorio-grid,.filtros-card,.relatorio-acoes .btn{display:none!important}.conteudo{margin:0!important;padding:0!important}.cartao{break-inside:avoid;background:#fff!important;color:#111!important;box-shadow:none!important;border:1px solid #ccc!important}.relatorio-tabela th,.relatorio-tabela td{color:#111!important;background:#fff!important;border-color:#ccc!important}}
-
-  </style>
+ 
+ /* Padrão estrutural do menu lateral alinhado ao Meu Perfil */
+ .sidebar{padding:24px 14px 28px}
+ .sidebar-secao{margin:10px 4px 12px;padding:0;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+ .sidebar nav{display:flex;flex-direction:column;gap:7px;margin-bottom:24px}
+ .sidebar a{min-height:48px;margin:0;padding:0 14px;gap:13px;border-radius:13px;font-size:13px;font-weight:600}
+ .sidebar a.ativo{font-weight:800}
+ .sidebar .icone{width:22px;height:22px;font-size:16px;flex:0 0 22px}
+ 
+</style>
 
 <body>
 <header class="topbar"><div class="topbar-marca"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><a href="dashboard.html" class="marca"><span class="marca-simbolo">🌱</span><span>SoloSmart</span></a></div><div class="topbar-acoes"><div class="usuario-topo"><div class="avatar" id="avatarTopo">?</div><span class="nome-topo" id="nomeTopo">Carregando...</span></div><button id="botaoSair" class="botao-sair" type="button">Sair</button></div></header>
