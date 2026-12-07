@@ -1180,6 +1180,72 @@
         @media(max-width:850px){.problem-grid,.benefits-layout{grid-template-columns:1fr;gap:42px}.modules-grid{grid-template-columns:repeat(2,1fr)}.journey-steps{grid-template-columns:repeat(2,1fr)}}
         @media(max-width:650px){.hero{padding:78px 0 88px}.hero h1{letter-spacing:-2.4px}.section{padding:78px 0}.modules-grid,.journey-steps{grid-template-columns:1fr}.problem-copy h2,.benefits-intro h2{letter-spacing:-1.3px}.module-tile{min-height:220px}.problem-point{padding:17px}}
 
+    
+        /* PRÉVIAS DA PLATAFORMA, RECONSTRUÍDAS A PARTIR DOS HTMLs */
+        .product-showcase{width:100%;min-width:0;padding:0 0 24px}
+        .showcase-window{overflow:hidden;border:1px solid #dce8dd;border-radius:17px;background:#fff;box-shadow:0 28px 75px rgba(16,47,37,.17);transform:perspective(1400px) rotateY(-3deg);transition:transform .45s}
+        .showcase-window:hover{transform:perspective(1400px) rotateY(0)}
+        .showcase-browser{height:34px;display:flex;align-items:center;gap:5px;padding:0 12px;background:#f5f8f5;border-bottom:1px solid #e8eee8}
+        .showcase-browser>span{width:7px;height:7px;border-radius:50%;background:#c6d4c8}
+        .showcase-browser small{margin-left:8px;color:#839188;font-size:8px}
+        .showcase-browser b{margin-left:auto;color:#92a097;font-size:7px;letter-spacing:.8px}
+        .showcase-tabs{height:34px;display:flex;align-items:center;gap:19px;padding:0 15px;border-bottom:1px solid #edf1ed;color:#89958d;font-size:8px;font-weight:700}
+        .showcase-tabs .selected{height:100%;display:flex;align-items:center;color:#237b4c;border-bottom:2px solid #48a66b}
+        .showcase-dashboard{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:290px}
+        .showcase-sidebar{display:flex;flex-direction:column;gap:7px;padding:13px 9px;background:linear-gradient(180deg,#123c29,#092619);color:#c6d8ca;font-size:8px}
+        .showcase-brand{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:#fff;font-size:11px;font-weight:800}
+        .showcase-brand i{display:grid;place-items:center;width:21px;height:21px;border-radius:7px;background:#278451;font-style:normal}
+        .showcase-sidebar small{margin:8px 4px 1px;color:#8eaa98;font-size:6px;font-weight:800;letter-spacing:.8px}
+        .showcase-sidebar>span{padding:7px 6px;border-radius:6px;white-space:nowrap}
+        .showcase-sidebar .nav-active{background:#23854b;color:#fff}
+        .showcase-main{min-width:0;padding:15px;background:#f4f7f4}
+        .preview-heading{display:flex;justify-content:space-between;gap:8px;margin-bottom:13px}
+        .preview-heading small{display:block;color:#21834d;font-size:6px;font-weight:800;letter-spacing:.8px}
+        .preview-heading strong{display:block;margin-top:4px;color:#123c29;font:800 13px Manrope,sans-serif}
+        .preview-heading p{margin:3px 0 0;color:#718078;font-size:7px}
+        .preview-heading>span{align-self:flex-start;padding:5px 8px;border:1px solid #e5ece6;border-radius:6px;background:#fff;color:#718078;font-size:7px}
+        .preview-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+        .preview-kpis>div,.preview-panel{min-width:0;padding:9px;border:1px solid #e5ece6;border-radius:8px;background:#fff}
+        .preview-kpis small{display:block;overflow:hidden;color:#718078;font-size:7px;white-space:nowrap;text-overflow:ellipsis}
+        .preview-kpis b{display:block;margin-top:6px;color:#123c29;font:800 17px Manrope,sans-serif}
+        .preview-kpis em{display:block;color:#94a098;font-size:6px;font-style:normal}
+        .preview-lower{display:grid;grid-template-columns:1.15fr .85fr;gap:7px;margin-top:7px}
+        .preview-panel>strong{display:block;color:#123c29;font-size:8px}
+        .preview-panel>p{margin:3px 0 7px;color:#87948b;font-size:6px}
+        .property-line{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #edf1ed}
+        .property-line>i{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;background:#edf6ee;font-size:11px;font-style:normal}
+        .property-line span{min-width:0;flex:1}
+        .property-line b,.property-line small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+        .property-line b{color:#294333;font-size:6px}.property-line small{margin-top:2px;color:#87948b;font-size:5px}
+        .property-line label{padding:3px 4px;border-radius:8px;background:#edf7ef;color:#27834c;font-size:5px}
+        .summary-line{display:flex;justify-content:space-between;gap:5px;padding:7px 0;border-top:1px solid #edf1ed;color:#718078;font-size:6px}
+        .summary-line b{color:#237b4c}
+        .showcase-sidecards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:11px 0 0 24px}
+        .showcase-map,.showcase-reports{min-width:0;padding:12px;border:1px solid #e2ebe2;border-radius:12px;background:#fff;box-shadow:0 13px 35px rgba(16,47,37,.09)}
+        .sidecard-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;color:#27834c;font-size:7px;font-weight:800;letter-spacing:.5px}
+        .sidecard-head b{font-size:12px}
+        .showcase-map>strong,.showcase-reports>strong{display:block;color:#123c29;font:800 11px Manrope,sans-serif}
+        .showcase-map>p,.showcase-reports>p{margin:4px 0 8px;color:#718078;font-size:7px;line-height:1.5}
+        .map-preview{position:relative;height:78px;overflow:hidden;border-radius:7px;background-color:#e7efdf;background-image:linear-gradient(30deg,transparent 47%,#fff 48%,#fff 50%,transparent 51%),linear-gradient(115deg,transparent 47%,#fff 48%,#fff 50%,transparent 51%),linear-gradient(70deg,transparent 47%,#d4e3ce 48%,#d4e3ce 50%,transparent 51%);background-size:75px 55px,90px 65px,110px 70px}
+        .map-field{position:absolute;border:1px solid #83b58c;background:rgba(72,166,107,.18);transform:rotate(-16deg);border-radius:4px}
+        .field-a{left:10%;top:10%;width:35%;height:60%}.field-b{right:10%;bottom:8%;width:38%;height:50%;transform:rotate(12deg)}
+        .map-road{position:absolute;z-index:1;height:2px;width:140%;left:-15%;top:48%;background:#fff;transform:rotate(-24deg)}
+        .road-b{top:30%;transform:rotate(38deg)}
+        .pin{position:absolute;z-index:2;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#21834d;box-shadow:0 1px 5px #174b3566;font-size:0}
+        .pin-a{left:27%;top:29%}.pin-b{left:57%;top:57%}.pin-c{left:76%;top:25%}.pin-d{left:43%;top:72%}
+        .showcase-map>small{display:block;margin-top:6px;color:#8b988f;font-size:6px}
+        .report-options{display:grid;gap:4px}
+        .report-options>span{display:flex;align-items:center;gap:5px;padding:5px 6px;border:1px solid #edf1ed;border-radius:5px;color:#718078;font-size:7px}
+        .report-options b{flex:1;overflow:hidden;color:#355140;font-size:6px;white-space:nowrap;text-overflow:ellipsis}
+        .report-options i{color:#27834c;font-size:6px;font-style:normal}
+        .export-preview{display:flex;align-items:center;gap:5px;margin-top:7px;padding:6px;border-radius:5px;background:#edf7ef;color:#27834c;font-size:7px;font-weight:800}
+        .export-preview>span{font-size:10px}.export-preview i{margin-left:auto;font-size:6px;font-style:normal}
+        .showcase-caption{display:flex;align-items:center;gap:7px;margin:10px 0 0 24px;color:#78877d;font-size:8px}
+        .caption-dot{width:6px;height:6px;border-radius:50%;background:#48a66b}
+        @media(max-width:1050px){.showcase-dashboard{grid-template-columns:94px minmax(0,1fr)}.showcase-sidebar{font-size:7px}.showcase-sidecards{margin-left:10px}}
+        @media(max-width:700px){.showcase-window{transform:none}.showcase-dashboard{grid-template-columns:78px minmax(0,1fr);min-height:0}.showcase-sidebar{padding:10px 6px;font-size:6px}.showcase-brand{font-size:9px}.showcase-brand i{width:17px;height:17px}.showcase-main{padding:9px}.preview-heading strong{font-size:10px}.preview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-kpis>div{padding:7px}.preview-kpis b{font-size:14px}.preview-lower{grid-template-columns:1fr}.preview-panel{padding:7px}.showcase-sidecards{grid-template-columns:1fr;margin:9px 0 0}.showcase-map,.showcase-reports{padding:10px}.map-preview{height:85px}.showcase-caption{margin-left:2px;font-size:7px}}
+        @media(max-width:430px){.showcase-tabs{gap:9px;padding:0 8px;font-size:7px}.showcase-sidebar>span{padding:6px 4px}.showcase-dashboard{grid-template-columns:69px minmax(0,1fr)}.showcase-sidebar{font-size:5px}.showcase-kpis{gap:4px}}
+
     </style>
 </head>
 
@@ -1262,94 +1328,49 @@
 
             </div>
 
-            <!-- DASHBOARD ILUSTRATIVO -->
-
-            <div class="hero-visual">
-
-                <div class="dashboard">
-
-                    <div class="dashboard-top">
-                        <div>
-                            <div class="dashboard-title">Visão geral da propriedade</div>
-                            <div class="dashboard-subtitle">Painel demonstrativo SoloSmart</div>
-                        </div>
-                        <span class="demo-label">DEMONSTRAÇÃO</span>
-                    </div>
-
-                    <div class="dashboard-stats">
-
-                        <div class="dashboard-stat">
-                            <div class="stat-top">
-                                <span class="stat-icon">🌾</span>
+            <!-- PRÉVIAS DA PLATAFORMA BASEADAS NAS TELAS REAIS -->
+            <div class="hero-visual product-showcase">
+                <div class="showcase-window">
+                    <div class="showcase-browser"><span></span><span></span><span></span><small>app.solosmart.com.br</small><b>PLATAFORMA SOLOSMART</b></div>
+                    <div class="showcase-tabs"><span class="selected">Dashboard</span><span>Mapa de amostras</span><span>Relatórios</span></div>
+                    <div class="showcase-dashboard">
+                        <aside class="showcase-sidebar">
+                            <div class="showcase-brand"><i>✳</i> SoloSmart</div>
+                            <small>PRINCIPAL</small><span class="nav-active">▦ &nbsp; Dashboard</span>
+                            <small>GESTÃO</small><span>🌾 &nbsp; Propriedades</span><span>▦ &nbsp; Talhões</span><span>▤ &nbsp; Campanhas</span><span>⚗ &nbsp; Amostras</span><span>⌖ &nbsp; Mapas</span><span>▥ &nbsp; Relatórios</span>
+                        </aside>
+                        <div class="showcase-main">
+                            <div class="preview-heading"><div><small>CENTRAL DE INTELIGÊNCIA RURAL</small><strong>Bem-vindo ao SoloSmart</strong><p>Acompanhe propriedades, áreas, campanhas e amostragens.</p></div><span>Hoje</span></div>
+                            <div class="preview-kpis">
+                                <div><small>🌾 Propriedades</small><b>--</b><em>Áreas cadastradas</em></div>
+                                <div><small>🔲 Talhões</small><b>--</b><em>Divisões de manejo</em></div>
+                                <div><small>📋 Campanhas</small><b>--</b><em>Coletas organizadas</em></div>
+                                <div><small>🧪 Pontos de coleta</small><b>--</b><em>Registros disponíveis</em></div>
                             </div>
-                            <div class="stat-label">Propriedades</div>
-                            <div class="stat-value">--</div>
-                            <div class="stat-caption">Áreas cadastradas</div>
-                        </div>
-
-                        <div class="dashboard-stat">
-                            <div class="stat-top">
-                                <span class="stat-icon">🧪</span>
-                            </div>
-                            <div class="stat-label">Amostras</div>
-                            <div class="stat-value">--</div>
-                            <div class="stat-caption">Pontos registrados</div>
-                        </div>
-
-                        
-
-                        <div class="dashboard-stat">
-                            <div class="stat-top">
-                                <span class="stat-icon">📍</span>
-                            </div>
-                            <div class="stat-label">Campanhas</div>
-                            <div class="stat-value">--</div>
-                            <div class="stat-caption">Coletas organizadas</div>
-                        </div>
-
-                    </div>
-
-                    <div class="dashboard-lower">
-
-                        <div class="chart-card">
-                            <div class="mini-heading">Análise de dados</div>
-                            <div class="mini-caption">Visualização ilustrativa</div>
-
-                            <div class="chart" aria-label="Gráfico ilustrativo">
-                                <div class="chart-bar" style="height:42%"></div>
-                                <div class="chart-bar" style="height:66%"></div>
-                                <div class="chart-bar" style="height:51%"></div>
-                                <div class="chart-bar" style="height:85%"></div>
-                                <div class="chart-bar" style="height:63%"></div>
-                                <div class="chart-bar" style="height:95%"></div>
+                            <div class="preview-lower">
+                                <div class="preview-panel"><strong>Suas propriedades</strong><p>Visão rápida das propriedades vinculadas à empresa</p><div class="property-line"><i>🌾</i><span><b>Propriedades cadastradas</b><small>Informações da operação</small></span><label>Cadastrada</label></div><div class="property-line"><i>🌱</i><span><b>Talhões e áreas</b><small>Organização territorial</small></span><label>Vinculados</label></div></div>
+                                <div class="preview-panel"><strong>Resumo da operação</strong><p>Indicadores consolidados</p><div class="summary-line"><span>Propriedades cadastradas</span><b>--</b></div><div class="summary-line"><span>Talhões cadastrados</span><b>--</b></div><div class="summary-line"><span>Campanhas cadastradas</span><b>--</b></div><div class="summary-line"><span>Pontos de coleta</span><b>--</b></div></div>
                             </div>
                         </div>
-
-                        <div class="map-card">
-                            <div class="mini-heading">Mapa geográfico</div>
-                            <div class="mini-caption">Pontos de amostragem ilustrativos</div>
-
-                            <div class="map-mini">
-                                <div class="map-area one"></div>
-                                <div class="map-area two"></div>
-                                <div class="map-point one"></div>
-                                <div class="map-point two"></div>
-                                <div class="map-point three"></div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="floating-tag">
-                    <div class="floating-tag-icon">🌱</div>
-                    <div>
-                        <strong>Inteligência agrícola</strong>
-                        <small>Informações organizadas para o campo</small>
                     </div>
                 </div>
-
+                <div class="showcase-sidecards">
+                    <article class="showcase-map">
+                        <div class="sidecard-head"><span>⌖ &nbsp; MAPA DE AMOSTRAS</span><b>↗</b></div>
+                        <strong>Distribuição geográfica</strong>
+                        <p>Visualize os pontos de coleta da sua empresa.</p>
+                        <div class="map-preview"><div class="map-road road-a"></div><div class="map-road road-b"></div><div class="map-field field-a"></div><div class="map-field field-b"></div><i class="pin pin-a">●</i><i class="pin pin-b">●</i><i class="pin pin-c">●</i><i class="pin pin-d">●</i></div>
+                        <small>Mapa interativo com localização das amostras</small>
+                    </article>
+                    <article class="showcase-reports">
+                        <div class="sidecard-head"><span>▥ &nbsp; RELATÓRIOS</span><b>↗</b></div>
+                        <strong>Informação pronta para consulta</strong>
+                        <p>Filtre os registros por categoria, propriedade e período.</p>
+                        <div class="report-options"><span>🧪 <b>Amostras e análises de solo</b><i>Consultar</i></span><span>🌾 <b>Propriedades rurais</b><i>Consultar</i></span><span>🗺️ <b>Talhões</b><i>Consultar</i></span><span>📋 <b>Campanhas</b><i>Consultar</i></span></div>
+                        <div class="export-preview"><span>⇩</span> Exportar CSV <i>Imprimir / PDF</i></div>
+                    </article>
+                </div>
+                <div class="showcase-caption"><span class="caption-dot"></span> Prévia visual construída a partir das telas e recursos do SoloSmart</div>
             </div>
 
         </div>
