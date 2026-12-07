@@ -742,6 +742,57 @@
         animation-iteration-count: 1 !important;
       }
     }
+  
+    :root{--green:#22c55e;--green-dark:#123c29;--green-deep:#e5f3e9;--green-light:rgba(34,197,94,.13);--lime:#a3e635;--background:#071b13;--surface:rgba(15,43,29,.82);--text:#e5f3e9;--muted:#a0b8a8;--border:rgba(116,190,139,.16);--shadow:0 14px 38px rgba(0,0,0,.18)}
+    html{scroll-behavior:smooth}
+    body{background:radial-gradient(ellipse at 12% 5%,rgba(34,197,94,.13),transparent 34%),radial-gradient(ellipse at 90% 85%,rgba(163,230,53,.055),transparent 32%),#071b13;color:var(--text)}
+    .app-header{background:rgba(5,27,18,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(16px)}
+    .brand-mark{background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 0 24px rgba(34,197,94,.2)}
+    .brand-name{color:#e5f3e9}.brand-name span{color:#45d483}
+    .header-caption,.user-label,.user-name{color:var(--muted)}
+    .user-avatar{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 0 18px rgba(34,197,94,.22)}
+    .logout-button,.menu-toggle{background:rgba(255,255,255,.04);border-color:var(--border-strong);color:#ff8585}
+    .logout-button:hover{background:rgba(220,38,38,.1);border-color:rgba(255,133,133,.35)}
+    .sidebar{background:rgba(6,29,19,.97);border-right:1px solid var(--border);scrollbar-color:rgba(160,184,168,.5) transparent}
+    .nav-label{color:#718b7a}
+    .nav-link{color:#a0b8a8;border:1px solid transparent;min-height:46px;border-radius:12px;font-size:14px;font-weight:600}
+    .nav-link:hover{color:#dff7e7;background:rgba(34,197,94,.08)}
+    .nav-link.active{color:#b8f4cb;background:linear-gradient(100deg,rgba(34,197,94,.18),rgba(34,197,94,.06));border-color:rgba(69,212,131,.25);box-shadow:inset 3px 0 #45d483}
+    .nav-icon{color:#a3e635}
+    .sidebar-footer{border-color:var(--border)}.sidebar-footer p{color:#718b7a}
+    .main-content{background:transparent}
+    .breadcrumb{color:#81998a}.breadcrumb a:hover,.breadcrumb span:last-child{color:#a3e635}
+    .page-heading h1,.profile-summary h2,.card-heading h2{color:#e5f3e9}
+    .page-heading p,.profile-summary .profile-email,.card-heading p,.summary-detail span:first-child,.field-hint{color:#a0b8a8}
+    .profile-summary,.profile-form-card,.security-card{background:linear-gradient(145deg,rgba(15,43,29,.94),rgba(9,34,23,.94));border-color:var(--border);box-shadow:var(--shadow)}
+    .profile-summary,.profile-form-card,.security-card{transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+    .profile-summary:hover,.profile-form-card:hover,.security-card:hover{border-color:rgba(69,212,131,.3);box-shadow:0 18px 42px rgba(0,0,0,.24)}
+    .profile-avatar{border:1px solid rgba(69,212,131,.32);background:linear-gradient(135deg,rgba(34,197,94,.24),rgba(163,230,53,.12));color:#a3e635;box-shadow:0 0 30px rgba(34,197,94,.12)}
+    .account-badge{background:rgba(34,197,94,.12);color:#9cebb5;border:1px solid rgba(69,212,131,.2)}
+    .account-badge:before{background:#22c55e;box-shadow:0 0 10px #22c55e}
+    .summary-divider{background:var(--border)}
+    .summary-detail span:last-child{color:#d8e9de}
+    .form-group label{color:#b8cfc0}
+    .form-control{background:rgba(4,25,16,.72);border-color:var(--border-strong);color:#e5f3e9}
+    .form-control::placeholder{color:#718b7a}
+    .form-control:focus{border-color:#45d483;box-shadow:0 0 0 3px rgba(34,197,94,.12)}
+    .form-control:disabled{background:rgba(255,255,255,.035);color:#81998a;border-color:var(--border)}
+    .form-actions{border-color:var(--border)}
+    .button-primary{background:linear-gradient(110deg,#a3e635,#22c55e);color:#082116;box-shadow:0 8px 22px rgba(34,197,94,.16)}
+    .button-primary:hover{transform:translateY(-2px);background:linear-gradient(110deg,#b5ef52,#35d477)}
+    .button-secondary{background:rgba(255,255,255,.04);border-color:var(--border-strong);color:#b5cabe}
+    .button-secondary:hover{background:rgba(255,255,255,.08);color:#fff}
+    .security-icon{background:rgba(34,197,94,.13);color:#a3e635;border:1px solid rgba(69,212,131,.2)}
+    .security-content h3{color:#e5f3e9}.security-content p{color:#a0b8a8}
+    .message.success{background:rgba(34,197,94,.1);border-color:rgba(69,212,131,.25);color:#a9edbd}
+    .message.error{background:rgba(220,38,38,.1);border-color:rgba(255,133,133,.25);color:#ffaaaa}
+    .mobile-overlay.visible{background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+    .profile-summary,.profile-form-card,.security-card{animation:profileRise .55s ease both}
+    .profile-form-card{animation-delay:.08s}.security-card{animation-delay:.16s}
+    @keyframes profileRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:900px){.sidebar{background:#061d13;box-shadow:16px 0 44px rgba(0,0,0,.35)}}
+    @media(prefers-reduced-motion:reduce){.profile-summary,.profile-form-card,.security-card{animation:none}}
+
   </style>
 </head>
 
@@ -971,294 +1022,96 @@
             </div>
           </section>
 
+          <section class="security-card">
+            <div class="card-heading">
+              <div><h2>Alterar senha</h2><p>Atualize sua senha de acesso com segurança.</p></div>
+              <span class="security-icon" aria-hidden="true">⌑</span>
+            </div>
+            <form id="passwordForm">
+              <div class="form-grid">
+                <div class="form-group full"><label for="currentPassword">Senha atual</label><input class="form-control" id="currentPassword" type="password" autocomplete="current-password" required></div>
+                <div class="form-group"><label for="newPassword">Nova senha</label><input class="form-control" id="newPassword" type="password" minlength="8" autocomplete="new-password" required><span class="field-hint">Mínimo de 8 caracteres.</span></div>
+                <div class="form-group"><label for="confirmPassword">Confirmar nova senha</label><input class="form-control" id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+              </div>
+              <div class="message" id="passwordMessage" role="status" aria-live="polite"></div>
+              <div class="form-actions"><button class="button button-primary" id="changePasswordButton" type="submit">Alterar senha</button></div>
+            </form>
+          </section>
+
         </div>
       </div>
     </div>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
   <script src="auth.js"></script>
-
   <script>
-    document.addEventListener("DOMContentLoaded", async () => {
-      const menuToggle = document.getElementById("menuToggle");
-      const sidebar = document.getElementById("sidebar");
-      const overlay = document.getElementById("mobileOverlay");
-      const logoutButton = document.getElementById("logoutButton");
-
-      const profileForm = document.getElementById("profileForm");
-      const displayNameInput = document.getElementById("displayName");
-      const emailInput = document.getElementById("email");
-      const saveButton = document.getElementById("saveButton");
-      const cancelButton = document.getElementById("cancelButton");
-      const formMessage = document.getElementById("formMessage");
-
-      let currentUser = null;
-      let originalDisplayName = "";
-
-      function abrirMenu() {
-        sidebar.classList.add("open");
-        overlay.classList.add("visible");
-        menuToggle.setAttribute("aria-expanded", "true");
-        menuToggle.setAttribute("aria-label", "Fechar menu");
-      }
-
-      function fecharMenu() {
-        sidebar.classList.remove("open");
-        overlay.classList.remove("visible");
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Abrir menu");
-      }
-
-      menuToggle.addEventListener("click", () => {
-        sidebar.classList.contains("open") ? fecharMenu() : abrirMenu();
-      });
-
-      overlay.addEventListener("click", fecharMenu);
-
-      document.querySelectorAll(".sidebar .nav-link").forEach(link => {
-        link.addEventListener("click", fecharMenu);
-      });
-
-      document.addEventListener("keydown", event => {
-        if (event.key === "Escape") fecharMenu();
-      });
-
-      window.addEventListener("resize", () => {
-        if (window.innerWidth > 900) fecharMenu();
-      });
-
-      function obterIniciais(nome) {
-        if (!nome) return "U";
-
-        const partes = nome.trim().split(/\s+/);
-
-        return partes
-          .slice(0, 2)
-          .map(parte => parte.charAt(0))
-          .join("")
-          .toUpperCase();
-      }
-
-      function formatarData(data) {
-        if (!data) return "Não disponível";
-
-        const dataValida = new Date(data);
-
-        if (Number.isNaN(dataValida.getTime())) {
-          return "Não disponível";
-        }
-
-        return dataValida.toLocaleDateString("pt-BR");
-      }
-
-      function obterProvedor(user) {
-        if (!user || !user.providerData || !user.providerData.length) {
-          return "Não identificado";
-        }
-
-        const provedor = user.providerData[0].providerId;
-
-        const nomes = {
-          "password": "E-mail e senha",
-          "google.com": "Google",
-          "facebook.com": "Facebook",
-          "phone": "Telefone",
-          "apple.com": "Apple"
-        };
-
-        return nomes[provedor] || provedor;
-      }
-
-      function exibirMensagem(texto, tipo) {
-        formMessage.textContent = texto;
-        formMessage.className = "message visible " + tipo;
-      }
-
-      function limparMensagem() {
-        formMessage.textContent = "";
-        formMessage.className = "message";
-      }
-
-      function atualizarInterface(user) {
-        if (!user) return;
-
-        currentUser = user;
-
-        const nome = user.displayName || "";
-        const nomeExibicao = nome || "Usuário";
-        const iniciais = obterIniciais(nomeExibicao);
-
-        originalDisplayName = nome;
-
-        document.getElementById("userName").textContent =
-          nomeExibicao;
-
-        document.getElementById("userAvatar").textContent =
-          iniciais;
-
-        document.getElementById("profileAvatar").textContent =
-          iniciais;
-
-        document.getElementById("profileDisplayName").textContent =
-          nomeExibicao;
-
-        document.getElementById("profileEmail").textContent =
-          user.email || "E-mail não disponível";
-
-        document.getElementById("profileProvider").textContent =
-          obterProvedor(user);
-
-        document.getElementById("profileCreatedAt").textContent =
-          formatarData(
-            user.metadata && user.metadata.creationTime
-              ? user.metadata.creationTime
-              : null
-          );
-
-        displayNameInput.value = nome;
-        emailInput.value = user.email || "";
-      }
-
-      try {
-        if (
-          window.SoloSmart &&
-          typeof SoloSmart.protegerPagina === "function"
-        ) {
-          await SoloSmart.protegerPagina({
-            paginaLogin: "login.html"
-          });
-        }
-
-        if (!window.firebase || !firebase.auth) {
-          throw new Error("O serviço de autenticação não está disponível.");
-        }
-
-        const auth = firebase.auth();
-
-        if (auth.currentUser) {
-          atualizarInterface(auth.currentUser);
-        }
-
-        auth.onAuthStateChanged(user => {
-          if (user) {
-            atualizarInterface(user);
-          } else {
-            window.location.href = "login.html";
-          }
-        });
-
-      } catch (error) {
-        displayNameInput.disabled = true;
-        saveButton.disabled = true;
-
-        exibirMensagem(
-          error.message || "Não foi possível carregar os dados da conta.",
-          "error"
-        );
-      }
-
-      cancelButton.addEventListener("click", () => {
-        displayNameInput.value = originalDisplayName;
-        limparMensagem();
-      });
-
-      profileForm.addEventListener("submit", async event => {
-        event.preventDefault();
-        limparMensagem();
-
-        if (!currentUser) {
-          exibirMensagem(
-            "Não foi possível identificar o usuário autenticado.",
-            "error"
-          );
-          return;
-        }
-
-        const novoNome = displayNameInput.value.trim();
-
-        if (!novoNome) {
-          exibirMensagem(
-            "Informe seu nome antes de salvar.",
-            "error"
-          );
-          displayNameInput.focus();
-          return;
-        }
-
-        if (novoNome.length > 100) {
-          exibirMensagem(
-            "O nome deve ter no máximo 100 caracteres.",
-            "error"
-          );
-          return;
-        }
-
-        if (novoNome === originalDisplayName) {
-          exibirMensagem(
-            "Nenhuma alteração foi realizada.",
-            "success"
-          );
-          return;
-        }
-
-        saveButton.disabled = true;
-        saveButton.textContent = "Salvando...";
-
-        try {
-          await currentUser.updateProfile({
-            displayName: novoNome
-          });
-
-          originalDisplayName = novoNome;
-
-          atualizarInterface(currentUser);
-
-          exibirMensagem(
-            "Nome atualizado com sucesso.",
-            "success"
-          );
-
-        } catch (error) {
-          let mensagem =
-            "Não foi possível atualizar seu nome. Tente novamente.";
-
-          if (error.code === "auth/network-request-failed") {
-            mensagem = "Falha de conexão. Verifique sua internet e tente novamente.";
-          } else if (error.code === "auth/requires-recent-login") {
-            mensagem = "Por segurança, faça login novamente antes de alterar seus dados.";
-          }
-
-          exibirMensagem(mensagem, "error");
-
-        } finally {
-          saveButton.disabled = false;
-          saveButton.textContent = "Salvar alterações";
-        }
-      });
-
-      logoutButton.addEventListener("click", async () => {
-        try {
-          if (
-            window.SoloSmart &&
-            typeof SoloSmart.sair === "function"
-          ) {
-            await SoloSmart.sair();
-            return;
-          }
-
-          if (window.firebase && firebase.auth) {
-            await firebase.auth().signOut();
-          }
-
-          window.location.href = "login.html";
-
-        } catch (_) {
-          window.location.href = "login.html";
-        }
-      });
+  document.addEventListener("DOMContentLoaded", async () => {
+    const $=id=>document.getElementById(id);
+    const menu=$("menuToggle"),sidebar=$("sidebar"),overlay=$("mobileOverlay");
+    const form=$("profileForm"),nameInput=$("displayName"),emailInput=$("email");
+    const save=$("saveButton"),cancel=$("cancelButton"),msg=$("formMessage");
+    let user=null,originalName="";
+    const initials=name=>String(name||"U").trim().split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"U";
+    const formatDate=value=>{if(!value)return "Não disponível";const d=new Date(value);return Number.isNaN(d.getTime())?"Não disponível":d.toLocaleDateString("pt-BR");};
+    const show=(text,type="success")=>{msg.textContent=text;msg.className="message visible "+type;};
+    const clear=()=>{msg.textContent="";msg.className="message";};
+    const closeMenu=()=>{sidebar.classList.remove("open");overlay.classList.remove("visible");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Abrir menu");};
+    menu.addEventListener("click",()=>{const open=sidebar.classList.toggle("open");overlay.classList.toggle("visible",open);menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Fechar menu":"Abrir menu");});
+    overlay.addEventListener("click",closeMenu);document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+    window.addEventListener("resize",()=>{if(innerWidth>900)closeMenu();});
+    sidebar.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
+    function paint(u){
+      user=u;const name=u.name||"",shown=name||"Usuário",letters=initials(shown);
+      originalName=name;
+      $("userName").textContent=shown;$("userAvatar").textContent=letters;
+      $("profileAvatar").textContent=letters;$("profileDisplayName").textContent=shown;
+      $("profileEmail").textContent=u.email||"E-mail não disponível";
+      $("profileProvider").textContent="SoloSmart / Better Auth";
+      $("profileCreatedAt").textContent=formatDate(u.createdAt);
+      nameInput.value=name;emailInput.value=u.email||"";
+    }
+    try{
+      if(!window.SoloSmart)throw new Error("Módulo de autenticação não carregado. Atualize a página.");
+      const session=await SoloSmart.getSession();
+      if(!session?.user){location.href="login.html";return;}
+      paint(session.user);
+    }catch(e){
+      nameInput.disabled=true;save.disabled=true;
+      show(e.message||"Não foi possível carregar seu perfil.","error");
+    }
+    cancel.addEventListener("click",()=>{nameInput.value=originalName;clear();});
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();clear();
+      if(!user)return show("Não foi possível identificar a sessão autenticada.","error");
+      const name=nameInput.value.trim();
+      if(!name)return show("Informe seu nome completo.","error");
+      if(name.length>100)return show("O nome deve ter no máximo 100 caracteres.","error");
+      if(name===originalName)return show("Nenhuma alteração foi realizada.");
+      save.disabled=true;save.textContent="Salvando...";
+      try{
+        const response=await SoloSmart.api("/api/auth/update-user",{method:"POST",body:JSON.stringify({name})});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.message||data.error||"Não foi possível atualizar o nome.");
+        const updated=data.user||data;
+        user={...user,...updated,name:updated.name||name};
+        paint(user);show("Seu nome foi atualizado com sucesso.");
+      }catch(err){show(err.message||"Falha ao salvar. Verifique sua conexão e tente novamente.","error");}
+      finally{save.disabled=false;save.textContent="Salvar alterações";}
     });
+    $("logoutButton").addEventListener("click",()=>SoloSmart?.sair?SoloSmart.sair():(location.href="login.html"));
+    const pwdForm=$("passwordForm");
+    if(pwdForm)pwdForm.addEventListener("submit",async e=>{
+      e.preventDefault();const current=$("currentPassword").value,newPassword=$("newPassword").value,confirm=$("confirmPassword").value;
+      const status=$("passwordMessage");status.className="message";status.textContent="";
+      if(newPassword.length<8){status.textContent="A nova senha deve ter pelo menos 8 caracteres.";status.className="message visible error";return;}
+      if(newPassword!==confirm){status.textContent="A confirmação da senha não confere.";status.className="message visible error";return;}
+      const btn=$("changePasswordButton");btn.disabled=true;btn.textContent="Atualizando...";
+      try{const r=await SoloSmart.api("/api/auth/change-password",{method:"POST",body:JSON.stringify({currentPassword,newPassword,revokeOtherSessions:true})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||"Não foi possível alterar a senha.");pwdForm.reset();status.textContent="Senha alterada com sucesso.";status.className="message visible success";}
+      catch(err){status.textContent=err.message;status.className="message visible error";}
+      finally{btn.disabled=false;btn.textContent="Alterar senha";}
+    });
+  });
   </script>
 
 </body>
