@@ -1282,7 +1282,7 @@
     selectCampanha.addEventListener("change", atualizarEstadoFormulario);
     selectTalhao.addEventListener("change", atualizarEstadoFormulario);
 
-    // CARREGAR AMOSTRAS
+    // CARREGAR PONTOS DE COLETA DAS CAMPANHAS
     async function carregarAmostras() {
       loadingTabela.style.display = "flex";
       containerTabela.style.display = "none";
@@ -1292,13 +1292,23 @@
       corpoTabela.replaceChildren();
 
       try {
-        // A rota global de listar amostras ainda não existe no Worker.
-        // Vamos simular a listagem vazia ou buscar de campanhas específicas.
-        // Para evitar erro, apenas limpamos a tabela por enquanto.
-        renderizarTabela([]);
+        const respostas = await Promise.all(listaCampanhas.map(async campanha => {
+          const response = await api(`/api/companies/${empresaAtualId}/campaigns/${campanha.id}/points`);
+          if (!response.ok) throw new Error(`Erro ao buscar pontos da campanha "${campanha.name}".`);
+          const data = await response.json();
+          return (data.points || []).map(ponto => ({
+            ...ponto,
+            campaign_id: campanha.id,
+            campaign_name: campanha.name
+          }));
+        }));
+        const pontos = respostas.flat();
+        renderizarTabela(pontos);
       } catch (erro) {
-        elementoErroTabela.textContent = erro.message || "Não foi possível carregar as amostras.";
+        elementoErroTabela.textContent = erro.message || "Não foi possível carregar os pontos de coleta.";
         elementoErroTabela.style.display = "block";
+        contadorAmostras.textContent = "Indisponível";
+        contadorAmostras.style.display = "inline-flex";
       } finally {
         loadingTabela.style.display = "none";
       }
