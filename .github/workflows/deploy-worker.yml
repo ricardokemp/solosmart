@@ -26,6 +26,12 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Prepare frontend assets
+        run: |
+          mkdir -p public/pages
+          cp ../index.html ../favicon.ico public/
+          cp ../pages/* public/pages/
+
       - name: Typecheck
         run: npm run typecheck
 
