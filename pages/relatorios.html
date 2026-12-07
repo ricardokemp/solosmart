@@ -905,7 +905,7 @@
 <body>
 <header class="topbar"><div class="topbar-marca"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><a href="painel.html" class="marca"><span class="marca-simbolo">🌱</span><span>SoloSmart</span></a></div><div class="topbar-acoes"><div class="usuario-topo"><div class="avatar" id="avatarTopo">?</div><span class="nome-topo" id="nomeTopo">Carregando...</span></div><button id="botaoSair" class="botao-sair" type="button">Sair</button></div></header>
 <aside class="sidebar" id="sidebar" aria-label="Navegação principal"><div class="sidebar-secao">Principal</div><nav>
-<a href="painel.html"><span class="icone">📊</span> Visão geral</a><a href="propriedades.html"><span class="icone">🌾</span> Propriedades</a><a href="talhoes.html"><span class="icone">🔲</span> Talhões</a><a href="amostras.html"><span class="icone">🧪</span> Amostras</a><a href="mapas.html"><span class="icone">🗺️</span> Mapas</a></nav><div class="sidebar-secao">Gestão</div><nav><a href="campanhas.html"><span class="icone">📋</span> Campanhas</a><a href="fotografias.html"><span class="icone">📷</span> Fotografias</a><a href="relatorios.html" class="ativo" aria-current="page"><span class="icone">📈</span> Relatórios</a></nav><div class="sidebar-secao">Conta</div><nav><a href="meu-perfil.html"><span class="icone">👤</span> Meu perfil</a><a href="empresa.html"><span class="icone">🏢</span> Empresa</a><a href="configuracoes.html"><span class="icone">⚙️</span> Configurações</a></nav></aside>
+<a href="painel.html"><span class="icone">📊</span> Visão geral</a><a href="propriedades.html"><span class="icone">🌾</span> Propriedades</a><a href="talhoes.html"><span class="icone">🔲</span> Talhões</a><a href="amostras.html"><span class="icone">🧪</span> Amostras</a><a href="mapas.html"><span class="icone">🗺️</span> Mapas</a></nav><div class="sidebar-secao">Gestão</div><nav><a href="campanhas.html"><span class="icone">📋</span> Campanhas</a><a href="relatorios.html" class="ativo" aria-current="page"><span class="icone">📈</span> Relatórios</a></nav><div class="sidebar-secao">Conta</div><nav><a href="meu-perfil.html"><span class="icone">👤</span> Meu perfil</a><a href="empresa.html"><span class="icone">🏢</span> Empresa</a><a href="configuracoes.html"><span class="icone">⚙️</span> Configurações</a></nav></aside>
 <div class="overlay" id="overlay"></div>
 <main class="conteudo"><div class="conteudo-inner">
 <div class="breadcrumb"><span>SoloSmart</span><span>›</span><span>Gestão</span><span>›</span><span>Relatórios</span></div>
@@ -918,12 +918,12 @@
 <button class="relatorio-card" type="button" data-tipo="propriedades"><span class="relatorio-card-icone">🌾</span><h3>Propriedades rurais</h3><p>Cadastro, área, município, localização e situação das propriedades.</p><div class="relatorio-card-rodape"><span>Dados cadastrais</span><strong>Consultar</strong></div></button>
 <button class="relatorio-card" type="button" data-tipo="talhoes"><span class="relatorio-card-icone">🗺️</span><h3>Talhões</h3><p>Talhões, códigos, áreas e propriedade associada.</p><div class="relatorio-card-rodape"><span>Dados territoriais</span><strong>Consultar</strong></div></button>
 <button class="relatorio-card" type="button" data-tipo="campanhas"><span class="relatorio-card-icone">📋</span><h3>Campanhas</h3><p>Campanhas de coleta, datas planejadas, conclusão e propriedade vinculada.</p><div class="relatorio-card-rodape"><span>Dados de campanhas</span><strong>Consultar</strong></div></button>
-<button class="relatorio-card" type="button" data-tipo="fotografias"><span class="relatorio-card-icone">📷</span><h3>Registros fotográficos</h3><p>Arquivos enviados, amostras relacionadas, observações e data de envio.</p><div class="relatorio-card-rodape"><span>Dados fotográficos</span><strong>Consultar</strong></div></button>
+
 <button class="relatorio-card" type="button" data-tipo="indicadores"><span class="relatorio-card-icone">📊</span><h3>Indicadores gerais</h3><p>Resumo consolidado de propriedades, talhões, campanhas, pontos e amostras.</p><div class="relatorio-card-rodape"><span>Dados consolidados</span><strong>Consultar</strong></div></button>
 </section>
 <section class="cartao filtros-card"><div class="cartao-cabecalho"><div class="cartao-titulo-grupo"><div class="cartao-icone">⚙️</div><div><h2>Filtros de consulta</h2><p class="cartao-descricao">Escolha a categoria, propriedade e período para gerar a consulta.</p></div></div><span class="etiqueta-formulario">CONSULTA</span></div>
 <form id="formFiltros" class="filtros-grid">
-<div class="campo"><label for="tipoRelatorio">Tipo de relatório</label><select id="tipoRelatorio" required><option value="">Selecione uma categoria</option><option value="solo">Amostras e análises de solo</option><option value="propriedades">Propriedades rurais</option><option value="talhoes">Talhões</option><option value="campanhas">Campanhas</option><option value="fotografias">Registros fotográficos</option><option value="indicadores">Indicadores gerais</option></select></div>
+<div class="campo"><label for="tipoRelatorio">Tipo de relatório</label><select id="tipoRelatorio" required><option value="">Selecione uma categoria</option><option value="solo">Amostras e análises de solo</option><option value="propriedades">Propriedades rurais</option><option value="talhoes">Talhões</option><option value="campanhas">Campanhas</option><option value="indicadores">Indicadores gerais</option></select></div>
 <div class="campo"><label for="propriedade">Propriedade</label><select id="propriedade"><option value="">Todas as propriedades</option></select></div>
 <div class="campo"><label for="periodo">Período</label><select id="periodo"><option value="">Todo o período</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="180">Últimos 6 meses</option><option value="365">Últimos 12 meses</option><option value="personalizado">Personalizado</option></select></div>
 <div class="campo" id="dataInicialGrupo" hidden><label for="dataInicial">Data inicial</label><input type="date" id="dataInicial"></div><div class="campo" id="dataFinalGrupo" hidden><label for="dataFinal">Data final</label><input type="date" id="dataFinal"></div>
@@ -933,14 +933,14 @@
 <section class="cartao" id="areaResultado"><div class="lista-cabecalho"><div class="cartao-titulo-grupo"><div class="cartao-icone">📑</div><div><h2 id="tituloResultado">Visualização do relatório</h2><p class="cartao-descricao" id="descricaoResultado">Selecione uma categoria e gere a consulta para visualizar os registros.</p></div></div><span class="lista-contagem" id="contadorResultado">Aguardando consulta</span></div>
 <div class="relatorio-resumo" id="resumoResultado" hidden></div><div class="relatorio-acoes" id="acoesResultado" hidden><small id="textoResultado"></small><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" id="btnCsv" type="button">⇩ Exportar CSV</button><button class="btn-secundario" id="btnImprimir" type="button">Imprimir / PDF</button></div></div>
 <div class="tabela-container" id="tabelaResultado"><div class="relatorio-vazio"><strong>Nenhum relatório gerado</strong>Selecione uma categoria, ajuste os filtros e clique em Gerar relatório.</div></div></section>
-<div class="nota-informativa"><span>ℹ️</span><span>Relatórios gerados a partir dos dados retornados pela API autenticada, incluindo amostras, resultados laboratoriais, propriedades, talhões, campanhas, fotografias e indicadores.</span></div>
+<div class="nota-informativa"><span>ℹ️</span><span>Relatórios gerados a partir dos dados retornados pela API autenticada, incluindo amostras, resultados laboratoriais, propriedades, talhões, campanhas e indicadores.</span></div>
 </div></main>
 <script>
 "use strict";
 const API_URL="https://solosmart-api.kemp-ricardo.workers.dev";
 const $=id=>document.getElementById(id);
-const db={company:null,properties:[],campaigns:[],fields:[],points:[],samples:[],analyses:[],photos:[],rows:[],type:""};
-const labels={solo:"Amostras e análises de solo",propriedades:"Propriedades rurais",talhoes:"Talhões",campanhas:"Campanhas",fotografias:"Registros fotográficos",indicadores:"Indicadores gerais"};
+const db={company:null,properties:[],campaigns:[],fields:[],points:[],samples:[],analyses:[],rows:[],type:""};
+const labels={solo:"Amostras e análises de solo",propriedades:"Propriedades rurais",talhoes:"Talhões",campanhas:"Campanhas",indicadores:"Indicadores gerais"};
 async function api(path,options={}){const r=await fetch(API_URL+path,{...options,credentials:"include",headers:{...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||({401:"Sessão expirada. Entre novamente.",403:"Acesso negado para esta empresa.",404:"Rota não encontrada na API."}[r.status]||"Erro HTTP "+r.status));return d;}
 function message(t,type="erro"){$("mensagem").textContent=t;$("mensagem").className="mensagem "+type;}
 function clearMessage(){$("mensagem").textContent="";$("mensagem").className="mensagem";}
@@ -952,17 +952,17 @@ async function loadData(){
  const base="/api/companies/"+encodeURIComponent(db.company);
  const [pr,ca,ph,an]=await Promise.all([
   api(base+"/properties"),api(base+"/campaigns"),
-  api("/api/photos?company_id="+encodeURIComponent(db.company)).catch(e=>({photos:[],warning:e.message})),
+  
   api(base+"/soil-analyses").catch(e=>({analyses:[],warning:e.message}))
  ]);
- db.properties=pr.properties||[];db.campaigns=ca.campaigns||[];db.photos=ph.photos||[];db.analyses=an.analyses||[];
+ db.properties=pr.properties||[];db.campaigns=ca.campaigns||[];db.analyses=an.analyses||[];
  $("propriedade").innerHTML='<option value="">Todas as propriedades</option>';
  db.properties.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;$("propriedade").appendChild(o);});
  const fieldGroups=await Promise.all(db.properties.map(p=>api(base+"/properties/"+encodeURIComponent(p.id)+"/fields").then(x=>(x.fields||[]).map(f=>({...f,property_id:p.id,property_name:p.name})))));
  db.fields=fieldGroups.flat();
  const groups=await Promise.all(db.campaigns.map(async c=>{const path=base+"/campaigns/"+encodeURIComponent(c.id);const [p,s]=await Promise.all([api(path+"/points"),api(path+"/samples")]);return{points:(p.points||[]).map(x=>({...x,campaign_id:c.id,campaign_name:c.name,property_id:c.property_id})),samples:(s.samples||[]).map(x=>({...x,campaign_id:c.id,campaign_name:c.name,property_id:c.property_id}))};}));
  db.points=groups.flatMap(x=>x.points);db.samples=groups.flatMap(x=>x.samples);
- const warnings=[];if(ph.warning)warnings.push("fotografias");if(an.warning)warnings.push("análises laboratoriais");
+ const warnings=[];if(an.warning)warnings.push("análises laboratoriais");
  if(warnings.length)message("Dados principais carregados. Não foi possível consultar "+warnings.join(" e ")+". "+ "Verifique a API.","erro");
 }
 function rowsFor(type){
@@ -974,10 +974,10 @@ function rowsFor(type){
   const ids=new Set(db.analyses.map(x=>x.sample_id));db.samples.filter(x=>!ids.has(x.id)).forEach(x=>out.push({_date:x.collected_at||x.created_at,_property:x.property_id,Amostra:x.sample_code||"",Ponto:x.point_code||"",Campanha:x.campaign_name||"",Propriedade:propName(x.property_id),"Profundidade (cm)":(x.depth_from_cm??"")+" a "+(x.depth_to_cm??""),Laboratório:x.laboratory_name||"",Laudo:x.laboratory_reference||"",Parâmetro:"Análise laboratorial não cadastrada",Valor:"",Unidade:"",Referência:"","Data da análise":""}));
   return out;
  }
- if(type==="fotografias")return db.photos.map(x=>{const s=db.samples.find(y=>y.id===x.amostra_id);return{_date:x.data_upload,_property:s?.property_id||"",Arquivo:x.nome_arquivo||"",Amostra:s?.sample_code||x.amostra_id||"",Propriedade:propName(s?.property_id),Observações:x.observacoes||"",Tipo:x.mime_type||"","Tamanho (bytes)":x.size_bytes??"","Data do envio":fmtDate(x.data_upload)};});
+ 
  if(type==="indicadores"){
   const pid=$("propriedade").value,cs=db.campaigns.filter(x=>!pid||x.property_id===pid),ids=new Set(cs.map(x=>x.id)),ss=db.samples.filter(x=>!pid||ids.has(x.campaign_id)),pp=db.points.filter(x=>!pid||ids.has(x.campaign_id));
-  return [{Indicador:"Propriedades",Quantidade:pid?1:db.properties.length},{Indicador:"Talhões",Quantidade:db.fields.filter(x=>!pid||x.property_id===pid).length},{Indicador:"Campanhas",Quantidade:cs.length},{Indicador:"Pontos de coleta",Quantidade:pp.length},{Indicador:"Amostras de solo",Quantidade:ss.length},{Indicador:"Resultados laboratoriais",Quantidade:db.analyses.filter(x=>!pid||x.property_id===pid).length},{Indicador:"Fotografias",Quantidade:db.photos.filter(x=>{const s=db.samples.find(y=>y.id===x.amostra_id);return !pid||s?.property_id===pid;}).length}].map(x=>({...x,_property:pid||""}));
+  return [{Indicador:"Propriedades",Quantidade:pid?1:db.properties.length},{Indicador:"Talhões",Quantidade:db.fields.filter(x=>!pid||x.property_id===pid).length},{Indicador:"Campanhas",Quantidade:cs.length},{Indicador:"Pontos de coleta",Quantidade:pp.length},{Indicador:"Amostras de solo",Quantidade:ss.length},{Indicador:"Resultados laboratoriais",Quantidade:db.analyses.filter(x=>!pid||x.property_id===pid).length}].map(x=>({...x,_property:pid||""}));
  }
  return [];
 }
@@ -1005,7 +1005,7 @@ function setup(){
  const side=$("sidebar"),overlay=$("overlay"),toggle=$("menuToggle"),close=()=>{side.classList.remove("aberta");overlay.classList.remove("ativo");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Abrir menu");};
  toggle.addEventListener("click",()=>{const v=side.classList.toggle("aberta");overlay.classList.toggle("ativo",v);toggle.setAttribute("aria-expanded",String(v));toggle.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");});overlay.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});side.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{if(innerWidth<=900)close();}));
 }
-async function start(){setup();$("contadorResultado").textContent="Carregando dados...";$("btnGerar").disabled=true;try{const s=await api("/api/auth/get-session");if(!s.user){location.href="login.html";return;}const name=s.user.name||s.user.email||"Usuário";$("nomeTopo").textContent=name;$("avatarTopo").textContent=name.trim().charAt(0).toUpperCase()||"U";const c=await api("/api/companies");if(!c.companies?.length)throw new Error("Nenhuma empresa ativa vinculada ao usuário.");db.company=c.companies[0].id;await loadData();$("contadorResultado").textContent="Aguardando consulta";$("descricaoResultado").textContent="Dados carregados: "+db.properties.length+" propriedades, "+db.fields.length+" talhões, "+db.campaigns.length+" campanhas, "+db.points.length+" pontos, "+db.samples.length+" amostras, "+db.analyses.length+" resultados laboratoriais e "+db.photos.length+" fotografias.";}catch(e){console.error("Falha ao carregar relatórios:",e);message(e.message||"Não foi possível carregar os dados.");$("contadorResultado").textContent="Falha ao carregar";}finally{$("btnGerar").disabled=false;}}
+async function start(){setup();$("contadorResultado").textContent="Carregando dados...";$("btnGerar").disabled=true;try{const s=await api("/api/auth/get-session");if(!s.user){location.href="login.html";return;}const name=s.user.name||s.user.email||"Usuário";$("nomeTopo").textContent=name;$("avatarTopo").textContent=name.trim().charAt(0).toUpperCase()||"U";const c=await api("/api/companies");if(!c.companies?.length)throw new Error("Nenhuma empresa ativa vinculada ao usuário.");db.company=c.companies[0].id;await loadData();$("contadorResultado").textContent="Aguardando consulta";$("descricaoResultado").textContent="Dados carregados: "+db.properties.length+" propriedades, "+db.fields.length+" talhões, "+db.campaigns.length+" campanhas, "+db.points.length+" pontos, "+db.samples.length+" amostras, "+db.analyses.length+" resultados laboratoriais.";}catch(e){console.error("Falha ao carregar relatórios:",e);message(e.message||"Não foi possível carregar os dados.");$("contadorResultado").textContent="Falha ao carregar";}finally{$("btnGerar").disabled=false;}}
 document.addEventListener("DOMContentLoaded",start);
 </script>
 </body></html>
