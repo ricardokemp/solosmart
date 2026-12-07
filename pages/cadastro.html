@@ -695,6 +695,11 @@
                 font-size: 20px;
             }
 
+            .logo-symbol {
+                width: 36px;
+                height: 36px;
+            }
+
             .topbar-right {
                 font-size: 11px;
             }
@@ -759,6 +764,40 @@
                 animation-iteration-count: 1 !important;
                 transition-duration: .01ms !important;
             }
+        }
+
+
+        /* MARCA IDÊNTICA À PÁGINA INICIAL */
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--forest);
+            font: 800 24px 'Manrope', sans-serif;
+            letter-spacing: -1.35px;
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .logo-symbol {
+            width: 41px;
+            height: 41px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px 14px 14px 5px;
+            background: linear-gradient(145deg, #bfe58b, #6eaa59);
+            color: #153b2a;
+            box-shadow: 0 8px 22px rgba(40,122,76,.18);
+        }
+
+        .logo-symbol span {
+            font: normal 22px sans-serif;
+            letter-spacing: normal;
+        }
+
+        .logo > span:last-child > span {
+            color: #43875a;
         }
 
         /* IDENTIDADE ALINHADA À PÁGINA INICIAL */
@@ -956,9 +995,9 @@
 <body>
 
 <header class="topbar">
-    <a class="logo" href="../index.html" aria-label="SoloSmart, página inicial">
-        <span class="logo-icon" aria-hidden="true">🌱</span>
-        SoloSmart
+    <a href="../index.html" class="logo" aria-label="SoloSmart, página inicial">
+        <span class="logo-symbol" aria-hidden="true"><span>🌱</span></span>
+        <span>Solo<span>Smart</span></span>
     </a>
 
     <div class="topbar-right">
