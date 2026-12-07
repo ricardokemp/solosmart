@@ -4,6 +4,7 @@ import { createAuth, type AuthEnv } from "./auth";
 interface Env extends AuthEnv {
   APP_ENV?: string;
   APP_ORIGIN: string;
+  ASSETS: Fetcher;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -843,7 +844,11 @@ function withCors(request: Request, env: Env, response: Response): Response {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const response = await handleRequest(request, env);
-    return withCors(request, env, response);
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/")) {
+      const response = await handleRequest(request, env);
+      return withCors(request, env, response);
+    }
+    return env.ASSETS.fetch(request);
   }
 };
