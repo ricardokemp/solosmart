@@ -556,7 +556,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
 
     // ----- Consulta de análises laboratoriais para relatórios -----
-    const soilAnalysesMatch = url.pathname.match(/^\\/api\\/companies\\/([^/]+)\\/soil-analyses$/);
+    const soilAnalysesMatch = url.pathname.match(new RegExp("^/api/companies/([^/]+)/soil-analyses$"));
     if (soilAnalysesMatch && request.method === "GET") {
       const companyId = soilAnalysesMatch[1];
       const { auth, client } = createAuth(env);
