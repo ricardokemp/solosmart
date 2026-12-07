@@ -1,359 +1,335 @@
 # 🌱 SoloSmart
 
-### Plataforma Inteligente de Gestão, Amostragem e Monitoramento do Solo
+### Plataforma inteligente de gestão, amostragem e monitoramento do solo
 
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
-![Platform](https://img.shields.io/badge/platform-Web-blue)
 ![Frontend](https://img.shields.io/badge/frontend-GitHub%20Pages-222222)
 ![Backend](https://img.shields.io/badge/backend-Cloudflare%20Workers-F38020)
 ![Database](https://img.shields.io/badge/database-Turso%20%2F%20libSQL-4FF8D2)
-![Storage](https://img.shields.io/badge/storage-Google%20Drive-34A853)
+![Auth](https://img.shields.io/badge/auth-Better%20Auth-2563EB)
+
+O **SoloSmart** é uma plataforma web em desenvolvimento para organizar a operação de propriedades rurais, talhões, campanhas de amostragem, pontos de coleta, amostras e resultados de análises de solo. A arquitetura também contempla empresas e equipes, dispositivos e leituras de sensores, relatórios e uma futura oferta comercial no modelo SaaS.
+
+> Este README descreve a arquitetura e o escopo conhecido do projeto. Funcionalidades previstas ou estruturas existentes no banco não devem ser interpretadas automaticamente como recursos já concluídos ou em produção.
 
 ## 🌐 Acessos
 
 | Ambiente | Endereço |
 |---|---|
-| Plataforma SoloSmart | https://ricardokemp.github.io/solosmart/ |
-| Página administrativa auxiliar | [Acessar administração](https://script.google.com/macros/s/AKfycbwnoexJLhyvX_fMpWRB_iE5PE-bwxNNdjVmhZo0puKjhklXPy3X1QrUA0vyocxtMWvC/exec?pagina=admin) |
-| Página de testes auxiliar | [Acessar testes](https://script.google.com/macros/s/AKfycbwnoexJLhyvX_fMpWRB_iE5PE-bwxNNdjVmhZo0puKjhklXPy3X1QrUA0vyocxtMWvC/exec?pagina=teste) |
+| Aplicação | https://ricardokemp.github.io/solosmart/ |
+| Repositório | https://github.com/ricardokemp/solosmart |
 
-## 📌 Sobre o projeto
+## 🎯 Objetivos do produto
 
-O **SoloSmart** é uma plataforma web para gerenciamento de propriedades rurais, amostragem georreferenciada do solo, integração com dispositivos IoT e armazenamento de informações agrícolas.
+- Centralizar informações de propriedades rurais e talhões.
+- Organizar campanhas, pontos de coleta e amostras de solo.
+- Registrar informações geográficas das atividades de campo.
+- Consultar resultados de análises de solo e seu histórico.
+- Apoiar a gestão de empresas, usuários e permissões.
+- Preparar a plataforma para integração com dispositivos IoT.
+- Disponibilizar indicadores, mapas e relatórios.
+- Evoluir para um serviço SaaS com planos e assinaturas.
 
-O objetivo é oferecer uma solução acessível e escalável para produtores rurais, empresas de agronomia, consultorias agrícolas e profissionais que trabalham com análise e monitoramento do solo.
+## 🧩 Módulos e funcionalidades
 
-A plataforma está sendo estruturada no modelo SaaS (*Software as a Service*), com suporte a múltiplas empresas, usuários e níveis de acesso.
+### Gestão de empresas e usuários
 
-## 🎯 Objetivos
+- Cadastro e gestão de empresas.
+- Autenticação e gerenciamento de sessões.
+- Associação de usuários a empresas por meio de vínculos de associação.
+- Papéis e permissões de acesso conforme as regras implementadas no backend.
+- Páginas de conta, perfil e configurações.
 
-- Digitalizar o processo de amostragem do solo.
-- Registrar pontos de coleta com coordenadas GPS.
-- Armazenar fotografias e documentos.
-- Gerenciar propriedades rurais e talhões.
-- Integrar sensores e dispositivos IoT.
-- Monitorar variáveis físicas e químicas do solo.
-- Disponibilizar dashboards e relatórios.
-- Centralizar informações históricas.
-- Oferecer acesso multiusuário e multiempresa.
+### Propriedades e talhões
 
-## 🚀 Módulos da plataforma
+- Cadastro e consulta de propriedades rurais.
+- Cadastro e organização de talhões.
+- Identificação e caracterização das áreas.
+- Registro de área em hectares.
+- Associação dos talhões às propriedades.
 
-### 1. Gestão de usuários
-- Cadastro de empresas e usuários.
-- Login e autenticação.
-- Controle de permissões e associação de usuários às empresas.
-- Administração de contas.
-- Estrutura para gestão de assinaturas.
+### Campanhas e amostragem do solo
 
-### 2. Gestão de propriedades
-- Cadastro de propriedades rurais.
-- Cadastro de talhões.
-- Identificação geográfica.
-- Registro de áreas em hectares.
-- Visualização em mapas.
-
-### 3. Amostragem do solo
-- Criação de campanhas de amostragem.
+- Organização de campanhas de amostragem.
 - Cadastro de pontos de coleta.
-- Registro de coordenadas GPS.
-- Identificação de profundidade.
-- Registro de data e responsável.
-- Inclusão de observações.
-- Identificação individual das amostras.
-- Histórico de coletas.
+- Registro de informações de localização e coleta.
+- Identificação e acompanhamento de amostras.
+- Consulta do histórico de campanhas, pontos e amostras.
 
-### 4. Fotografias e documentos
-- Registro fotográfico das coletas.
-- Associação de imagens às amostras.
-- Armazenamento de documentos.
-- Integração com Google Apps Script e Google Drive.
-- Registro no banco de dados dos metadados e vínculos dos arquivos.
+### Análises de solo
 
-### 5. Integração IoT
-- Cadastro de dispositivos e sensores.
-- Recebimento e histórico de medições.
-- Monitoramento de umidade, temperatura e condutividade elétrica.
-- Geração de alertas.
+- Registro de análises relacionadas às amostras.
+- Armazenamento de resultados analíticos.
+- Consulta dos resultados associados às amostras.
+- Base para acompanhamento histórico e geração de relatórios técnicos.
 
-### 6. Dashboard e relatórios
-- Indicadores gerais.
-- Visualização geográfica.
-- Histórico de amostragens.
-- Gráficos de monitoramento.
-- Relatórios técnicos.
-- Exportação de dados.
+### Mapas e relatórios
 
-## 🏗️ Arquitetura tecnológica
+- Visualização geográfica de propriedades, talhões e pontos, conforme os dados disponíveis.
+- Indicadores e consultas consolidadas.
+- Relatórios operacionais e técnicos.
+- Evolução de gráficos e exportação de dados.
 
-O SoloSmart utiliza serviços especializados para hospedagem da interface, processamento das requisições, persistência de dados e armazenamento de arquivos.
+### Dispositivos e monitoramento IoT
 
-| Tecnologia | Responsabilidade |
-|---|---|
-| HTML5 | Estrutura das interfaces |
-| CSS3 | Estilização |
-| JavaScript | Funcionalidades do frontend |
-| TypeScript | Implementação do backend |
-| Git / GitHub | Versionamento e código-fonte |
-| GitHub Pages | Hospedagem do frontend |
-| Cloudflare Workers | Backend, APIs e regras de negócio |
-| Turso / libSQL | Banco de dados relacional |
-| Better Auth | Autenticação e gerenciamento de sessões |
-| Google Apps Script | Integração e processamento de fotografias |
-| Google Drive | Armazenamento de fotografias e arquivos |
-| OpenStreetMap | Mapas e geolocalização |
+O banco de dados contempla estruturas para dispositivos e leituras de sensores. A evolução deste módulo prevê:
 
-### Visão geral
+- Cadastro e identificação de dispositivos.
+- Recebimento e armazenamento de medições.
+- Histórico de variáveis monitoradas, como umidade e temperatura.
+- Indicadores e alertas baseados nas leituras.
+
+A existência dessas estruturas não significa que todos os fluxos de integração IoT estejam concluídos.
+
+### Arquivos e documentos
+
+O banco contempla estruturas para metadados de arquivos e vínculos de anexos a amostras. A interface dedicada à página de fotografias foi retirada da aplicação. Não há, neste momento, um módulo de fotografias apresentado como funcionalidade ativa na navegação.
+
+## 🏗️ Arquitetura da solução
+
+O SoloSmart utiliza uma arquitetura web separando a interface, a API, a autenticação e a persistência dos dados.
 
 ```text
                          USUÁRIO
                             |
                             v
-                  +--------------------+
-                  |    GitHub Pages    |
-                  |      Frontend      |
-                  +--------------------+
+                 +----------------------+
+                 |     GitHub Pages    |
+                 |       Frontend      |
+                 |   HTML / CSS / JS   |
+                 +----------------------+
                             |
-                         HTTPS / API
+                       HTTPS / API
                             |
                             v
-                  +--------------------+
-                  | Cloudflare Workers |
-                  |      Backend       |
-                  |                    |
-                  | - APIs             |
-                  | - Autenticação     |
-                  | - Regras de negócio|
-                  | - Validações       |
-                  +--------------------+
-                         /       \
-                        /         \
-                       v           v
-             +----------------+  +-------------------+
-             | Turso / libSQL |  | Google Apps Script|
-             | Banco de dados |  | Integração de     |
-             | relacional     |  | fotografias       |
-             +----------------+  +-------------------+
-                                          |
-                                          v
-                                  +-------------------+
-                                  |    Google Drive   |
-                                  | Fotografias e     |
-                                  | documentos        |
-                                  +-------------------+
+                 +----------------------+
+                 |  Cloudflare Workers  |
+                 |        Backend      |
+                 |                      |
+                 | - Rotas e APIs       |
+                 | - Regras de negócio  |
+                 | - Validações         |
+                 | - Autorização        |
+                 | - Integração com DB  |
+                 +----------------------+
+                            |
+                   +--------+--------+
+                   |                 |
+                   v                 v
+          +----------------+  +------------------+
+          |   Better Auth  |  |   Turso / libSQL |
+          | Autenticação   |  | Banco relacional |
+          | e sessões      |  |                  |
+          +----------------+  +------------------+
+                                      |
+                                      v
+                           Dados da plataforma
 ```
 
-### Responsabilidades dos serviços
+### Tecnologias e responsabilidades
 
-**GitHub Pages**
+| Tecnologia | Responsabilidade |
+|---|---|
+| HTML5 | Estrutura das páginas web |
+| CSS3 | Estilos, identidade visual e responsividade |
+| JavaScript | Interações e chamadas à API no frontend |
+| TypeScript | Implementação do backend |
+| Git e GitHub | Versionamento e código-fonte |
+| GitHub Pages | Hospedagem estática do frontend |
+| Cloudflare Workers | Execução do backend e disponibilização das APIs |
+| Turso / libSQL | Banco de dados relacional |
+| Better Auth | Autenticação e gerenciamento de sessões |
+| OpenStreetMap | Base cartográfica prevista para recursos de mapas |
 
-Publica as páginas da aplicação. O frontend é servido pelo GitHub Pages e realiza chamadas HTTPS para a API do backend.
+### Fluxo de uma operação
 
-**Cloudflare Workers**
+1. O usuário acessa a aplicação publicada no GitHub Pages.
+2. O frontend realiza uma requisição HTTPS para a API.
+3. O Cloudflare Worker recebe a requisição e executa as validações necessárias.
+4. A autenticação e a autorização são verificadas no backend.
+5. Quando necessário, o Worker consulta ou altera os dados no Turso.
+6. A API devolve uma resposta ao frontend, que atualiza a interface.
 
-Executa a camada de backend, disponibilizando APIs, validando requisições, verificando sessões e permissões e aplicando as regras de negócio.
+### Responsabilidade de cada camada
 
-**Turso / libSQL**
+**Frontend, GitHub Pages**
 
-É o banco de dados relacional principal da plataforma. Armazena os dados de empresas, usuários, propriedades, campanhas, pontos de amostragem, amostras e metadados dos arquivos.
+Entrega as páginas da aplicação e executa a interface no navegador. Não deve armazenar segredos nem ser responsável por decisões finais de autorização.
 
-**Google Apps Script e Google Drive**
+**Backend, Cloudflare Workers**
 
-São utilizados no fluxo de recebimento e armazenamento de fotografias e documentos. O Google Drive armazena os arquivos, enquanto o Turso mantém os metadados e relacionamentos necessários à aplicação.
+Centraliza as APIs, regras de negócio, validações, verificações de permissão e comunicação com os serviços externos. É a camada responsável por proteger operações e credenciais.
+
+**Autenticação, Better Auth**
+
+Gerencia os fluxos de autenticação e sessão. As verificações de acesso aos dados e às operações também precisam ser aplicadas no backend.
+
+**Banco de dados, Turso / libSQL**
+
+Armazena os registros relacionais da plataforma, incluindo usuários, empresas, associações, propriedades, talhões, campanhas, pontos, amostras, análises e dados de monitoramento.
 
 ## 🗄️ Banco de dados
 
-O banco de dados principal do SoloSmart é o **Turso, baseado em libSQL**. A estrutura é mantida por migrations SQL versionadas no repositório.
+O banco principal utiliza **Turso, baseado em libSQL**. A estrutura efetiva deve ser consultada nas migrations SQL e no schema aplicado ao ambiente correspondente.
 
-Banco de desenvolvimento:
+### Principais grupos de tabelas conhecidos
 
-```text
-libsql://solosmart-dev-rwkemp.aws-sa-east-1.turso.io
-```
-
-O endereço identifica o banco, mas não concede acesso por si só. O token de autenticação deve permanecer em configuração privada e nunca deve ser publicado no repositório.
-
-### Principais entidades
-
-| Entidade | Descrição |
+| Tabela | Finalidade |
 |---|---|
-| companies | Empresas cadastradas |
-| users | Usuários da plataforma |
-| memberships | Vínculo entre usuários e empresas |
-| properties | Propriedades rurais |
-| sampling_campaigns | Campanhas de amostragem |
-| sampling_points | Pontos de coleta |
-| soil_samples | Amostras de solo |
-| stored_files | Metadados dos arquivos armazenados |
-| sample_attachments | Vínculos entre amostras e arquivos |
+| `user`, `users` | Registros relacionados a usuários, conforme os componentes de autenticação e aplicação |
+| `account` | Contas vinculadas à autenticação |
+| `session` | Sessões de autenticação |
+| `verification` | Dados de verificação |
+| `companies` | Empresas cadastradas |
+| `company_memberships` | Vínculos de usuários com empresas |
+| `properties` | Propriedades rurais |
+| `fields` | Talhões ou áreas de uma propriedade |
+| `sampling_campaigns` | Campanhas de amostragem |
+| `sampling_points` | Pontos de coleta |
+| `soil_samples` | Amostras de solo |
+| `soil_analyses` | Análises de solo |
+| `soil_analysis_results` | Resultados das análises |
+| `devices` | Dispositivos cadastrados |
+| `sensor_readings` | Leituras de sensores |
+| `stored_files` | Metadados de arquivos |
+| `sample_attachments` | Vínculos entre amostras e arquivos |
+| `subscriptions` | Estrutura de dados relacionada a assinaturas |
+| `plans` | Não confirmada entre as tabelas identificadas |
 
-Outras entidades, incluindo dispositivos, leituras IoT e assinaturas, poderão ser adicionadas conforme a evolução dos módulos. A estrutura efetiva do banco deve ser consultada nas migrations.
+A presença de uma tabela como `subscriptions` representa apenas a existência de uma estrutura de dados. Não significa que contratação, cobrança recorrente, conciliação de pagamentos ou bloqueio automático por inadimplência estejam implementados.
 
-## 📂 Estrutura do repositório
+### Ambiente e credenciais
 
-Estrutura principal do projeto:
+O endereço do banco de desenvolvimento é configurado no ambiente do backend. Credenciais de conexão devem ser mantidas em variáveis privadas ou secrets do Cloudflare Workers.
+
+**Nunca publique no repositório:**
+
+- Tokens de autenticação do Turso.
+- Segredos do Better Auth.
+- Chaves privadas de provedores de pagamento.
+- Tokens de serviços externos ou credenciais de produção.
+
+O endereço do banco não substitui o token de autenticação e não deve ser confundido com uma credencial.
+
+## 📁 Organização do projeto
+
+A estrutura abaixo é uma visão lógica dos principais componentes. Os caminhos reais e arquivos existentes devem ser conferidos diretamente no repositório.
 
 ```text
 solosmart/
-│
-├── index.html
-│
-├── assets/
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
-├── pages/
-│   ├── login.html
-│   ├── cadastro.html
-│   ├── dashboard.html
-│   ├── propriedades.html
-│   ├── talhoes.html
-│   ├── amostras.html
-│   ├── fotografias.html
-│   ├── mapas.html
-│   └── relatorios.html
-│
-├── backend/
+├── index.html              # Página inicial
+├── assets/                 # Recursos estáticos
+├── pages/                  # Páginas dos módulos da aplicação
+├── backend/                # Código do backend
 │   └── src/
-│       └── index.ts
-│
-├── database/
+│       └── index.ts        # Entrada da aplicação Worker
+├── database/               # Estrutura e migrations do banco
 │   └── migrations/
-│       └── 0001_initial_schema.sql
-│
 └── README.md
 ```
 
-A estrutura pode conter arquivos adicionais de configuração, dependências, testes e migrations conforme a evolução do projeto.
-
-## ⚙️ Configuração e desenvolvimento
+## ⚙️ Desenvolvimento e publicação
 
 ### Pré-requisitos
 
 - Node.js e npm.
 - Git.
-- Conta no GitHub.
-- Conta no Cloudflare.
-- Banco de dados Turso.
-- Google Apps Script e Google Drive configurados para a integração de arquivos.
+- Conta e acesso ao repositório GitHub.
+- Conta Cloudflare com configuração do Workers.
+- Banco Turso/libSQL.
+- Variáveis de ambiente e secrets necessários à aplicação.
 
-### 1. Clonar o repositório
+### Clonar o repositório
 
 ```bash
 git clone https://github.com/ricardokemp/solosmart.git
 cd solosmart
 ```
 
-### 2. Instalar as dependências do backend
+### Instalar dependências do backend
 
 ```bash
 cd backend
 npm install
 ```
 
-### 3. Configurar credenciais
-
-As credenciais devem ser configuradas no ambiente do backend e nos secrets do Cloudflare Workers, conforme os nomes definidos na configuração e no código do projeto.
-
-Nunca publique no GitHub:
-
-- Token de autenticação do Turso.
-- Segredos utilizados pelo Better Auth.
-- Tokens e credenciais de serviços externos.
-- Chaves privadas de integração.
-
-### 4. Executar o backend localmente
+### Executar o backend localmente
 
 ```bash
-cd backend
 npx wrangler dev
 ```
 
-Esse comando inicia o Worker em ambiente local para desenvolvimento e testes. Ele não substitui a publicação do backend.
+### Publicar o backend
 
-### 5. Publicar o backend
-
-Após validar as alterações:
+Após configurar os secrets e validar o ambiente:
 
 ```bash
-cd backend
 npx wrangler deploy
 ```
 
-### 6. Publicar o frontend
+O frontend é publicado pelo GitHub Pages. As páginas devem apontar para a URL correta da API do Worker. Endereços locais, como `localhost`, devem ser usados somente no desenvolvimento.
 
-O frontend é publicado pelo GitHub Pages, utilizando o repositório:
+> Os comandos e nomes de variáveis podem variar conforme os arquivos de configuração do backend. Consulte a configuração vigente antes de executar comandos em produção.
 
-https://github.com/ricardokemp/solosmart
+## 🔐 Segurança e isolamento de dados
 
-As páginas publicadas devem utilizar o endereço público do Cloudflare Worker para acessar a API. Endereços como `localhost` devem ser usados somente durante o desenvolvimento local.
+- O frontend não é uma camada confiável para proteger dados.
+- Regras de autorização devem ser aplicadas no backend em todas as operações protegidas.
+- Consultas e alterações devem respeitar o contexto da empresa do usuário.
+- Sessões devem ser validadas no servidor.
+- Tokens e segredos devem permanecer em secrets ou variáveis privadas.
+- A comunicação entre frontend e API deve utilizar HTTPS.
+- Dados recebidos do navegador devem ser validados no backend.
+- Integrações externas devem utilizar credenciais restritas e protegidas.
 
-## 🔐 Segurança
+## 💳 Modelo SaaS e assinaturas
 
-A segurança é um requisito fundamental da plataforma.
+O modelo de negócio planejado é SaaS, com possibilidade de planos para diferentes perfis de operação, como produtores rurais, consultorias e empresas.
 
-A arquitetura considera:
+A evolução comercial poderá contemplar:
 
-- Autenticação de usuários com Better Auth.
-- Controle de acesso por empresa.
-- Separação dos dados entre clientes.
-- Validação das requisições no backend.
-- Proteção das sessões e credenciais.
-- Verificação de permissões nas operações.
-- Comunicação por HTTPS.
-- Armazenamento de arquivos separado do banco de dados.
-- Proteção de tokens e secrets por configurações privadas.
+- Planos com preços e periodicidades configuráveis.
+- Limites de usuários, propriedades ou recursos por plano.
+- Contratação e alteração de planos.
+- Cobranças recorrentes.
+- Histórico de pagamentos.
+- Cancelamento e renovação.
+- Atualização automática do status da assinatura por notificações do provedor de pagamento.
+- Regras de acesso conforme o estado da assinatura.
 
-O frontend não deve ser considerado uma camada de segurança. As permissões e validações de acesso devem ser verificadas no backend.
-
-Senhas e tokens não devem ser armazenados em planilhas, arquivos públicos ou diretamente no código-fonte.
-
-## 💰 Modelo de negócio
-
-O SoloSmart está sendo desenvolvido como uma plataforma SaaS.
-
-A proposta comercial prevê:
-
-- Plano gratuito para experimentação.
-- Plano profissional para consultorias e produtores.
-- Plano empresarial para grandes operações.
-- Recursos adicionais conforme o plano contratado.
-
-Os limites e valores dos planos serão definidos durante o desenvolvimento.
+**Status:** o modelo comercial está em estudo. Gateway de pagamento, preços, checkout, webhooks e regras automáticas de cobrança ainda precisam ser definidos e implementados. A tabela `subscriptions` no banco, por si só, não representa um sistema de cobrança funcional.
 
 ## 🛣️ Roadmap
 
-O projeto está em desenvolvimento contínuo. O status de cada módulo deve ser atualizado conforme sua implementação e validação.
+O roadmap separa a base arquitetural dos módulos que ainda precisam ser consolidados.
 
-- [x] Criação do projeto SoloSmart.
-- [x] Publicação inicial do frontend no GitHub Pages.
-- [x] Estruturação do backend com Cloudflare Workers.
-- [x] Integração do projeto com Turso / libSQL.
-- [x] Estrutura inicial de autenticação com Better Auth.
-- [x] Estruturação inicial das migrations SQL.
-- [x] Integração de fotografias com Google Apps Script e Google Drive.
-- [ ] Consolidação dos módulos da plataforma.
-- [ ] Finalização da gestão de empresas, usuários e permissões.
-- [ ] Aprimoramento do dashboard.
-- [ ] Finalização da gestão de propriedades rurais e talhões.
-- [ ] Consolidação do módulo de amostragem.
-- [ ] Integração completa com GPS e mapas.
-- [ ] Finalização do módulo de fotografias e documentos.
-- [ ] Desenvolvimento de relatórios técnicos.
-- [ ] Integração com dispositivos IoT.
-- [ ] Implementação de planos e assinaturas.
-- [ ] Testes integrados e publicação da primeira versão estável.
+- [x] Repositório e publicação inicial do frontend no GitHub Pages.
+- [x] Estrutura de backend com Cloudflare Workers.
+- [x] Integração com banco Turso / libSQL.
+- [x] Estrutura de autenticação com Better Auth.
+- [x] Estruturas de dados para empresas e associações de usuários.
+- [x] Estruturas de dados para propriedades, talhões e amostragem.
+- [x] Estruturas de dados para análises e resultados de solo.
+- [x] Estruturas de dados para dispositivos e leituras de sensores.
+- [ ] Consolidar e validar os fluxos de autenticação e autorização.
+- [ ] Finalizar a gestão de empresas, usuários e permissões.
+- [ ] Consolidar os módulos de propriedades e talhões.
+- [ ] Consolidar campanhas, pontos e amostras.
+- [ ] Finalizar mapas e recursos geográficos.
+- [ ] Aprimorar dashboards e relatórios técnicos.
+- [ ] Implementar e validar a integração IoT.
+- [ ] Definir planos, preços e limites comerciais.
+- [ ] Escolher e integrar um provedor de pagamentos.
+- [ ] Implementar cobrança recorrente, webhooks e gestão de assinaturas.
+- [ ] Realizar testes integrados e preparar uma versão estável.
 
 ## 🌎 Visão de futuro
 
-Transformar o SoloSmart em uma plataforma completa de gestão inteligente do solo, integrando amostragem, geolocalização, análise de dados, sensoriamento IoT e inteligência artificial.
-
-A visão é conectar informações de campo, análises laboratoriais e monitoramento contínuo em um único ambiente digital.
+Evoluir o SoloSmart para uma plataforma integrada de gestão inteligente do solo, conectando dados de campo, propriedades, amostras, análises laboratoriais e monitoramento contínuo. A partir dessa base, ampliar a capacidade de gerar indicadores e apoiar decisões agronômicas.
 
 ## 📄 Licença
 
-Projeto em desenvolvimento. A definição da licença de distribuição será realizada antes da publicação comercial.
+Projeto em desenvolvimento. A licença de distribuição será definida antes de uma eventual publicação comercial.
 
 ---
 
