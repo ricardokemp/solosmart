@@ -554,6 +554,62 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
     }
 
+
+    // ----- Consulta de análises laboratoriais para relatórios -----
+    const soilAnalysesMatch = url.pathname.match(/^\\/api\\/companies\\/([^/]+)\\/soil-analyses$/);
+    if (soilAnalysesMatch && request.method === "GET") {
+      const companyId = soilAnalysesMatch[1];
+      const { auth, client } = createAuth(env);
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
+        const profile = await getUserProfile(client, session.user.id);
+        if (!profile) return json({ error: "user_profile_not_found" }, 403);
+        const membership = await client.execute({
+          sql: `SELECT cm.company_id
+                FROM company_memberships cm
+                INNER JOIN companies co ON co.id = cm.company_id
+                WHERE cm.company_id = ? AND cm.user_id = ?
+                  AND cm.status = 'active' AND co.status = 'active'
+                LIMIT 1`,
+          args: [companyId, profile.id]
+        });
+        if (!membership.rows.length) return json({ error: "company_access_denied" }, 403);
+        const result = await client.execute({
+          sql: `SELECT
+                  sa.id AS analysis_id, sa.sample_id, sa.laboratory_name,
+                  sa.report_code, sa.analysed_at, sa.method_reference,
+                  sa.notes AS analysis_notes, ss.sample_code, ss.collected_at,
+                  ss.depth_from_cm, ss.depth_to_cm, ss.sample_kind,
+                  ss.status AS sample_status, sp.point_code,
+                  c.id AS campaign_id, c.name AS campaign_name, c.property_id,
+                  f.name AS field_name, sar.parameter_code, sar.parameter_name,
+                  sar.value_numeric, sar.value_text, sar.unit, sar.reference_range
+                FROM soil_analyses sa
+                INNER JOIN soil_samples ss
+                  ON ss.id = sa.sample_id AND ss.company_id = sa.company_id
+                INNER JOIN sampling_points sp
+                  ON sp.id = ss.sampling_point_id AND sp.company_id = ss.company_id
+                INNER JOIN sampling_campaigns c
+                  ON c.id = sp.campaign_id AND c.company_id = ss.company_id
+                LEFT JOIN fields f
+                  ON f.id = sp.field_id AND f.company_id = sp.company_id
+                LEFT JOIN soil_analysis_results sar
+                  ON sar.analysis_id = sa.id AND sar.company_id = sa.company_id
+                WHERE sa.company_id = ?
+                ORDER BY sa.analysed_at DESC, ss.sample_code COLLATE NOCASE,
+                         sar.parameter_code COLLATE NOCASE`,
+          args: [companyId]
+        });
+        return json({ analyses: result.rows });
+      } catch (error) {
+        console.error("soil_analyses_report_error:", error);
+        return json({ error: "soil_analyses_report_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
     const samplesMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/campaigns\/([^/]+)\/samples$/);
     if (samplesMatch && request.method === "GET") {
       const [, companyId, campaignId] = samplesMatch;
