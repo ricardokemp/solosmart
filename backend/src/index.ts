@@ -4,6 +4,7 @@ import { createAuth, type AuthEnv } from "./auth";
 interface Env extends AuthEnv {
   APP_ENV?: string;
   APP_ORIGIN: string;
+  PASSWORD_SETUP_TOKEN?: string;
   ASSETS: Fetcher;
 }
 
@@ -179,6 +180,60 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         return json({ status: "error", message: "Database connectivity check failed." }, 503);
       } finally {
         db.close();
+      }
+    }
+
+    // Configuração inicial de senha, protegida por segredo temporário do Worker.
+    // A rota só atende a conta previamente definida e recusa contas que já tenham credencial.
+    if (request.method === "POST" && url.pathname === "/api/admin/password-setup") {
+      const configuredToken = env.PASSWORD_SETUP_TOKEN || "";
+      const providedToken = request.headers.get("x-password-setup-token") || "";
+      if (!configuredToken || providedToken.length !== configuredToken.length || providedToken !== configuredToken) {
+        return json({ error: "unauthorized" }, 401);
+      }
+
+      const { auth, client } = createAuth(env);
+      try {
+        let body: any;
+        try { body = await request.json(); }
+        catch { return json({ error: "invalid_json" }, 400); }
+
+        const newPassword = typeof body?.password === "string" ? body.password : "";
+        if (newPassword.length < 8 || newPassword.length > 128) {
+          return json({ error: "invalid_password_length" }, 400);
+        }
+
+        const userResult = await client.execute({
+          sql: "SELECT id FROM \"user\" WHERE lower(email) = ? LIMIT 1",
+          args: ["kemp.ricardo@gmail.com"]
+        });
+        const user = userResult.rows[0];
+        if (!user) return json({ error: "target_user_not_found" }, 404);
+
+        const accountResult = await client.execute({
+          sql: "SELECT id FROM account WHERE userId = ? AND providerId = 'credential' LIMIT 1",
+          args: [String(user.id)]
+        });
+        if (accountResult.rows.length) {
+          return json({ error: "credential_already_exists" }, 409);
+        }
+
+        // O próprio Better Auth gera o hash scrypt e persiste pelo adaptador oficial.
+        const context = await auth.$context;
+        const passwordHash = await context.password.hash(newPassword);
+        await context.internalAdapter.createAccount({
+          accountId: String(user.id),
+          providerId: "credential",
+          userId: String(user.id),
+          password: passwordHash
+        });
+
+        return json({ success: true, message: "password_configured" });
+      } catch (error) {
+        console.error("password_setup_error:", error);
+        return json({ error: "password_setup_failed" }, 500);
+      } finally {
+        client.close();
       }
     }
 
