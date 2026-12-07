@@ -141,6 +141,21 @@ body{
  box-shadow:0 0 18px rgba(34,197,94,.20),inset 0 0 0 1px rgba(163,230,53,.22);
 }
 
+
+/* Ícones ilustrados dos indicadores, no padrão dos cartões dos módulos */
+.kpi .kpi-icon{
+ width:58px!important;height:58px!important;min-width:58px;flex:0 0 58px;
+ display:grid;place-items:center;padding:0;border-radius:15px!important;
+ background:linear-gradient(145deg,rgba(34,197,94,.22),rgba(163,230,53,.10))!important;
+ border:1px solid rgba(34,197,94,.30)!important;color:#b8f58b!important;
+ font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;
+ font-size:32px!important;line-height:1!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 4px 14px rgba(0,0,0,.12);
+ transition:transform .25s ease,box-shadow .25s ease,background .25s ease;
+}
+.kpi:hover .kpi-icon{transform:translateY(-2px) scale(1.07);background:linear-gradient(145deg,rgba(34,197,94,.30),rgba(163,230,53,.15))!important;box-shadow:0 0 18px rgba(34,197,94,.20),inset 0 0 0 1px rgba(163,230,53,.22)}
+@media(max-width:440px){.kpi .kpi-icon{width:48px!important;height:48px!important;min-width:48px;flex-basis:48px;font-size:27px!important}}
+
 </style>
 </head>
 <body>
@@ -178,10 +193,10 @@ body{
 <main class="content">
   <section class="welcome"><div><div class="eyebrow">Central de inteligência rural</div><h1 id="greeting">Bem-vindo ao SoloSmart</h1><p>Acompanhe suas propriedades, áreas, campanhas e amostragens em um só lugar.</p></div><div class="date-label" id="today"></div></section>
   <section class="kpis" aria-label="Indicadores da operação">
-    <article class="kpi"><div class="kpi-top"><span>Propriedades</span><span class="kpi-icon">🌾</span></div><div class="kpi-value" id="kpiProperties">--</div><div class="kpi-foot">Propriedades cadastradas</div></article>
-    <article class="kpi"><div class="kpi-top"><span>Área cadastrada</span><span class="kpi-icon">▧</span></div><div class="kpi-value" id="kpiArea">--</div><div class="kpi-foot">Soma das áreas informadas</div></article>
-    <article class="kpi"><div class="kpi-top"><span>Talhões</span><span class="kpi-icon">▦</span></div><div class="kpi-value" id="kpiFields">--</div><div class="kpi-foot">Talhões vinculados às propriedades</div></article>
-    <article class="kpi"><div class="kpi-top"><span>Campanhas</span><span class="kpi-icon">▤</span></div><div class="kpi-value" id="kpiCampaigns">--</div><div class="kpi-foot">Campanhas cadastradas</div></article>
+    <article class="kpi"><div class="kpi-top"><span>Propriedades</span><span class="kpi-icon" aria-hidden="true">🌾</span></div><div class="kpi-value" id="kpiProperties">--</div><div class="kpi-foot">Propriedades cadastradas</div></article>
+    <article class="kpi"><div class="kpi-top"><span>Área cadastrada</span><span class="kpi-icon" aria-hidden="true">🗺️</span></div><div class="kpi-value" id="kpiArea">--</div><div class="kpi-foot">Soma das áreas informadas</div></article>
+    <article class="kpi"><div class="kpi-top"><span>Talhões</span><span class="kpi-icon" aria-hidden="true">🟩</span></div><div class="kpi-value" id="kpiFields">--</div><div class="kpi-foot">Talhões vinculados às propriedades</div></article>
+    <article class="kpi"><div class="kpi-top"><span>Campanhas</span><span class="kpi-icon" aria-hidden="true">📋</span></div><div class="kpi-value" id="kpiCampaigns">--</div><div class="kpi-foot">Campanhas cadastradas</div></article>
   </section>
   <div class="grid-main">
     <div>
