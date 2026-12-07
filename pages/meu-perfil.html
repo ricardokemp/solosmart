@@ -793,6 +793,11 @@
     @media(max-width:900px){.sidebar{background:#061d13;box-shadow:16px 0 44px rgba(0,0,0,.35)}}
     @media(prefers-reduced-motion:reduce){.profile-summary,.profile-form-card,.security-card{animation:none}}
 
+    /* Marca superior idêntica à página Propriedades */
+    .marca{display:flex;align-items:center;gap:11px;color:#f0fff3;font-family:"Manrope",sans-serif;font-size:19px;font-weight:800;letter-spacing:-.6px;text-decoration:none}
+    .marca-simbolo{width:41px;height:41px;display:grid;place-items:center;flex-shrink:0;border-radius:13px;background:linear-gradient(135deg,#22c55e 0%,#15803d 100%);color:white;font-size:22px;box-shadow:0 6px 20px rgba(34,197,94,.25),inset 0 0 12px rgba(255,255,255,.2);transition:transform .25s ease,box-shadow .25s ease}
+    .marca:hover .marca-simbolo{transform:rotate(-7deg) scale(1.05);box-shadow:0 8px 24px rgba(34,197,94,.4)}
+
     /* Navegação padronizada com a referência da página Propriedades */
     .app-header{height:68px;background:rgba(7,27,19,.92);border-bottom:1px solid rgba(116,190,139,.18);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%)}
     .brand{min-width:258px;gap:12px}
@@ -1108,9 +1113,9 @@
         aria-controls="sidebar"
       >☰</button>
 
-      <a href="painel.html" class="brand" aria-label="SoloSmart, página inicial">
-        <div class="brand-mark" aria-hidden="true">🌱</div>
-        <div class="brand-name">Solo<span>Smart</span></div>
+      <a href="painel.html" class="marca" aria-label="SoloSmart, painel principal">
+        <span class="marca-simbolo" aria-hidden="true">🌱</span>
+        <span>SoloSmart</span>
       </a>
 
       <span class="header-caption">Gestão inteligente do campo</span>
