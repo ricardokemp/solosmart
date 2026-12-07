@@ -292,6 +292,7 @@ async function load(){
     document.getElementById("sumCompany").textContent=company?.name||"Não identificada";
     document.getElementById("accountCompany").textContent=company?.name||"Nenhuma empresa vinculada";
     if(!company?.id){
+      document.getElementById("firstAccess").hidden=false;
       ["kpiProperties","kpiFields","kpiCampaigns","kpiPoints","sumProperties","sumFields","sumCampaigns","sumPoints"].forEach(id=>document.getElementById(id).textContent="0");
       document.getElementById("kpiArea").textContent="--";
       document.getElementById("propertyList").innerHTML='<div class="empty">Nenhuma empresa vinculada à conta.<br>Configure os dados da empresa para visualizar os indicadores.</div>';
