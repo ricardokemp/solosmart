@@ -725,6 +725,337 @@
         animation-duration: 0.01ms !important;
       }
     }
+
+    /* IDENTIDADE VISUAL SOLOSMART */
+    :root {
+      --green: #22c55e;
+      --green-dark: #15803d;
+      --green-deep: #123c29;
+      --green-light: rgba(34,197,94,.12);
+      --lime: #a3e635;
+      --background: #071b13;
+      --surface: rgba(15,43,29,.82);
+      --text: #e5f3e9;
+      --muted: #a0b8a8;
+      --border: rgba(116,190,139,.16);
+      --shadow: 0 14px 38px rgba(0,0,0,.2);
+      --radius: 18px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(ellipse at 12% 5%,rgba(34,197,94,.13),transparent 34%),
+        radial-gradient(ellipse at 90% 85%,rgba(163,230,53,.055),transparent 32%),
+        #071b13;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes lineFlow {
+      from { background-position: 0 0; }
+      to { background-position: 200% 0; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0% { transform: scale(.9); opacity: .75; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+    @keyframes softFloat {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .app-header {
+      background: rgba(7,27,19,.88);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 5px 25px rgba(0,0,0,.17);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+    }
+    .app-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg,transparent,rgba(163,230,53,.65),transparent);
+      background-size: 200% 100%;
+      animation: lineFlow 5s linear infinite;
+      pointer-events: none;
+    }
+    .brand { color: #f0fff3; }
+    .brand-symbol {
+      background: linear-gradient(135deg,#22c55e,#15803d);
+      box-shadow: 0 6px 20px rgba(34,197,94,.25);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .brand:hover .brand-symbol {
+      transform: rotate(-7deg) scale(1.05);
+      box-shadow: 0 8px 24px rgba(34,197,94,.4);
+    }
+    .brand-name { color: #f0fff3; }
+    .brand-name span { color: #45d483; }
+    .menu-toggle {
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(34,197,94,.09);
+      color: #45d483;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .menu-toggle:hover {
+      background: rgba(34,197,94,.17);
+      transform: scale(1.04);
+    }
+    .user-name { color: var(--muted); }
+    .user-avatar {
+      border: 2px solid rgba(163,230,53,.2);
+      background: linear-gradient(135deg,#22c55e,#15803d);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(34,197,94,.2);
+    }
+    .logout-button {
+      min-height: 38px;
+      padding: 9px 15px;
+      border: 1px solid rgba(255,133,133,.2);
+      border-radius: 9px;
+      background: rgba(150,48,48,.13);
+      color: #ff9999;
+      transition: .2s ease;
+    }
+    .logout-button:hover {
+      background: rgba(180,55,55,.24);
+      border-color: rgba(255,133,133,.38);
+      transform: translateY(-1px);
+    }
+
+    .sidebar {
+      background: rgba(8,29,20,.94);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform .3s ease;
+    }
+    .nav-label {
+      color: #718d7a;
+      font-weight: 800;
+    }
+    .nav-link {
+      position: relative;
+      min-height: 44px;
+      margin: 0 0 4px;
+      border: 1px solid transparent;
+      color: #a4b9aa;
+      font-weight: 600;
+      transition: background .2s ease,color .2s ease,transform .2s ease,border-color .2s ease;
+    }
+    .nav-link:hover {
+      background: rgba(34,197,94,.09);
+      color: #d9f8df;
+      transform: translateX(3px);
+    }
+    .nav-link.active {
+      background: linear-gradient(110deg,rgba(34,197,94,.15),rgba(163,230,53,.05));
+      border-color: rgba(116,190,139,.35);
+      color: #b7f7c8;
+      box-shadow: inset 3px 0 0 #4ade80,0 4px 15px rgba(0,0,0,.12);
+    }
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      animation: pulseGlow 2s infinite alternate;
+    }
+    .nav-link i { color: inherit; }
+    .sidebar-footer {
+      border-color: var(--border);
+      background: rgba(15,43,29,.65);
+    }
+    .sidebar-footer strong { color: #b7f7c8; }
+    .sidebar-footer p { color: #81998a; }
+
+    .main-content {
+      min-height: calc(100vh - var(--header-height));
+      margin-top: var(--header-height);
+      padding-top: 34px;
+      animation: fadeUp .55s ease both;
+    }
+    .breadcrumb { color: #81998a; }
+    .page-heading h1 {
+      background: linear-gradient(110deg,#f0fff2 10%,#8ce8a7 55%,#a3e635 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .page-heading p { color: var(--muted); }
+
+    .info-banner {
+      border: 1px solid rgba(116,190,139,.2);
+      background: linear-gradient(110deg,rgba(34,197,94,.1),rgba(163,230,53,.035));
+      box-shadow: inset 3px 0 0 rgba(74,222,128,.65);
+      backdrop-filter: blur(12px);
+    }
+    .info-banner > i { color: #a3e635; }
+    .info-banner strong { color: #b7f7c8; }
+    .info-banner p { color: #a0b8a8; }
+
+    .section-title,.card-header h2 {
+      color: #e5f3e9;
+    }
+    .section-description,.card-header p { color: #81998a; }
+    .report-card,.filter-card,.preview-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(145deg,rgba(18,52,35,.92),rgba(10,34,23,.94));
+      box-shadow: 0 14px 38px rgba(0,0,0,.18);
+      backdrop-filter: blur(12px);
+    }
+    .report-card {
+      min-height: 205px;
+      transition: transform .3s ease,border-color .3s ease,box-shadow .3s ease;
+      animation: fadeUp .55s ease both;
+    }
+    .report-card:nth-child(2) { animation-delay: .06s; }
+    .report-card:nth-child(3) { animation-delay: .12s; }
+    .report-card:nth-child(4) { animation-delay: .18s; }
+    .report-card:nth-child(5) { animation-delay: .24s; }
+    .report-card:nth-child(6) { animation-delay: .3s; }
+    .report-card::after {
+      content: "";
+      position: absolute;
+      width: 145px;
+      height: 145px;
+      right: -75px;
+      bottom: -85px;
+      border-radius: 50%;
+      background: rgba(163,230,53,.055);
+      transition: transform .4s ease;
+      pointer-events: none;
+    }
+    .report-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(116,190,139,.36);
+      box-shadow: 0 19px 45px rgba(0,0,0,.27);
+    }
+    .report-card:hover::after { transform: scale(1.5); }
+    .report-icon,.preview-icon {
+      background: linear-gradient(135deg,rgba(34,197,94,.2),rgba(163,230,53,.08));
+      color: #a3e635;
+      border: 1px solid rgba(116,190,139,.16);
+      box-shadow: 0 8px 22px rgba(34,197,94,.08);
+      transition: transform .3s ease,box-shadow .3s ease;
+    }
+    .report-card:hover .report-icon {
+      transform: scale(1.08) rotate(-5deg);
+      box-shadow: 0 10px 25px rgba(34,197,94,.15);
+    }
+    .report-card h3,.preview-content h3 { color: #e5f3e9; }
+    .report-card p,.preview-content p { color: #a0b8a8; }
+    .report-card-footer {
+      border-color: rgba(116,190,139,.13);
+      color: #81998a;
+    }
+    .report-card-footer i { color: #45d483; }
+
+    .filter-card,.preview-card { overflow: hidden; }
+    .card-header { border-color: var(--border); }
+    .form-group label { color: #b3c9b9; }
+    .form-control {
+      border: 1px solid rgba(116,190,139,.2);
+      border-radius: 10px;
+      background: rgba(5,25,16,.72);
+      color: #e5f3e9;
+      transition: border-color .2s,box-shadow .2s,background .2s;
+    }
+    .form-control:focus {
+      border-color: #45d483;
+      background: rgba(5,25,16,.92);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.12);
+    }
+    .form-control:disabled {
+      background: rgba(5,25,16,.42);
+      color: #718d7a;
+      border-color: rgba(116,190,139,.1);
+    }
+    .form-control option { background: #0b2419; color: #e5f3e9; }
+    .primary-button {
+      background: linear-gradient(135deg,#22c55e,#15803d);
+      box-shadow: 0 8px 20px rgba(34,197,94,.16);
+      transition: transform .25s,box-shadow .25s,filter .25s;
+    }
+    .primary-button:hover:not(:disabled) {
+      background: linear-gradient(135deg,#45d483,#16a34a);
+      box-shadow: 0 11px 25px rgba(34,197,94,.24);
+      transform: translateY(-2px);
+    }
+    .secondary-button {
+      border-color: var(--border);
+      background: rgba(34,197,94,.06);
+      color: #b3c9b9;
+      transition: .2s ease;
+    }
+    .secondary-button:hover:not(:disabled) {
+      background: rgba(34,197,94,.13);
+      border-color: var(--border-strong);
+      color: #e5f3e9;
+    }
+    .preview-content { min-height: 300px; }
+    .status-label {
+      border: 1px solid rgba(116,190,139,.18);
+      background: rgba(34,197,94,.08);
+      color: #a0b8a8;
+    }
+    .message.error {
+      border: 1px solid rgba(255,133,133,.25);
+      background: rgba(150,48,48,.13);
+      color: #ff9999;
+    }
+    .page-footer { color: #718d7a; }
+    .overlay {
+      background: rgba(0,0,0,.58);
+      backdrop-filter: blur(3px);
+    }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
+      outline: 3px solid rgba(34,197,94,.55);
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        background: rgba(8,29,20,.97);
+        box-shadow: 15px 0 35px rgba(0,0,0,.25);
+      }
+      .menu-toggle { display: grid; }
+    }
+    @media (max-width: 650px) {
+      .app-header { padding: 0 15px; }
+      .brand { min-width: auto; }
+      .user-name,.logout-button span { display: none; }
+      .logout-button { padding: 9px 11px; }
+      .main-content { padding: calc(var(--header-height) + 25px) 15px 30px; }
+      .page-heading { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
   </style>
 </head>
 
@@ -861,9 +1192,9 @@
         <div>
           <strong>Central de relatórios</strong>
           <p>
-            A estrutura da área de relatórios está preparada. A geração de
-            documentos e a consulta de dados serão habilitadas após a integração
-            com as informações disponíveis no backend do SoloSmart.
+            Consulte as categorias disponíveis e prepare os critérios da sua
+            consulta. A geração de arquivos será liberada conforme cada conjunto
+            de dados estiver conectado ao ambiente do SoloSmart.
           </p>
         </div>
       </section>
@@ -887,7 +1218,7 @@
             </p>
             <div class="report-card-footer">
               <span><i class="fa-solid fa-database"></i> Dados de amostras</span>
-              <span>Em preparação</span>
+              <span><i class="fa-solid fa-hourglass-half"></i> Em configuração</span>
             </div>
           </article>
 
@@ -1048,8 +1379,9 @@
           <h3>Nenhum relatório gerado</h3>
 
           <p>
-            Assim que a integração estiver disponível, você poderá selecionar
-            os filtros, gerar relatórios e visualizar os resultados nesta área.
+            A área de relatórios está preparada para receber consultas e
+            documentos. A geração será ativada quando a fonte de dados da
+            categoria selecionada estiver disponível.
           </p>
 
           <span class="status-label">
