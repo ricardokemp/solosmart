@@ -27,8 +27,8 @@
 .topbar{height:var(--header);padding:0 28px;background:rgba(7,27,19,.88);border-bottom:1px solid var(--line);box-shadow:0 5px 25px rgba(0,0,0,.17);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%)}
 .topbar::after{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(163,230,53,.65),transparent);background-size:200% 100%;animation:empresaLineFlow 5s linear infinite;pointer-events:none}
 .marca{gap:11px;font-size:19px;letter-spacing:-.6px}
-.marca-simbolo{width:41px;height:41px;border-radius:13px;background:linear-gradient(135deg,#22c55e 0%,#15803d 100%);font-size:0;box-shadow:0 6px 20px rgba(34,197,94,.25),inset 0 0 12px rgba(255,255,255,.2)}
-.marca-simbolo svg{width:29px;height:29px;display:block}
+.marca-simbolo{width:41px;height:41px;border-radius:13px;background:linear-gradient(135deg,#22c55e 0%,#15803d 100%);font-size:22px;box-shadow:0 6px 20px rgba(34,197,94,.25),inset 0 0 12px rgba(255,255,255,.2)}
+
 .sidebar{top:var(--header);width:var(--sidebar);padding:25px 0;background:rgba(8,29,20,.96);border-right:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .sidebar-secao{margin:0 0 10px;padding:0 23px;color:#718d7a;font-size:10px;font-weight:800;letter-spacing:1.1px}
 .sidebar nav{display:flex;flex-direction:column;gap:4px;margin-bottom:25px}
@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-marca"><button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false" type="button">☰</button><a href="dashboard.html" class="marca" aria-label="SoloSmart, dashboard principal"><span class="marca-simbolo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 29V16" stroke="#D9F99D" stroke-width="3.2" stroke-linecap="round"/><path d="M20 18C11.8 18 8 13.8 8 7.5C15.2 7.5 20 10.8 20 18Z" fill="#A3E635"/><path d="M20 21C20 13.5 24.8 9.5 33 9.5C33 17 28.5 21 20 21Z" fill="#D9F99D"/><path d="M10 31.5C12.5 27.7 16 26 20 26C24 26 27.5 27.7 30 31.5C25.5 34.5 14.5 34.5 10 31.5Z" fill="#A56B52"/></svg></span><span>SoloSmart</span></a></div><div class="topbar-acoes"><div class="usuario-topo"><div class="avatar" id="avatarTopo">?</div><span class="nome-topo" id="nomeTopo">Carregando...</span></div><button class="botao-sair" id="botaoSair" type="button">Sair</button></div></header>
+<header class="topbar"><div class="topbar-marca"><button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false" type="button">☰</button><a href="dashboard.html" class="marca" aria-label="SoloSmart, dashboard principal"><span class="marca-simbolo" aria-hidden="true">🌱</span><span>SoloSmart</span></a></div><div class="topbar-acoes"><div class="usuario-topo"><div class="avatar" id="avatarTopo">?</div><span class="nome-topo" id="nomeTopo">Carregando...</span></div><button class="botao-sair" id="botaoSair" type="button">Sair</button></div></header>
 <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
 <div class="sidebar-secao">Principal</div><nav><a href="dashboard.html"><span class="icone">📊</span>Dashboard</a><a href="propriedades.html"><span class="icone">🌾</span>Propriedades</a><a href="talhoes.html"><span class="icone">🔲</span>Talhões</a><a href="amostras.html"><span class="icone">🧪</span>Amostras</a><a href="mapas.html"><span class="icone">🗺️</span>Mapas</a></nav>
 <div class="sidebar-secao">Gestão</div><nav><a href="campanhas.html"><span class="icone">📋</span>Campanhas</a><a href="relatorios.html"><span class="icone">📈</span>Relatórios</a></nav>
