@@ -1,0 +1,65 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1136 >>
+stream
+BT
+/F1 10 Tf
+50 790 Td
+14 TL
+(SOLOSMART) Tj
+T* (RELATORIO DEMONSTRATIVO DE ANALISE DE SOLO) Tj
+T* (DOCUMENTO FICTICIO PARA TESTE DO SISTEMA) Tj
+T* (SEM VALIDADE LABORATORIAL OU AGRONOMICA) Tj
+T* () Tj
+T* (ATENCAO: arquivo de demonstracao gerado para testar a abertura de PDFs.) Tj
+T* (Nao e um laudo oficial e nao deve ser usado para decisoes agricolas.) Tj
+T* () Tj
+T* (IDENTIFICACAO) Tj
+T* (Propriedade: Fazenda Modelo) Tj
+T* (Talhao: Talhao Sul \(T-002\)) Tj
+T* (Campanha: Analise de Solo Sul 2026) Tj
+T* (Ponto de amostragem: PS-001) Tj
+T* (Amostra: AM-SUL-001) Tj
+T* (Referencia demonstrativa: LAUDO-SUL-001) Tj
+T* (Profundidade: 0 a 20 cm) Tj
+T* (Laboratorio: identificacao demonstrativa) Tj
+T* () Tj
+T* (RESULTADOS DE EXEMPLO CADASTRADOS NO SISTEMA) Tj
+T* (pH: 5.8) Tj
+T* (Fosforo \(P\): 12.3 mg/dm3) Tj
+T* (Potassio \(K\): 98 mg/dm3) Tj
+T* (Materia organica: 2.2 %) Tj
+T* () Tj
+T* (Os valores reproduzem dados de exemplo ja cadastrados no SoloSmart.) Tj
+T* (A interpretacao depende de validacao laboratorial e profissional habilitado.) Tj
+T* () Tj
+T* (SoloSmart | Documento demonstrativo | Nao utilizar como laudo oficial) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1505
+%%EOF
