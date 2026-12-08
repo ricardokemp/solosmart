@@ -612,6 +612,31 @@
       transform: none;
     }
 
+    .filtro-campanhas {
+      display:grid; grid-template-columns:minmax(240px,1fr) auto; gap:14px;
+      align-items:end; margin:0 0 18px; padding:16px;
+      border:1px solid var(--border); border-radius:11px;
+      background:rgba(5,26,17,.28);
+    }
+    .filtro-campanhas .campo select {
+      width:100%; min-width:0; height:45px; padding:0 13px;
+      border:1px solid var(--border); border-radius:9px;
+      background:rgba(5,26,17,.42); color:var(--text); font-size:13px;
+    }
+    .filtro-campanhas-acoes {display:flex; gap:9px}
+    .filtro-campanhas-acoes .btn {min-width:125px}
+    .btn-limpar-filtro {
+      min-height:45px; padding:0 16px; border:1px solid var(--border-strong);
+      border-radius:9px; background:rgba(255,255,255,.04);
+      color:var(--text-secondary); font-size:12px; font-weight:800; cursor:pointer;
+    }
+    .btn-limpar-filtro:disabled,.filtro-campanhas-acoes .btn:disabled {opacity:.5;cursor:not-allowed}
+    @media(max-width:650px) {
+      .filtro-campanhas {grid-template-columns:1fr}
+      .filtro-campanhas-acoes {display:grid;grid-template-columns:1fr 1fr}
+      .filtro-campanhas-acoes .btn {min-width:0}
+    }
+
     /* LISTAGEM */
     .tabela-container {
       width: 100%;
@@ -966,6 +991,19 @@
           <span class="lista-contagem" id="contadorCampanhas">Carregando...</span>
         </div>
 
+        <div class="filtro-campanhas">
+          <div class="campo">
+            <label for="filtroPropriedadeCampanhas">Filtrar campanhas por propriedade</label>
+            <select id="filtroPropriedadeCampanhas" disabled>
+              <option value="">Todas as propriedades</option>
+            </select>
+          </div>
+          <div class="filtro-campanhas-acoes">
+            <button type="button" id="btnConsultarCampanhas" class="btn" disabled>⌕ Consultar</button>
+            <button type="button" id="btnLimparCampanhas" class="btn-limpar-filtro" disabled>Limpar</button>
+          </div>
+        </div>
+
         <div id="loadingTabela" class="loading" role="status">
           <span class="spinner"></span> Carregando campanhas...
         </div>
@@ -1011,6 +1049,8 @@
     let empresasVinculadas = [];
     let listaPropriedades = [];
     let cadastroEmAndamento = false;
+    let todasAsCampanhas = [];
+    let propriedadeFiltradaId = "";
 
     // Funções de API
     async function api(path, options = {}) {
@@ -1047,6 +1087,9 @@
     const elementoContador = document.getElementById("contadorCampanhas");
     const elementoSelectPropriedade = document.getElementById("propriedade");
     const elementoBotaoSalvar = document.getElementById("btnSalvar");
+    const filtroPropriedadeCampanhas = document.getElementById("filtroPropriedadeCampanhas");
+    const btnConsultarCampanhas = document.getElementById("btnConsultarCampanhas");
+    const btnLimparCampanhas = document.getElementById("btnLimparCampanhas");
 
     let temporizadorMensagem = null;
 
@@ -1129,6 +1172,20 @@
         elementoSelectPropriedade.appendChild(opcao);
       });
       elementoSelectPropriedade.disabled = listaPropriedades.length === 0;
+      filtroPropriedadeCampanhas.replaceChildren();
+      const opcaoTodas = document.createElement("option");
+      opcaoTodas.value = "";
+      opcaoTodas.textContent = "Todas as propriedades";
+      filtroPropriedadeCampanhas.appendChild(opcaoTodas);
+      listaPropriedades.forEach(prop => {
+        const opcao = document.createElement("option");
+        opcao.value = String(prop.id);
+        opcao.textContent = prop.name + " · " + prop.company_name;
+        filtroPropriedadeCampanhas.appendChild(opcao);
+      });
+      filtroPropriedadeCampanhas.disabled = listaPropriedades.length === 0;
+      btnConsultarCampanhas.disabled = listaPropriedades.length === 0;
+      btnLimparCampanhas.disabled = true;
       atualizarEstadoBotao();
       if (!listaPropriedades.length) elementoSelectPropriedade.innerHTML = '<option value="">Cadastre uma propriedade primeiro</option>';
     }
@@ -1145,7 +1202,8 @@
           const dados = await response.json();
           return (dados.campaigns || []).map(c => ({...c, company_id: empresa.id, company_name: empresa.name}));
         }));
-        renderizarTabela(grupos.flat());
+        todasAsCampanhas = grupos.flat();
+        aplicarFiltroCampanhas();
       } catch (erro) {
         elementoErro.textContent = erro.message || "Erro ao carregar campanhas.";
         elementoErro.style.display = "block";
@@ -1154,6 +1212,25 @@
         elementoLoading.style.display = "none";
       }
     }
+
+    function aplicarFiltroCampanhas() {
+      const filtradas = propriedadeFiltradaId
+        ? todasAsCampanhas.filter(c => String(c.property_id) === String(propriedadeFiltradaId))
+        : todasAsCampanhas;
+      renderizarTabela(filtradas);
+      btnLimparCampanhas.disabled = !propriedadeFiltradaId;
+    }
+
+    btnConsultarCampanhas.addEventListener("click", () => {
+      propriedadeFiltradaId = filtroPropriedadeCampanhas.value;
+      aplicarFiltroCampanhas();
+    });
+
+    btnLimparCampanhas.addEventListener("click", () => {
+      propriedadeFiltradaId = "";
+      filtroPropriedadeCampanhas.value = "";
+      aplicarFiltroCampanhas();
+    });
 
     function renderizarTabela(campanhas) {
       elementoCorpoTabela.replaceChildren();
