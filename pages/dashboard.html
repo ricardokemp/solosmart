@@ -187,6 +187,19 @@ body{
  .nav a.active{font-weight:800}
  .nav-icon{width:22px;height:22px;font-size:16px;flex:0 0 22px}
  
+/* CABEÇALHO E MARCA NO MESMO PADRÃO DOS DEMAIS MÓDULOS */
+.topbar{height:var(--header-height);padding:0 28px}
+.topbar-marca{display:flex;align-items:center;gap:13px;min-width:0}
+.marca{display:flex;align-items:center;gap:11px;color:#f0fff3;font:800 19px Manrope,sans-serif;letter-spacing:-.6px;text-decoration:none}
+.marca-simbolo{width:41px;height:41px;display:grid;place-items:center;flex-shrink:0;border-radius:13px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-size:22px;box-shadow:0 6px 20px rgba(34,197,94,.25),inset 0 0 12px rgba(255,255,255,.2);transition:transform .25s ease,box-shadow .25s ease}
+.marca:hover .marca-simbolo{transform:rotate(-7deg) scale(1.05);box-shadow:0 8px 24px rgba(34,197,94,.4)}
+.topbar-acoes{display:flex;align-items:center;gap:20px}
+.usuario-topo{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;font-weight:600;min-width:0}
+.nome-topo{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar{top:var(--header-height)}
+@media(max-width:900px){.topbar{padding:0 16px}}
+@media(max-width:600px){.topbar{padding:0 12px}.topbar-acoes{gap:9px}.nome-topo{max-width:110px}}
+
 </style>
 </head>
 <body>
@@ -198,7 +211,6 @@ body{
 </div>
 
 <aside class="sidebar" id="sidebar">
-  <a class="brand" href="dashboard.html"><span class="brand-mark">🌱</span><span>SoloSmart</span></a>
   <div class="nav-label">Principal</div>
   <nav class="nav" aria-label="Principal">
     <a class="active" href="dashboard.html"><span class="nav-icon" aria-hidden="true">📊</span>Dashboard</a>
@@ -224,8 +236,20 @@ body{
 <div class="mobile-overlay" id="mobileOverlay"></div>
 <div class="main">
 <header class="topbar">
-  <div style="display:flex;align-items:center;gap:13px"><button class="menu-mobile" id="menuMobile" aria-label="Abrir menu">☰</button><div class="top-title">Dashboard</div></div>
-  <div class="top-actions"><span class="company-name" id="companyName">Ambiente de gestão</span><div class="user-chip"><span class="avatar" id="avatar">?</span><span id="userName">Carregando...</span></div><button class="botao-sair" id="botaoSair" type="button">Sair</button></div>
+  <div class="topbar-marca">
+    <button class="menu-mobile" id="menuMobile" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <a href="dashboard.html" class="marca" aria-label="SoloSmart, dashboard principal">
+      <span class="marca-simbolo" aria-hidden="true">🌱</span>
+      <span>SoloSmart</span>
+    </a>
+  </div>
+  <div class="topbar-acoes">
+    <div class="usuario-topo">
+      <div class="avatar" id="avatar">?</div>
+      <span class="nome-topo" id="userName">Carregando...</span>
+    </div>
+    <button id="botaoSair" class="botao-sair" type="button">Sair</button>
+  </div>
 </header>
 <main class="content">
   <section class="welcome"><div><div class="eyebrow">Central de inteligência rural</div><h1 id="greeting">Bem-vindo ao SoloSmart</h1><p>Acompanhe suas propriedades, áreas, campanhas e amostragens em um só lugar.</p></div><div class="date-label" id="today"></div></section>
