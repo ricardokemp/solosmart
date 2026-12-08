@@ -384,6 +384,99 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
     }
 
+    if (url.pathname === "/api/overview" && request.method === "GET") {
+      const { auth, client } = createAuth(env);
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session?.user?.id) return json({ error: "unauthorized" }, 401);
+        const profile = await getUserProfile(client, session.user.id);
+        if (!profile) return json({ error: "user_profile_not_found" }, 403);
+
+        const membershipFilter = `
+          EXISTS (
+            SELECT 1
+            FROM company_memberships cm
+            INNER JOIN companies co
+              ON co.id = cm.company_id
+             AND co.status = 'active'
+            WHERE cm.company_id = entity.company_id
+              AND cm.user_id = ?
+              AND cm.status = 'active'
+          )
+        `;
+
+        const companiesResult = await client.execute({
+          sql: `SELECT c.id, c.name, c.status, cm.role
+                FROM company_memberships cm
+                INNER JOIN companies c ON c.id = cm.company_id
+                WHERE cm.user_id = ?
+                  AND cm.status = 'active'
+                  AND c.status = 'active'
+                ORDER BY c.name COLLATE NOCASE`,
+          args: [profile.id]
+        });
+
+        const propertiesResult = await client.execute({
+          sql: `SELECT p.id, p.company_id, c.name AS company_name,
+                       p.name, p.municipality, p.state_code,
+                       p.total_area_ha, p.status, p.created_at
+                FROM properties p
+                INNER JOIN companies c ON c.id = p.company_id
+                WHERE p.status != 'archived'
+                  AND EXISTS (
+                    SELECT 1
+                    FROM company_memberships cm
+                    INNER JOIN companies co
+                      ON co.id = cm.company_id
+                     AND co.status = 'active'
+                    WHERE cm.company_id = p.company_id
+                      AND cm.user_id = ?
+                      AND cm.status = 'active'
+                  )
+                ORDER BY c.name COLLATE NOCASE, p.name COLLATE NOCASE`,
+          args: [profile.id]
+        });
+
+        const [fieldsResult, campaignsResult, pointsResult] = await Promise.all([
+          client.execute({
+            sql: `SELECT COUNT(*) AS total
+                  FROM fields entity
+                  WHERE entity.status != 'archived'
+                    AND ${membershipFilter}`,
+            args: [profile.id]
+          }),
+          client.execute({
+            sql: `SELECT COUNT(*) AS total
+                  FROM sampling_campaigns entity
+                  WHERE ${membershipFilter}`,
+            args: [profile.id]
+          }),
+          client.execute({
+            sql: `SELECT COUNT(*) AS total
+                  FROM sampling_points entity
+                  WHERE ${membershipFilter}`,
+            args: [profile.id]
+          })
+        ]);
+
+        return json({
+          companies: companiesResult.rows,
+          properties: propertiesResult.rows,
+          totals: {
+            properties: propertiesResult.rows.length,
+            fields: Number(fieldsResult.rows[0]?.total || 0),
+            campaigns: Number(campaignsResult.rows[0]?.total || 0),
+            points: Number(pointsResult.rows[0]?.total || 0)
+          }
+        });
+      } catch (error) {
+        console.error("overview_error:", error);
+        return json({ error: "overview_failed" }, 500);
+      } finally {
+        client.close();
+      }
+    }
+
     const propertiesMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/properties$/);
     if (propertiesMatch && (request.method === "GET" || request.method === "POST")) {
       const companyId = propertiesMatch[1];
