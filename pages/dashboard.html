@@ -309,41 +309,48 @@ async function load(){
     try{const boot=await api("/api/profile/bootstrap",{method:"POST"});if(boot.ok){const data=await boot.json();profile=data.profile||null}}catch(e){console.warn("Não foi possível consultar o perfil:",e)}
     document.getElementById("accountProfile").textContent=profile?.full_name||profile?.role||"Não informado";
     document.getElementById("accountStatus").textContent=profile?.status||"Ativo";
-    let company=null;
-    try{const r=await api("/api/companies");if(r.ok){const d=await r.json();company=d.companies?.[0]||null}}catch(e){}
-    document.getElementById("companyName").textContent=company?.name||"Ambiente de gestão";
-    document.getElementById("sumCompany").textContent=company?.name||"Não identificada";
-    document.getElementById("accountCompany").textContent=company?.name||"Nenhuma empresa vinculada";
-    if(!company?.id){
+    const overviewResponse=await api("/api/overview");
+    if(!overviewResponse.ok)throw new Error("Não foi possível consultar os dados das empresas vinculadas.");
+    const overview=await overviewResponse.json();
+    const companies=overview.companies||[];
+    const properties=overview.properties||[];
+    const totals=overview.totals||{};
+    const companyLabel=companies.length===1?companies[0].name:(companies.length+" empresas vinculadas");
+    document.getElementById("companyName").textContent=companyLabel||"Sem empresa vinculada";
+    document.getElementById("sumCompany").textContent=companies.map(c=>c.name).join(" · ")||"Não identificada";
+    document.getElementById("accountCompany").textContent=companyLabel||"Nenhuma empresa vinculada";
+
+    if(!companies.length){
       document.getElementById("firstAccess").hidden=false;
       ["kpiProperties","kpiFields","kpiCampaigns","kpiPoints","sumProperties","sumFields","sumCampaigns","sumPoints"].forEach(id=>document.getElementById(id).textContent="0");
-      document.getElementById("kpiArea").textContent="--";
-      document.getElementById("propertyList").innerHTML='<div class="empty">Nenhuma empresa vinculada à conta.<br>Configure os dados da empresa para visualizar os indicadores.</div>';
+      document.getElementById("kpiArea").textContent="0 ha";
+      document.getElementById("propertyList").innerHTML='<div class="empty">Nenhuma empresa vinculada à conta.<br><a href="empresa.html">Cadastrar empresa</a></div>';
       return;
     }
-    const [rp,rc]=await Promise.all([api("/api/companies/"+company.id+"/properties"),api("/api/companies/"+company.id+"/campaigns")]);
-    if(!rp.ok||!rc.ok)throw new Error("Não foi possível consultar os dados da empresa.");
-    const [pd,cd]=await Promise.all([rp.json(),rc.json()]);
-    const properties=pd.properties||[],campaigns=cd.campaigns||[];
-    const fieldsByProperty=await Promise.all(properties.map(async p=>{const r=await api("/api/companies/"+company.id+"/properties/"+p.id+"/fields");if(!r.ok)return [];const d=await r.json();return d.fields||[]}));
-    const totalFields=fieldsByProperty.reduce((n,a)=>n+a.length,0);
-    const pointsByCampaign=await Promise.all(campaigns.map(async c=>{const r=await api("/api/companies/"+company.id+"/campaigns/"+c.id+"/points");if(!r.ok)return [];const d=await r.json();return d.points||[]}));
-    const totalPoints=pointsByCampaign.reduce((n,a)=>n+a.length,0);
-    const areas=properties.map(areaValue).filter(v=>v!==null);
-    const totalArea=areas.reduce((a,b)=>a+b,0);
+
+    const totalArea=properties.reduce((sum,p)=>sum+(areaValue(p)||0),0);
     document.getElementById("firstAccess").hidden=properties.length!==0;
-    document.getElementById("kpiProperties").textContent=number(properties.length);
-    document.getElementById("kpiArea").textContent=areas.length?number(totalArea)+" ha":"Não informado";
-    document.getElementById("kpiFields").textContent=number(totalFields);
-    document.getElementById("kpiCampaigns").textContent=number(campaigns.length);
-    document.getElementById("kpiPoints").textContent=number(totalPoints);
-    document.getElementById("sumProperties").textContent=number(properties.length);
-    document.getElementById("sumFields").textContent=number(totalFields);
-    document.getElementById("sumCampaigns").textContent=number(campaigns.length);
-    document.getElementById("sumPoints").textContent=number(totalPoints);
+    document.getElementById("kpiProperties").textContent=number(totals.properties??properties.length);
+    document.getElementById("kpiArea").textContent=number(totalArea)+" ha";
+    document.getElementById("kpiFields").textContent=number(totals.fields);
+    document.getElementById("kpiCampaigns").textContent=number(totals.campaigns);
+    document.getElementById("kpiPoints").textContent=number(totals.points);
+    document.getElementById("sumProperties").textContent=number(totals.properties??properties.length);
+    document.getElementById("sumFields").textContent=number(totals.fields);
+    document.getElementById("sumCampaigns").textContent=number(totals.campaigns);
+    document.getElementById("sumPoints").textContent=number(totals.points);
+
     const list=document.getElementById("propertyList");
-    if(!properties.length){list.innerHTML='<div class="empty">Você ainda não cadastrou propriedades.<br><a href="propriedades.html">Cadastrar propriedade</a></div>'}
-    else{list.innerHTML=properties.slice(0,6).map(p=>{const a=areaValue(p);const title=p.name||p.property_name||"Propriedade";const detail=[p.city,p.state].filter(Boolean).join(", ")||(a!==null?number(a)+" ha":"Cadastro ativo");return '<div class="property"><div class="property-icon">🌾</div><div class="property-info"><strong>'+escapeHtml(title)+'</strong><span>'+escapeHtml(detail)+'</span></div><span class="status">Cadastrada</span></div>'}).join("")}
+    if(!properties.length){
+      list.innerHTML='<div class="empty">Você ainda não cadastrou propriedades.<br><a href="propriedades.html">Cadastrar propriedade</a></div>';
+    }else{
+      list.innerHTML=properties.slice(0,8).map(p=>{
+        const a=areaValue(p);
+        const title=p.name||p.property_name||"Propriedade";
+        const detail=[p.company_name,[p.municipality,p.state_code].filter(Boolean).join(" / "),a!==null?number(a)+" ha":null].filter(Boolean).join(" · ");
+        return '<div class="property"><div class="property-icon">🌾</div><div class="property-info"><strong>'+escapeHtml(title)+'</strong><span>'+escapeHtml(detail||"Cadastro ativo")+'</span></div><span class="status">Cadastrada</span></div>';
+      }).join("");
+    }
   }catch(error){
     console.error("Erro ao carregar dashboard:",error);
     document.getElementById("propertyList").innerHTML='<div class="empty error">Não foi possível carregar os dados agora. Atualize a página ou tente novamente mais tarde.</div>';
