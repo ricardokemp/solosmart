@@ -607,6 +607,38 @@
       transform: none;
     }
 
+
+    .filtro-talhoes {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      margin: 0 0 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(5,26,17,.28);
+    }
+    .filtro-talhoes .campo { max-width: 520px; }
+    .filtro-acoes { display: flex; gap: 8px; }
+    .btn-secundario {
+      min-height: 45px;
+      padding: 0 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: rgba(34,197,94,.08);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secundario:hover { background: rgba(34,197,94,.15); color: var(--text); }
+    @media (max-width: 600px) {
+      .filtro-talhoes { grid-template-columns: 1fr; }
+      .filtro-acoes { width: 100%; }
+      .filtro-acoes .btn { flex: 1; }
+    }
+
     /* LISTAGEM */
     .lista-cabecalho {
       display: flex;
@@ -990,6 +1022,19 @@
           <span class="lista-contagem" id="contadorTalhoes">Carregando...</span>
         </div>
 
+        <div class="filtro-talhoes">
+          <div class="campo">
+            <label for="filtroPropriedade">Filtrar talhões por propriedade</label>
+            <select id="filtroPropriedade" disabled>
+              <option value="">Todas as propriedades</option>
+            </select>
+          </div>
+          <div class="filtro-acoes">
+            <button type="button" id="btnConsultarTalhoes" class="btn" disabled>⌕ Consultar</button>
+            <button type="button" id="btnLimparFiltro" class="btn-secundario" disabled>Limpar</button>
+          </div>
+        </div>
+
         <div id="loadingTabela" class="loading">
           <span class="spinner"></span> Carregando talhões...
         </div>
@@ -1035,6 +1080,8 @@
     let empresasVinculadas = [];
     let listaPropriedades = [];
     let cadastroEmAndamento = false;
+    let todosOsTalhoes = [];
+    let propriedadeFiltradaId = "";
 
     // Funções de API
     async function api(path, options = {}) {
@@ -1071,6 +1118,9 @@
     const elementoContador = document.getElementById("contadorTalhoes");
     const elementoSelectPropriedade = document.getElementById("propriedade");
     const elementoBotaoSalvar = document.getElementById("btnSalvar");
+    const elementoFiltroPropriedade = document.getElementById("filtroPropriedade");
+    const elementoBotaoConsultar = document.getElementById("btnConsultarTalhoes");
+    const elementoBotaoLimparFiltro = document.getElementById("btnLimparFiltro");
 
     let temporizadorMensagem = null;
 
@@ -1148,8 +1198,21 @@
         elementoSelectPropriedade.appendChild(opcao);
       });
       elementoSelectPropriedade.disabled = listaPropriedades.length === 0;
+      elementoFiltroPropriedade.innerHTML = '<option value="">Todas as propriedades</option>';
+      listaPropriedades.forEach(prop => {
+        const opcaoFiltro = document.createElement("option");
+        opcaoFiltro.value = String(prop.id);
+        opcaoFiltro.textContent = prop.name + " · " + prop.company_name;
+        elementoFiltroPropriedade.appendChild(opcaoFiltro);
+      });
+      elementoFiltroPropriedade.disabled = listaPropriedades.length === 0;
+      elementoBotaoConsultar.disabled = listaPropriedades.length === 0;
+      elementoBotaoLimparFiltro.disabled = true;
       atualizarEstadoBotao();
-      if (!listaPropriedades.length) elementoSelectPropriedade.innerHTML = '<option value="">Cadastre uma propriedade primeiro</option>';
+      if (!listaPropriedades.length) {
+        elementoSelectPropriedade.innerHTML = '<option value="">Cadastre uma propriedade primeiro</option>';
+        elementoFiltroPropriedade.innerHTML = '<option value="">Nenhuma propriedade disponível</option>';
+      }
     }
 
     async function carregarTalhoes() {
@@ -1164,7 +1227,8 @@
           const dados = await response.json();
           return (dados.fields || []).map(field => ({...field, property_id: prop.id, property_name: prop.name, company_id: prop.company_id, company_name: prop.company_name}));
         }));
-        renderizarTabela(grupos.flat());
+        todosOsTalhoes = grupos.flat();
+        aplicarFiltroTalhoes();
       } catch (erro) {
         elementoErro.textContent = erro.message || "Erro ao carregar talhões.";
         elementoErro.style.display = "block";
@@ -1173,6 +1237,29 @@
         elementoLoading.style.display = "none";
       }
     }
+
+    function aplicarFiltroTalhoes() {
+      const selecionada = propriedadeFiltradaId;
+      const resultado = selecionada
+        ? todosOsTalhoes.filter(t => String(t.property_id) === String(selecionada))
+        : todosOsTalhoes;
+      renderizarTabela(resultado);
+      const filtrando = Boolean(selecionada);
+      elementoBotaoLimparFiltro.disabled = !filtrando;
+      const prop = listaPropriedades.find(p => String(p.id) === String(selecionada));
+      elementoContador.title = prop ? "Propriedade: " + prop.name : "Todas as propriedades";
+    }
+
+    elementoBotaoConsultar.addEventListener("click", () => {
+      propriedadeFiltradaId = elementoFiltroPropriedade.value;
+      aplicarFiltroTalhoes();
+    });
+
+    elementoBotaoLimparFiltro.addEventListener("click", () => {
+      propriedadeFiltradaId = "";
+      elementoFiltroPropriedade.value = "";
+      aplicarFiltroTalhoes();
+    });
 
     function renderizarTabela(talhoes) {
       elementoCorpoTabela.replaceChildren();
