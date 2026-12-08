@@ -505,6 +505,32 @@
       box-shadow: 0 0 0 1px var(--green-bright), 0 0 8px var(--green-bright);
     }
 
+    .filtro-mapa {
+      display:grid; grid-template-columns:minmax(240px,1fr) auto; align-items:end;
+      gap:14px; padding:16px 22px; border-bottom:1px solid var(--border);
+      background:rgba(5,26,17,.24);
+    }
+    .filtro-mapa-campo {display:flex; flex-direction:column; gap:7px; min-width:0}
+    .filtro-mapa-campo label {color:var(--text-secondary); font-size:11px; font-weight:700}
+    .filtro-mapa-campo select {
+      width:100%; min-height:43px; padding:0 12px; border:1px solid var(--border-strong);
+      border-radius:9px; background:#0b2419; color:var(--text); font-size:12px;
+    }
+    .filtro-mapa-acoes {display:flex; gap:9px}
+    .filtro-mapa-acoes button {
+      min-height:43px; min-width:112px; padding:0 15px; border:1px solid rgba(116,190,139,.28);
+      border-radius:9px; background:linear-gradient(135deg,#22c55e,#15803d); color:#fff;
+      font-size:12px; font-weight:800; cursor:pointer; transition:.18s ease;
+    }
+    .filtro-mapa-acoes button:hover:not(:disabled) {filter:brightness(1.08); transform:translateY(-1px)}
+    .filtro-mapa-acoes button:last-child {border-color:var(--border-strong); background:rgba(255,255,255,.04); color:var(--text-secondary)}
+    .filtro-mapa-acoes button:disabled {opacity:.45; cursor:not-allowed}
+    @media (max-width:550px) {
+      .filtro-mapa {grid-template-columns:1fr; padding:14px}
+      .filtro-mapa-acoes {display:grid; grid-template-columns:1fr 1fr}
+      .filtro-mapa-acoes button {min-width:0}
+    }
+
     .mapa-area {
       position: relative;
       flex: 1;
@@ -754,6 +780,17 @@
           </div>
         </div>
 
+        <div class="filtro-mapa">
+          <div class="filtro-mapa-campo">
+            <label for="filtroPropriedadeMapa">Consultar por propriedade</label>
+            <select id="filtroPropriedadeMapa" disabled><option value="">Todas as propriedades</option></select>
+          </div>
+          <div class="filtro-mapa-acoes">
+            <button type="button" id="btnConsultarMapa" disabled>⌕ Consultar</button>
+            <button type="button" id="btnLimparMapa" disabled>Limpar</button>
+          </div>
+        </div>
+
         <div class="mapa-area">
           <div id="loading-mapa" class="loading-mapa" role="status" aria-live="polite">
             <div class="loading-icone" aria-hidden="true"></div>
@@ -780,11 +817,16 @@
     let mapa = null;
     let marcadores = [];
     let empresasVinculadas = [];
+    let propriedadesDisponiveis = [];
+    let todosOsPontosMapa = [];
 
     const elementoLoading = document.getElementById("loading-mapa");
     const textoLoading = document.getElementById("textoLoading");
     const statusMapa = document.getElementById("statusMapa");
     const textoStatusMapa = document.getElementById("textoStatusMapa");
+    const filtroPropriedadeMapa = document.getElementById("filtroPropriedadeMapa");
+    const btnConsultarMapa = document.getElementById("btnConsultarMapa");
+    const btnLimparMapa = document.getElementById("btnLimparMapa");
 
     // Funções de API
     async function api(path, options = {}) {
@@ -902,6 +944,7 @@
         const dataEmp = await resEmp.json();
         empresasVinculadas = dataEmp.companies || [];
         if (!empresasVinculadas.length) throw new Error("Nenhuma empresa vinculada.");
+        await carregarPropriedadesMapa();
         inicializarMapa();
         await carregarAmostrasNoMapa();
 
@@ -910,37 +953,106 @@
       }
     })();
 
+    async function carregarPropriedadesMapa() {
+      const grupos = await Promise.all(empresasVinculadas.map(async empresa => {
+        const response = await api(`/api/companies/${encodeURIComponent(empresa.id)}/properties`);
+        if (!response.ok) throw new Error("Erro ao buscar propriedades de " + empresa.name + ".");
+        const dados = await response.json();
+        return (dados.properties || []).map(prop => ({...prop, company_id:empresa.id, company_name:empresa.name}));
+      }));
+      propriedadesDisponiveis = grupos.flat();
+      filtroPropriedadeMapa.replaceChildren();
+      const todas = document.createElement("option");
+      todas.value = "";
+      todas.textContent = "Todas as propriedades";
+      filtroPropriedadeMapa.appendChild(todas);
+      propriedadesDisponiveis.forEach(prop => {
+        const option = document.createElement("option");
+        option.value = String(prop.id);
+        option.textContent = prop.name + " · " + prop.company_name;
+        filtroPropriedadeMapa.appendChild(option);
+      });
+      filtroPropriedadeMapa.disabled = propriedadesDisponiveis.length === 0;
+      btnConsultarMapa.disabled = propriedadesDisponiveis.length === 0;
+      btnLimparMapa.disabled = true;
+    }
+
     async function carregarAmostrasNoMapa() {
-      mostrarLoading("Buscando pontos de todas as empresas...");
-      atualizarStatus("Consultando amostras"); limparMarcadores();
+      mostrarLoading("Buscando pontos de todas as propriedades...");
+      atualizarStatus("Consultando amostras");
+      limparMarcadores();
       try {
-        const grupos=await Promise.all(empresasVinculadas.map(async empresa=>{
-          const resCamp=await api(`/api/companies/${encodeURIComponent(empresa.id)}/campaigns`);
-          if(!resCamp.ok)throw new Error("Erro ao buscar campanhas de "+empresa.name+".");
-          const dataCamp=await resCamp.json();
-          const pointGroups=await Promise.all((dataCamp.campaigns||[]).map(async camp=>{
-            const response=await api(`/api/companies/${encodeURIComponent(empresa.id)}/campaigns/${encodeURIComponent(camp.id)}/points`);
-            if(!response.ok)throw new Error("Erro ao buscar pontos da campanha "+camp.name+".");
-            const data=await response.json();
-            return (data.points||[]).map(p=>({...p,campaign_name:camp.name,company_name:empresa.name,company_id:empresa.id}));
+        const grupos = await Promise.all(empresasVinculadas.map(async empresa => {
+          const resCamp = await api(`/api/companies/${encodeURIComponent(empresa.id)}/campaigns`);
+          if (!resCamp.ok) throw new Error("Erro ao buscar campanhas de " + empresa.name + ".");
+          const dataCamp = await resCamp.json();
+          const pointGroups = await Promise.all((dataCamp.campaigns || []).map(async camp => {
+            const response = await api(`/api/companies/${encodeURIComponent(empresa.id)}/campaigns/${encodeURIComponent(camp.id)}/points`);
+            if (!response.ok) throw new Error("Erro ao buscar pontos da campanha " + camp.name + ".");
+            const data = await response.json();
+            const propriedade = propriedadesDisponiveis.find(prop =>
+              String(prop.id) === String(camp.property_id) && String(prop.company_id) === String(empresa.id)
+            );
+            return (data.points || []).map(p => ({
+              ...p,
+              campaign_name:camp.name,
+              company_name:empresa.name,
+              company_id:empresa.id,
+              property_id:camp.property_id || (propriedade && propriedade.id) || null,
+              property_name:propriedade ? propriedade.name : (camp.property_name || "Propriedade não identificada")
+            }));
           }));
           return pointGroups.flat();
         }));
-        const todasAmostras=grupos.flat();
-        if(!todasAmostras.length){mostrarLoading("Nenhum ponto de coleta encontrado.");atualizarStatus("Nenhum ponto encontrado");return;}
-        const iconeVerde=criarIconeVerde(),limites=[];let coordenadasInvalidas=0;
-        todasAmostras.forEach(amostra=>{
-          const lat=normalizarCoordenada(amostra.latitude,"latitude"),lng=normalizarCoordenada(amostra.longitude,"longitude");
-          if(lat===null||lng===null){coordenadasInvalidas++;return;}
-          const marker=L.marker([lat,lng],{icon:iconeVerde}).addTo(mapa);
-          marker.bindPopup(`<div><h4>Ponto ${amostra.point_code||"-"}</h4><p><strong>Empresa:</strong> ${amostra.company_name||"-"}</p><p><strong>Campanha:</strong> ${amostra.campaign_name||"-"}</p><p><strong>Coordenadas:</strong> ${lat.toFixed(4)}, ${lng.toFixed(4)}</p><p><strong>Altitude:</strong> ${amostra.altitude_m!==null&&amostra.altitude_m!==undefined?amostra.altitude_m+" m":"Não informada"}</p><p><strong>Obs:</strong> ${amostra.notes||"Sem observações"}</p></div>`);
-          marcadores.push(marker);limites.push([lat,lng]);
-        });
-        if(limites.length){mapa.fitBounds(limites,{padding:[45,45],maxZoom:16});esconderLoading();atualizarStatus(coordenadasInvalidas>0?"Mapa atualizado, alguns pontos sem coordenadas":"Mapa atualizado",true);}
-        else{mostrarLoading("Os pontos foram encontrados, mas nenhum possui coordenadas válidas.");atualizarStatus("Sem coordenadas válidas");}
-        requestAnimationFrame(()=>{if(mapa)mapa.invalidateSize(true);});
-      }catch(erro){mostrarErro("Erro ao carregar amostras: "+erro.message);}
+        todosOsPontosMapa = grupos.flat();
+        renderizarPontosMapa("");
+      } catch (erro) {
+        mostrarErro("Erro ao carregar amostras: " + erro.message);
+      }
     }
+
+    function renderizarPontosMapa(propertyId) {
+      limparMarcadores();
+      const pontos = propertyId
+        ? todosOsPontosMapa.filter(p => String(p.property_id) === String(propertyId))
+        : todosOsPontosMapa;
+      const limites = [];
+      let coordenadasInvalidas = 0;
+
+      pontos.forEach(amostra => {
+        const lat = normalizarCoordenada(amostra.latitude, "latitude");
+        const lng = normalizarCoordenada(amostra.longitude, "longitude");
+        if (lat === null || lng === null) { coordenadasInvalidas++; return; }
+
+        const marker = L.marker([lat,lng], {icon:criarIconeVerde()}).addTo(mapa);
+        marker.bindPopup(`<div><h4>Ponto ${amostra.point_code || "-"}</h4><p><strong>Propriedade:</strong> ${amostra.property_name || "-"}</p><p><strong>Empresa:</strong> ${amostra.company_name || "-"}</p><p><strong>Campanha:</strong> ${amostra.campaign_name || "-"}</p><p><strong>Coordenadas:</strong> ${lat.toFixed(4)}, ${lng.toFixed(4)}</p><p><strong>Altitude:</strong> ${amostra.altitude_m !== null && amostra.altitude_m !== undefined ? amostra.altitude_m + " m" : "Não informada"}</p><p><strong>Obs:</strong> ${amostra.notes || "Sem observações"}</p></div>`);
+        marcadores.push(marker);
+        limites.push([lat,lng]);
+      });
+
+      btnLimparMapa.disabled = !propertyId;
+      const propriedade = propriedadesDisponiveis.find(p => String(p.id) === String(propertyId));
+      if (limites.length) {
+        mapa.fitBounds(limites,{padding:[45,45],maxZoom:16});
+        esconderLoading();
+        atualizarStatus(`${limites.length} ponto(s) · ${propriedade ? propriedade.name : "Todas as propriedades"}`,true);
+      } else {
+        mostrarLoading(propertyId
+          ? "Nenhum ponto com coordenadas válidas foi encontrado para esta propriedade."
+          : "Nenhum ponto de coleta com coordenadas válidas foi encontrado.");
+        atualizarStatus("Nenhum ponto encontrado");
+      }
+      requestAnimationFrame(() => { if (mapa) mapa.invalidateSize(true); });
+    }
+
+    btnConsultarMapa.addEventListener("click", () => {
+      renderizarPontosMapa(filtroPropriedadeMapa.value);
+    });
+
+    btnLimparMapa.addEventListener("click", () => {
+      filtroPropriedadeMapa.value = "";
+      renderizarPontosMapa("");
+    });
 
     // Logout e Menu
     document.getElementById("botaoSair").addEventListener("click", sair);
