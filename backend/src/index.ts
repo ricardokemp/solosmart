@@ -704,7 +704,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     }
 
     const samplesMatch = url.pathname.match(/^\/api\/companies\/([^/]+)\/campaigns\/([^/]+)\/samples$/);
-    if (samplesMatch && request.method === "GET") {
+    if (samplesMatch && (request.method === "GET" || request.method === "POST")) {
       const [, companyId, campaignId] = samplesMatch;
       const { auth, client } = createAuth(env);
       try {
@@ -715,7 +715,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         if (!profile) return json({ error: "user_profile_not_found" }, 403);
 
         const membership = await client.execute({
-          sql: `SELECT cm.company_id
+          sql: `SELECT cm.role
                 FROM company_memberships cm
                 INNER JOIN companies co ON co.id = cm.company_id
                 WHERE cm.company_id = ?
@@ -725,43 +725,109 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
                 LIMIT 1`,
           args: [companyId, profile.id]
         });
-        if (!membership.rows.length) return json({ error: "company_access_denied" }, 403);
+        const member = membership.rows[0];
+        if (!member) return json({ error: "company_access_denied" }, 403);
 
-        const result = await client.execute({
-          sql: `SELECT
-                  ss.id,
-                  ss.company_id,
-                  ss.sampling_point_id,
-                  ss.sample_code,
-                  ss.collected_at,
-                  ss.depth_from_cm,
-                  ss.depth_to_cm,
-                  ss.sample_kind,
-                  ss.laboratory_name,
-                  ss.laboratory_reference,
-                  ss.status,
-                  ss.notes,
-                  ss.created_at,
-                  sp.point_code,
-                  c.id AS campaign_id,
-                  c.name AS campaign_name
-                FROM soil_samples ss
-                INNER JOIN sampling_points sp
-                  ON sp.id = ss.sampling_point_id
-                 AND sp.company_id = ss.company_id
-                INNER JOIN sampling_campaigns c
-                  ON c.id = sp.campaign_id
-                 AND c.company_id = ss.company_id
-                WHERE ss.company_id = ?
-                  AND c.id = ?
-                ORDER BY ss.created_at DESC, ss.sample_code COLLATE NOCASE`,
-          args: [companyId, campaignId]
+        const campaign = await client.execute({
+          sql: "SELECT id, property_id FROM sampling_campaigns WHERE id = ? AND company_id = ? LIMIT 1",
+          args: [campaignId, companyId]
         });
+        if (!campaign.rows.length) return json({ error: "campaign_not_found" }, 404);
 
-        return json({ samples: result.rows });
+        if (request.method === "GET") {
+          const result = await client.execute({
+            sql: `SELECT
+                    ss.id, ss.company_id, ss.sampling_point_id, ss.sample_code,
+                    ss.collected_at, ss.depth_from_cm, ss.depth_to_cm, ss.sample_kind,
+                    ss.laboratory_name, ss.laboratory_reference, ss.status, ss.notes,
+                    ss.created_at, sp.point_code, sp.latitude, sp.longitude, sp.altitude_m,
+                    sp.field_id, f.name AS field_name, c.id AS campaign_id,
+                    c.name AS campaign_name, c.property_id, p.name AS property_name
+                  FROM soil_samples ss
+                  INNER JOIN sampling_points sp
+                    ON sp.id = ss.sampling_point_id AND sp.company_id = ss.company_id
+                  INNER JOIN sampling_campaigns c
+                    ON c.id = sp.campaign_id AND c.company_id = ss.company_id
+                  LEFT JOIN fields f
+                    ON f.id = sp.field_id AND f.company_id = sp.company_id
+                  INNER JOIN properties p
+                    ON p.id = c.property_id AND p.company_id = c.company_id
+                  WHERE ss.company_id = ? AND c.id = ?
+                  ORDER BY ss.created_at DESC, ss.sample_code COLLATE NOCASE`,
+            args: [companyId, campaignId]
+          });
+          return json({ samples: result.rows });
+        }
+
+        if (!["owner", "admin", "agronomist", "field_operator"].includes(String(member.role))) {
+          return json({ error: "insufficient_permissions" }, 403);
+        }
+
+        let body: any;
+        try { body = await request.json(); }
+        catch { return json({ error: "invalid_json" }, 400); }
+
+        const pointCode = typeof body?.point_code === "string" ? body.point_code.trim().slice(0, 60) : "";
+        const sampleCode = typeof body?.sample_code === "string" && body.sample_code.trim()
+          ? body.sample_code.trim().slice(0, 80)
+          : "A-" + Date.now().toString(36).toUpperCase();
+        const lat = body?.latitude;
+        const lon = body?.longitude;
+        const fieldId = typeof body?.field_id === "string" && body.field_id.trim() ? body.field_id.trim() : null;
+        const collectedAt = typeof body?.collected_at === "string" && body.collected_at.trim()
+          ? body.collected_at.trim()
+          : null;
+        const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, 1000) : null;
+
+        if (!pointCode || typeof lat !== "number" || !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+            typeof lon !== "number" || !Number.isFinite(lon) || lon < -180 || lon > 180) {
+          return json({ error: "invalid_sample_location" }, 400);
+        }
+
+        if (fieldId) {
+          const field = await client.execute({
+            sql: `SELECT id FROM fields
+                  WHERE id = ? AND company_id = ? AND property_id = ? AND status = 'active'
+                  LIMIT 1`,
+            args: [fieldId, companyId, campaign.rows[0].property_id]
+          });
+          if (!field.rows.length) return json({ error: "field_not_found_for_campaign" }, 400);
+        }
+
+        const pointId = crypto.randomUUID();
+        const sampleId = crypto.randomUUID();
+        const tx = await client.transaction("write");
+        try {
+          await tx.execute({
+            sql: `INSERT INTO sampling_points
+                  (id, company_id, campaign_id, field_id, point_code, latitude, longitude, notes)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            args: [pointId, companyId, campaignId, fieldId, pointCode, Number(lat.toFixed(4)), Number(lon.toFixed(4)), notes]
+          });
+          await tx.execute({
+            sql: `INSERT INTO soil_samples
+                  (id, company_id, sampling_point_id, sample_code, collected_at,
+                   depth_from_cm, depth_to_cm, sample_kind, status, notes)
+                  VALUES (?, ?, ?, ?, ?, 0, 20, 'soil', 'collected', ?)`,
+            args: [sampleId, companyId, pointId, sampleCode, collectedAt, notes]
+          });
+          await tx.commit();
+        } catch (error) {
+          await tx.rollback();
+          throw error;
+        }
+
+        return json({
+          sample: {
+            id: sampleId, company_id: companyId, sampling_point_id: pointId,
+            sample_code: sampleCode, point_code: pointCode, collected_at: collectedAt,
+            latitude: Number(lat.toFixed(4)), longitude: Number(lon.toFixed(4)),
+            depth_from_cm: 0, depth_to_cm: 20, field_id: fieldId, notes
+          }
+        }, 201);
       } catch (error) {
-        console.error("samples_list_error:", error);
-        return json({ error: "samples_list_failed" }, 500);
+        console.error("soil_sample_operation_error:", error);
+        return json({ error: "soil_sample_operation_failed" }, 500);
       } finally {
         client.close();
       }
