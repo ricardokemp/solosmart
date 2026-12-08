@@ -933,7 +933,7 @@
           const lat=normalizarCoordenada(amostra.latitude,"latitude"),lng=normalizarCoordenada(amostra.longitude,"longitude");
           if(lat===null||lng===null){coordenadasInvalidas++;return;}
           const marker=L.marker([lat,lng],{icon:iconeVerde}).addTo(mapa);
-          marker.bindPopup(`<div><h4>Ponto ${amostra.point_code||"-"}</h4><p><strong>Empresa:</strong> ${amostra.company_name||"-"}</p><p><strong>Campanha:</strong> ${amostra.campaign_name||"-"}</p><p><strong>Latitude:</strong> ${lat}</p><p><strong>Longitude:</strong> ${lng}</p><p><strong>Altitude:</strong> ${amostra.altitude_m?amostra.altitude_m+" m":"Não informada"}</p><p><strong>Obs:</strong> ${amostra.notes||"Sem observações"}</p></div>`);
+          marker.bindPopup(`<div><h4>Ponto ${amostra.point_code||"-"}</h4><p><strong>Empresa:</strong> ${amostra.company_name||"-"}</p><p><strong>Campanha:</strong> ${amostra.campaign_name||"-"}</p><p><strong>Coordenadas:</strong> ${lat.toFixed(4)}, ${lng.toFixed(4)}</p><p><strong>Altitude:</strong> ${amostra.altitude_m!==null&&amostra.altitude_m!==undefined?amostra.altitude_m+" m":"Não informada"}</p><p><strong>Obs:</strong> ${amostra.notes||"Sem observações"}</p></div>`);
           marcadores.push(marker);limites.push([lat,lng]);
         });
         if(limites.length){mapa.fitBounds(limites,{padding:[45,45],maxZoom:16});esconderLoading();atualizarStatus(coordenadasInvalidas>0?"Mapa atualizado, alguns pontos sem coordenadas":"Mapa atualizado",true);}
