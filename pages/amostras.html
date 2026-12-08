@@ -627,6 +627,71 @@
       transform: none;
     }
 
+    .filtro-amostras {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+      margin: 0 0 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: rgba(5,26,17,.28);
+    }
+
+    .filtro-amostras .campo select {
+      width: 100%;
+      min-width: 0;
+      height: 45px;
+      padding: 0 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      outline: none;
+      background: rgba(5,26,17,.42);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .filtro-amostras .campo select:focus {
+      border-color: var(--green-bright);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.15);
+    }
+
+    .filtro-acoes-amostras {
+      display: flex;
+      gap: 9px;
+    }
+
+    .filtro-acoes-amostras .btn {
+      width: auto;
+      min-width: 125px;
+    }
+
+    .btn-secundario {
+      min-height: 45px;
+      padding: 0 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: rgba(255,255,255,.04);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .btn-secundario:hover:not(:disabled) {
+      background: rgba(34,197,94,.09);
+      color: #d9f8df;
+      border-color: rgba(116,190,139,.4);
+    }
+
+    .btn-secundario:disabled,
+    .filtro-acoes-amostras .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
     /* LISTAGEM */
     .lista-cabecalho {
       display: flex;
@@ -862,6 +927,9 @@
       .form-grid .campo:last-child { grid-column: auto; }
       .form-grid .btn { width: 100%; }
       .lista-cabecalho { align-items: flex-start; flex-direction: column; }
+      .filtro-amostras { grid-template-columns: 1fr; }
+      .filtro-acoes-amostras { display: grid; grid-template-columns: 1fr 1fr; }
+      .filtro-acoes-amostras .btn { width: 100%; min-width: 0; }
       .etiqueta-formulario { display: none; }
     }
 
@@ -1037,6 +1105,19 @@
           <span class="lista-contagem" id="contadorAmostras">Carregando...</span>
         </div>
 
+        <div class="filtro-amostras">
+          <div class="campo">
+            <label for="filtroPropriedade">Filtrar amostras por propriedade</label>
+            <select id="filtroPropriedade" disabled>
+              <option value="">Todas as propriedades</option>
+            </select>
+          </div>
+          <div class="filtro-acoes-amostras">
+            <button type="button" id="btnConsultarAmostras" class="btn" disabled>⌕ Consultar</button>
+            <button type="button" id="btnLimparFiltroAmostras" class="btn-secundario" disabled>Limpar</button>
+          </div>
+        </div>
+
         <div id="loadingTabela" class="loading">
           <span class="spinner"></span> Carregando amostras...
         </div>
@@ -1084,6 +1165,8 @@
     let listaTalhoes = [];
     let listaCampanhas = [];
     let cadastroEmAndamento = false;
+    let todasAsAmostras = [];
+    let propriedadeFiltradaId = "";
 
     // Funções de API
     async function api(path, options = {}) {
@@ -1122,6 +1205,9 @@
     const elementoErroTabela = document.getElementById("erroTabela");
     const contadorAmostras = document.getElementById("contadorAmostras");
     const corpoTabela = document.getElementById("corpoTabela");
+    const filtroPropriedade = document.getElementById("filtroPropriedade");
+    const botaoConsultarAmostras = document.getElementById("btnConsultarAmostras");
+    const botaoLimparFiltroAmostras = document.getElementById("btnLimparFiltroAmostras");
 
     let timerMensagem = null;
 
@@ -1224,6 +1310,11 @@
       listaPropriedades=grupos.flatMap(g=>g.propriedades);listaCampanhas=grupos.flatMap(g=>g.campanhas);listaTalhoes=grupos.flatMap(g=>g.talhoes);
       selectPropriedade.replaceChildren(criarOpcao("Selecione a propriedade"));
       listaPropriedades.forEach(p=>selectPropriedade.appendChild(criarOpcao(p.name+" · "+p.company_name,p.id)));
+      filtroPropriedade.replaceChildren(criarOpcao("Todas as propriedades"));
+      listaPropriedades.forEach(p=>filtroPropriedade.appendChild(criarOpcao(p.name+" · "+p.company_name,p.id)));
+      filtroPropriedade.disabled=listaPropriedades.length===0;
+      botaoConsultarAmostras.disabled=listaPropriedades.length===0;
+      botaoLimparFiltroAmostras.disabled=true;
       selectPropriedade.disabled=listaPropriedades.length===0;atualizarEstadoFormulario();
       if(!listaPropriedades.length)mostrarMensagem("Cadastre uma propriedade antes de registrar uma amostra.","info");
     }
@@ -1283,8 +1374,8 @@
             property_id: campanha.property_id
           }));
         }));
-        const pontos = respostas.flat();
-        renderizarTabela(pontos);
+        todasAsAmostras = respostas.flat();
+        aplicarFiltroAmostras();
       } catch (erro) {
         elementoErroTabela.textContent = erro.message || "Não foi possível carregar os pontos de coleta.";
         elementoErroTabela.style.display = "block";
@@ -1294,6 +1385,34 @@
         loadingTabela.style.display = "none";
       }
     }
+
+    // FILTRO DE AMOSTRAS POR PROPRIEDADE
+    function aplicarFiltroAmostras() {
+      const selecionada = propriedadeFiltradaId;
+      const resultado = selecionada
+        ? todasAsAmostras.filter(amostra => normalizarId(amostra.property_id) === normalizarId(selecionada))
+        : todasAsAmostras;
+
+      renderizarTabela(resultado);
+
+      const filtrando = Boolean(selecionada);
+      botaoLimparFiltroAmostras.disabled = !filtrando;
+      const propriedade = listaPropriedades.find(p => normalizarId(p.id) === normalizarId(selecionada));
+      contadorAmostras.title = propriedade
+        ? "Propriedade: " + propriedade.name
+        : "Todas as propriedades";
+    }
+
+    botaoConsultarAmostras.addEventListener("click", () => {
+      propriedadeFiltradaId = filtroPropriedade.value;
+      aplicarFiltroAmostras();
+    });
+
+    botaoLimparFiltroAmostras.addEventListener("click", () => {
+      propriedadeFiltradaId = "";
+      filtroPropriedade.value = "";
+      aplicarFiltroAmostras();
+    });
 
     // RENDERIZAR TABELA
     function renderizarTabela(amostras) {
