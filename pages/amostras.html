@@ -1078,7 +1078,7 @@
   <!-- AUTENTICAÇÃO E LÓGICA DA PÁGINA (INTEGRADO) -->
   <script>
     const API_URL = "https://solosmart-api.kemp-ricardo.workers.dev";
-    let empresaAtualId = null;
+    let empresasVinculadas = [];
     let listaPropriedades = [];
     let listaTalhoes = [];
     let listaCampanhas = [];
@@ -1184,15 +1184,10 @@
         document.getElementById("avatarTopo").textContent = nome.charAt(0).toUpperCase();
 
         const resEmp = await api("/api/companies");
-        if (resEmp.ok) {
-          const dataEmp = await resEmp.json();
-          if (dataEmp.companies && dataEmp.companies.length > 0) {
-            empresaAtualId = dataEmp.companies[0].id;
-          }
-        }
-
-        if (!empresaAtualId) throw new Error("Nenhuma empresa vinculada.");
-
+        if (!resEmp.ok) throw new Error("Não foi possível consultar as empresas vinculadas.");
+        const dataEmp = await resEmp.json();
+        empresasVinculadas = dataEmp.companies || [];
+        if (!empresasVinculadas.length) throw new Error("Nenhuma empresa vinculada.");
         await carregarBases();
         await carregarAmostras();
 
@@ -1206,56 +1201,30 @@
 
     // CARREGAR BASES (PROPRIEDADES, TALHÕES E CAMPANHAS)
     async function carregarBases() {
-      selectPropriedade.disabled = true;
-      selectCampanha.disabled = true;
-      selectTalhao.disabled = true;
-      botaoSalvar.disabled = true;
-
-      selectPropriedade.replaceChildren(criarOpcao("Carregando..."));
-      selectCampanha.replaceChildren(criarOpcao("Aguardando..."));
-      selectTalhao.replaceChildren(criarOpcao("Aguardando..."));
-
-      try {
-        const resProp = await api(`/api/companies/${empresaAtualId}/properties`);
-        if (!resProp.ok) throw new Error("Erro ao buscar propriedades.");
-        const dataProp = await resProp.json();
-        listaPropriedades = dataProp.properties || [];
-
-        // Buscar campanhas
-        const resCamp = await api(`/api/companies/${empresaAtualId}/campaigns`);
-        if (resCamp.ok) {
-          const dataCamp = await resCamp.json();
-          listaCampanhas = dataCamp.campaigns || [];
-        }
-
-        // Buscar talhões de cada propriedade
-        listaTalhoes = [];
-        for (const prop of listaPropriedades) {
-           const resField = await api(`/api/companies/${empresaAtualId}/properties/${prop.id}/fields`);
-           if (resField.ok) {
-               const dataField = await resField.json();
-               if (dataField.fields) {
-                   const fieldsComProp = dataField.fields.map(f => ({ ...f, property_id: prop.id }));
-                   listaTalhoes = listaTalhoes.concat(fieldsComProp);
-               }
-           }
-        }
-
-        selectPropriedade.replaceChildren(criarOpcao("Selecione a propriedade"));
-        listaPropriedades.forEach(p => {
-          selectPropriedade.appendChild(criarOpcao(p.name || "Propriedade sem nome", p.id));
-        });
-
-        selectPropriedade.disabled = listaPropriedades.length === 0;
-        atualizarEstadoFormulario();
-
-        if (listaPropriedades.length === 0) {
-          mostrarMensagem("Cadastre uma propriedade antes de registrar uma amostra.", "info");
-        }
-
-      } catch (erro) {
-        mostrarMensagem(erro.message || "Erro ao carregar dados.", "erro");
-      }
+      selectPropriedade.disabled = true; selectCampanha.disabled = true; selectTalhao.disabled = true; botaoSalvar.disabled = true;
+      selectPropriedade.replaceChildren(criarOpcao("Carregando...")); selectCampanha.replaceChildren(criarOpcao("Aguardando...")); selectTalhao.replaceChildren(criarOpcao("Aguardando..."));
+      const grupos = await Promise.all(empresasVinculadas.map(async empresa => {
+        const [resProp,resCamp]=await Promise.all([
+          api(`/api/companies/${encodeURIComponent(empresa.id)}/properties`),
+          api(`/api/companies/${encodeURIComponent(empresa.id)}/campaigns`)
+        ]);
+        if(!resProp.ok||!resCamp.ok) throw new Error("Erro ao carregar dados de "+empresa.name+".");
+        const [dataProp,dataCamp]=await Promise.all([resProp.json(),resCamp.json()]);
+        const propriedades=(dataProp.properties||[]).map(p=>({...p,company_id:empresa.id,company_name:empresa.name}));
+        const campanhas=(dataCamp.campaigns||[]).map(c=>({...c,company_id:empresa.id,company_name:empresa.name}));
+        const fields=await Promise.all(propriedades.map(async prop=>{
+          const response=await api(`/api/companies/${encodeURIComponent(empresa.id)}/properties/${encodeURIComponent(prop.id)}/fields`);
+          if(!response.ok)throw new Error("Erro ao buscar talhões de "+prop.name+".");
+          const data=await response.json();
+          return (data.fields||[]).map(f=>({...f,property_id:prop.id,company_id:empresa.id,company_name:empresa.name}));
+        }));
+        return {propriedades,campanhas,talhoes:fields.flat()};
+      }));
+      listaPropriedades=grupos.flatMap(g=>g.propriedades);listaCampanhas=grupos.flatMap(g=>g.campanhas);listaTalhoes=grupos.flatMap(g=>g.talhoes);
+      selectPropriedade.replaceChildren(criarOpcao("Selecione a propriedade"));
+      listaPropriedades.forEach(p=>selectPropriedade.appendChild(criarOpcao(p.name+" · "+p.company_name,p.id)));
+      selectPropriedade.disabled=listaPropriedades.length===0;atualizarEstadoFormulario();
+      if(!listaPropriedades.length)mostrarMensagem("Cadastre uma propriedade antes de registrar uma amostra.","info");
     }
 
     // ATUALIZAR SELECTS DEPENDENTES
@@ -1301,13 +1270,16 @@
 
       try {
         const respostas = await Promise.all(listaCampanhas.map(async campanha => {
-          const response = await api(`/api/companies/${empresaAtualId}/campaigns/${campanha.id}/points`);
+          const response = await api(`/api/companies/${encodeURIComponent(campanha.company_id)}/campaigns/${encodeURIComponent(campanha.id)}/points`);
           if (!response.ok) throw new Error(`Erro ao buscar pontos da campanha "${campanha.name}".`);
           const data = await response.json();
           return (data.points || []).map(ponto => ({
             ...ponto,
             campaign_id: campanha.id,
-            campaign_name: campanha.name
+            campaign_name: campanha.name,
+            company_id: campanha.company_id,
+            company_name: campanha.company_name,
+            property_id: campanha.property_id
           }));
         }));
         const pontos = respostas.flat();
@@ -1341,7 +1313,7 @@
 
       ativas.forEach(a => {
         const talhao = listaTalhoes.find(t => normalizarId(t.id) === normalizarId(a.field_id));
-        const nomeTalhao = talhao ? talhao.name : "-";
+        const nomeTalhao = talhao ? talhao.name + " · " + (talhao.company_name || "") : "-";
         
         const linha = document.createElement("tr");
         linha.innerHTML = `
@@ -1386,7 +1358,9 @@
           notes: document.getElementById("observacoes").value.trim() || null
         };
 
-        const response = await api(`/api/companies/${empresaAtualId}/campaigns/${campanhaId}/points`, {
+        const campanhaSelecionada = listaCampanhas.find(c => normalizarId(c.id) === normalizarId(campanhaId));
+        if (!campanhaSelecionada) throw new Error("A campanha selecionada não foi encontrada.");
+        const response = await api(`/api/companies/${encodeURIComponent(campanhaSelecionada.company_id)}/campaigns/${encodeURIComponent(campanhaId)}/points`, {
           method: "POST",
           body: JSON.stringify(payload)
         });
@@ -1403,8 +1377,7 @@
         selectCampanha.disabled = true;
         selectTalhao.disabled = true;
         
-        // Como a rota de listagem global não existe, recarregamos a página ou apenas limpamos
-        // await carregarAmostras(); 
+        await carregarAmostras(); 
 
       } catch (erro) {
         mostrarMensagem(erro.message || "Não foi possível cadastrar a amostra.", "erro");
