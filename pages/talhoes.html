@@ -1032,7 +1032,7 @@
   <!-- AUTENTICAÇÃO E LÓGICA DA PÁGINA (INTEGRADO) -->
   <script>
     const API_URL = "https://solosmart-api.kemp-ricardo.workers.dev";
-    let empresaAtualId = null;
+    let empresasVinculadas = [];
     let listaPropriedades = [];
     let cadastroEmAndamento = false;
 
@@ -1109,17 +1109,10 @@
         document.getElementById("avatarTopo").textContent = nome.charAt(0).toUpperCase();
 
         const resEmp = await api("/api/companies");
-        if (resEmp.ok) {
-          const dataEmp = await resEmp.json();
-          if (dataEmp.companies && dataEmp.companies.length > 0) {
-            empresaAtualId = dataEmp.companies[0].id;
-          }
-        }
-
-        if (!empresaAtualId) {
-          throw new Error("Nenhuma empresa vinculada ao seu perfil.");
-        }
-
+        if (!resEmp.ok) throw new Error("Não foi possível consultar as empresas vinculadas.");
+        const dataEmp = await resEmp.json();
+        empresasVinculadas = dataEmp.companies || [];
+        if (!empresasVinculadas.length) throw new Error("Nenhuma empresa vinculada ao seu perfil.");
         await carregarSelectPropriedades();
         await carregarTalhoes();
 
@@ -1140,74 +1133,38 @@
       elementoSelectPropriedade.innerHTML = '<option value="">Carregando...</option>';
       listaPropriedades = [];
       atualizarEstadoBotao();
-
-      try {
-        if (!empresaAtualId) throw new Error("Empresa não encontrada.");
-        
-        const response = await api(`/api/companies/${empresaAtualId}/properties`);
-        if (!response.ok) throw new Error("Erro ao buscar propriedades.");
-        
+      const grupos = await Promise.all(empresasVinculadas.map(async empresa => {
+        const response = await api(`/api/companies/${encodeURIComponent(empresa.id)}/properties`);
+        if (!response.ok) throw new Error("Erro ao buscar propriedades de " + empresa.name + ".");
         const dados = await response.json();
-        listaPropriedades = dados.properties || [];
-
-        elementoSelectPropriedade.innerHTML = '<option value="">Selecione uma propriedade</option>';
-
-        listaPropriedades.forEach(prop => {
-          const opcao = document.createElement("option");
-          opcao.value = String(prop.id);
-          opcao.textContent = prop.name || "Propriedade sem nome";
-          elementoSelectPropriedade.appendChild(opcao);
-        });
-
-        elementoSelectPropriedade.disabled = listaPropriedades.length === 0;
-        atualizarEstadoBotao();
-
-        if (listaPropriedades.length === 0) {
-          elementoSelectPropriedade.innerHTML = '<option value="">Cadastre uma propriedade primeiro</option>';
-          mostrarMensagem("Você precisa cadastrar uma propriedade antes de criar um talhão.", "erro");
-        }
-
-      } catch (erro) {
-        listaPropriedades = [];
-        elementoSelectPropriedade.innerHTML = '<option value="">Erro ao carregar</option>';
-        atualizarEstadoBotao();
-        mostrarMensagem(erro.message || "Erro ao carregar propriedades.", "erro");
-      }
+        return (dados.properties || []).map(prop => ({...prop, company_id: empresa.id, company_name: empresa.name}));
+      }));
+      listaPropriedades = grupos.flat();
+      elementoSelectPropriedade.innerHTML = '<option value="">Selecione uma propriedade</option>';
+      listaPropriedades.forEach(prop => {
+        const opcao = document.createElement("option");
+        opcao.value = String(prop.id);
+        opcao.textContent = prop.name + " · " + prop.company_name;
+        elementoSelectPropriedade.appendChild(opcao);
+      });
+      elementoSelectPropriedade.disabled = listaPropriedades.length === 0;
+      atualizarEstadoBotao();
+      if (!listaPropriedades.length) elementoSelectPropriedade.innerHTML = '<option value="">Cadastre uma propriedade primeiro</option>';
     }
 
-    // LISTAGEM DE TALHÕES
     async function carregarTalhoes() {
       elementoLoading.style.display = "flex";
       elementoErro.style.display = "none";
       elementoVazio.style.display = "none";
       elementoContainerTabela.style.display = "none";
-
       try {
-        if (!empresaAtualId) throw new Error("Empresa não encontrada.");
-
-        // A rota de talhões do Worker (precisa ser implementada no index.ts)
-        // Usaremos /api/companies/:id/fields (que é o equivalente a talhões no seu backend)
-        const response = await api(`/api/companies/${empresaAtualId}/properties`);
-        
-        // Como a rota global de listar todos os talhões ainda não existe, 
-        // vamos buscar os talhões de cada propriedade (simulação).
-        // Recomendação: implementar GET /api/companies/:id/fields no Worker.
-        let todosTalhoes = [];
-        
-        for (const prop of listaPropriedades) {
-           const resFields = await api(`/api/companies/${empresaAtualId}/properties/${prop.id}/fields`);
-           if (resFields.ok) {
-               const dataFields = await resFields.json();
-               if (dataFields.fields) {
-                   // Adiciona o nome da propriedade para exibir na tabela
-                   const fieldsComProp = dataFields.fields.map(f => ({ ...f, property_name: prop.name }));
-                   todosTalhoes = todosTalhoes.concat(fieldsComProp);
-               }
-           }
-        }
-
-        renderizarTabela(todosTalhoes);
-
+        const grupos = await Promise.all(listaPropriedades.map(async prop => {
+          const response = await api(`/api/companies/${encodeURIComponent(prop.company_id)}/properties/${encodeURIComponent(prop.id)}/fields`);
+          if (!response.ok) throw new Error("Erro ao carregar talhões da propriedade " + prop.name + ".");
+          const dados = await response.json();
+          return (dados.fields || []).map(field => ({...field, property_id: prop.id, property_name: prop.name, company_id: prop.company_id, company_name: prop.company_name}));
+        }));
+        renderizarTabela(grupos.flat());
       } catch (erro) {
         elementoErro.textContent = erro.message || "Erro ao carregar talhões.";
         elementoErro.style.display = "block";
@@ -1234,7 +1191,7 @@
 
       ativos.forEach(talhao => {
         const nome = escaparHTML(talhao.name || "-");
-        const propriedadeTexto = escaparHTML(talhao.property_name || "-");
+        const propriedadeTexto = escaparHTML((talhao.property_name || "-") + " · " + (talhao.company_name || ""));
         const area = escaparHTML(talhao.area_ha ?? "0");
         const cultura = escaparHTML(talhao.notes || "-"); // Usando notes como "cultura" para simplificar
         const status = talhao.status || "active";
@@ -1290,14 +1247,10 @@
       botao.textContent = "Salvando...";
 
       try {
-        const payload = {
-          name: nome,
-          area_ha: Number(area),
-          notes: cultura || null
-        };
-
-        // A rota correta é POST /api/companies/:id/properties/:propertyId/fields
-        const response = await api(`/api/companies/${empresaAtualId}/properties/${propriedadeId}/fields`, {
+        const propriedadeSelecionada = listaPropriedades.find(p => String(p.id) === String(propriedadeId));
+        if (!propriedadeSelecionada) throw new Error("A propriedade selecionada não foi encontrada.");
+        const payload = { name: nome, area_ha: Number(area), notes: cultura || null };
+        const response = await api(`/api/companies/${encodeURIComponent(propriedadeSelecionada.company_id)}/properties/${encodeURIComponent(propriedadeId)}/fields`, {
           method: "POST",
           body: JSON.stringify(payload)
         });
