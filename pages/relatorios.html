@@ -947,7 +947,7 @@
 "use strict";
 const API_URL="https://solosmart-api.kemp-ricardo.workers.dev";
 const $=id=>document.getElementById(id);
-const db={company:null,properties:[],campaigns:[],fields:[],points:[],samples:[],analyses:[],rows:[],type:""};
+const db={companies:[],properties:[],campaigns:[],fields:[],points:[],samples:[],analyses:[],rows:[],type:""};
 const labels={solo:"Amostras e análises de solo",propriedades:"Propriedades rurais",talhoes:"Talhões",campanhas:"Campanhas",indicadores:"Indicadores gerais"};
 async function api(path,options={}){const r=await fetch(API_URL+path,{...options,credentials:"include",headers:{...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||({401:"Sessão expirada. Entre novamente.",403:"Acesso negado para esta empresa.",404:"Rota não encontrada na API."}[r.status]||"Erro HTTP "+r.status));return d;}
 function message(t,type="erro"){$("mensagem").textContent=t;$("mensagem").className="mensagem "+type;}
@@ -957,28 +957,30 @@ function date(v){if(!v)return null;const d=new Date(v);return Number.isNaN(d.get
 function fmtDate(v){const d=date(v);return d?d.toLocaleDateString("pt-BR"):"Não informado";}
 function propName(id){return db.properties.find(p=>p.id===id)?.name||"Não vinculada";}
 async function loadData(){
- const base="/api/companies/"+encodeURIComponent(db.company);
- const [pr,ca,an]=await Promise.all([
-  api(base+"/properties"),
-  api(base+"/campaigns"),
-  api(base+"/soil-analyses").catch(e=>({analyses:[],warning:e.message}))
- ]);
- db.properties=pr.properties||[];db.campaigns=ca.campaigns||[];db.analyses=an.analyses||[];
+ const groups=await Promise.all(db.companies.map(async company=>{
+  const base="/api/companies/"+encodeURIComponent(company.id);
+  const [pr,ca,an]=await Promise.all([api(base+"/properties"),api(base+"/campaigns"),api(base+"/soil-analyses").catch(e=>({analyses:[],warning:e.message}))]);
+  const properties=(pr.properties||[]).map(p=>({...p,company_id:company.id,company_name:company.name}));
+  const campaigns=(ca.campaigns||[]).map(c=>({...c,company_id:company.id,company_name:company.name}));
+  const fieldGroups=await Promise.all(properties.map(p=>api(base+"/properties/"+encodeURIComponent(p.id)+"/fields").then(x=>(x.fields||[]).map(f=>({...f,property_id:p.id,property_name:p.name,company_id:company.id,company_name:company.name})))));
+  const detailGroups=await Promise.all(campaigns.map(async c=>{
+   const path=base+"/campaigns/"+encodeURIComponent(c.id);
+   const [p,s]=await Promise.all([api(path+"/points"),api(path+"/samples")]);
+   return {points:(p.points||[]).map(x=>({...x,campaign_id:c.id,campaign_name:c.name,property_id:c.property_id,company_id:company.id,company_name:company.name})),samples:(s.samples||[]).map(x=>({...x,campaign_id:c.id,campaign_name:c.name,property_id:c.property_id,company_id:company.id,company_name:company.name}))};
+  }));
+  return {properties,campaigns,fields:fieldGroups.flat(),points:detailGroups.flatMap(x=>x.points),samples:detailGroups.flatMap(x=>x.samples),analyses:(an.analyses||[]).map(x=>({...x,company_id:company.id,company_name:company.name})),warning:an.warning};
+ }));
+ db.properties=groups.flatMap(x=>x.properties);db.campaigns=groups.flatMap(x=>x.campaigns);db.fields=groups.flatMap(x=>x.fields);db.points=groups.flatMap(x=>x.points);db.samples=groups.flatMap(x=>x.samples);db.analyses=groups.flatMap(x=>x.analyses);
  $("propriedade").innerHTML='<option value="">Todas as propriedades</option>';
- db.properties.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;$("propriedade").appendChild(o);});
- const fieldGroups=await Promise.all(db.properties.map(p=>api(base+"/properties/"+encodeURIComponent(p.id)+"/fields").then(x=>(x.fields||[]).map(f=>({...f,property_id:p.id,property_name:p.name})))));
- db.fields=fieldGroups.flat();
- const groups=await Promise.all(db.campaigns.map(async c=>{const path=base+"/campaigns/"+encodeURIComponent(c.id);const [p,s]=await Promise.all([api(path+"/points"),api(path+"/samples")]);return{points:(p.points||[]).map(x=>({...x,campaign_id:c.id,campaign_name:c.name,property_id:c.property_id})),samples:(s.samples||[]).map(x=>({...x,campaign_id:c.id,campaign_name:c.name,property_id:c.property_id}))};}));
- db.points=groups.flatMap(x=>x.points);db.samples=groups.flatMap(x=>x.samples);
- const warnings=[];if(an.warning)warnings.push("análises laboratoriais");
- if(warnings.length)message("Dados principais carregados. Não foi possível consultar "+warnings.join(" e ")+". "+ "Verifique a API.","erro");
+ db.properties.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name+" · "+p.company_name;$("propriedade").appendChild(o);});
+ if(groups.some(x=>x.warning))message("Dados principais carregados. Não foi possível consultar análises laboratoriais de uma ou mais empresas. Verifique a API.","erro");
 }
 function rowsFor(type){
- if(type==="propriedades")return db.properties.map(x=>({_date:x.created_at,_property:x.id,"Propriedade":x.name,"Área (ha)":x.total_area_ha??"",Município:x.municipality||"",Estado:x.state_code||"",Status:x.status||""}));
- if(type==="talhoes")return db.fields.map(x=>({_date:x.created_at,_property:x.property_id,Talhão:x.name,Código:x.code||"",Propriedade:x.property_name,"Área (ha)":x.area_ha??"",Status:x.status||""}));
- if(type==="campanhas")return db.campaigns.map(x=>({_date:x.planned_date||x.created_at,_property:x.property_id,Campanha:x.name,Tipo:x.campaign_type||"",Propriedade:propName(x.property_id),"Data planejada":fmtDate(x.planned_date),Início:fmtDate(x.started_at),Conclusão:fmtDate(x.completed_at),Status:x.status||""}));
+ if(type==="propriedades")return db.properties.map(x=>({_date:x.created_at,_property:x.id,"Empresa":x.company_name,"Propriedade":x.name,"Área (ha)":x.total_area_ha??"",Município:x.municipality||"",Estado:x.state_code||"",Status:x.status||""}));
+ if(type==="talhoes")return db.fields.map(x=>({_date:x.created_at,_property:x.property_id,Empresa:x.company_name,Talhão:x.name,Código:x.code||"",Propriedade:x.property_name,"Área (ha)":x.area_ha??"",Status:x.status||""}));
+ if(type==="campanhas")return db.campaigns.map(x=>({_date:x.planned_date||x.created_at,_property:x.property_id,Empresa:x.company_name,Campanha:x.name,Tipo:x.campaign_type||"",Propriedade:propName(x.property_id),"Data planejada":fmtDate(x.planned_date),Início:fmtDate(x.started_at),Conclusão:fmtDate(x.completed_at),Status:x.status||""}));
  if(type==="solo"){
-  const out=db.analyses.map(x=>({_date:x.analysed_at||x.collected_at,_property:x.property_id,Amostra:x.sample_code||"",Ponto:x.point_code||"",Campanha:x.campaign_name||"",Propriedade:propName(x.property_id),"Profundidade (cm)":(x.depth_from_cm??"")+" a "+(x.depth_to_cm??""),Laboratório:x.laboratory_name||"",Laudo:x.report_code||"",Parâmetro:x.parameter_name||x.parameter_code||"",Valor:x.value_numeric??x.value_text??"",Unidade:x.unit||"",Referência:x.reference_range||"","Data da análise":fmtDate(x.analysed_at)}));
+  const out=db.analyses.map(x=>({_date:x.analysed_at||x.collected_at,_property:x.property_id,Empresa:x.company_name,Amostra:x.sample_code||"",Ponto:x.point_code||"",Campanha:x.campaign_name||"",Propriedade:propName(x.property_id),"Profundidade (cm)":(x.depth_from_cm??"")+" a "+(x.depth_to_cm??""),Laboratório:x.laboratory_name||"",Laudo:x.report_code||"",Parâmetro:x.parameter_name||x.parameter_code||"",Valor:x.value_numeric??x.value_text??"",Unidade:x.unit||"",Referência:x.reference_range||"","Data da análise":fmtDate(x.analysed_at)}));
   const ids=new Set(db.analyses.map(x=>x.sample_id));db.samples.filter(x=>!ids.has(x.id)).forEach(x=>out.push({_date:x.collected_at||x.created_at,_property:x.property_id,Amostra:x.sample_code||"",Ponto:x.point_code||"",Campanha:x.campaign_name||"",Propriedade:propName(x.property_id),"Profundidade (cm)":(x.depth_from_cm??"")+" a "+(x.depth_to_cm??""),Laboratório:x.laboratory_name||"",Laudo:x.laboratory_reference||"",Parâmetro:"Análise laboratorial não cadastrada",Valor:"",Unidade:"",Referência:"","Data da análise":""}));
   return out;
  }
@@ -991,7 +993,7 @@ function rowsFor(type){
 }
 function periodAllows(v){const mode=$("periodo").value;if(!mode)return true;const d=date(v);if(!d)return mode!=="personalizado";let start,end=new Date();if(mode==="personalizado"){start=new Date($("dataInicial").value+"T00:00:00");end=new Date($("dataFinal").value+"T23:59:59");}else{start=new Date();start.setDate(start.getDate()-Number(mode));}return d>=start&&d<=end;}
 function render(rows,type){
- $("tituloResultado").textContent=labels[type];$("descricaoResultado").textContent="Dados da empresa autenticada, considerando os filtros selecionados.";
+ $("tituloResultado").textContent=labels[type];$("descricaoResultado").textContent="Dados de todas as empresas vinculadas à conta, considerando os filtros selecionados.";
  $("contadorResultado").textContent=rows.length+(rows.length===1?" registro":" registros");
  const cols=[...new Set(rows.flatMap(x=>Object.keys(x).filter(k=>!k.startsWith("_"))))];
  $("resumoResultado").hidden=type!=="indicadores";$("resumoResultado").innerHTML=type==="indicadores"?rows.map(x=>'<div class="resumo-item"><span>'+esc(x.Indicador)+'</span><strong>'+esc(x.Quantidade)+'</strong></div>').join(""):"";
@@ -1013,7 +1015,7 @@ function setup(){
  const side=$("sidebar"),overlay=$("overlay"),toggle=$("menuToggle"),close=()=>{side.classList.remove("aberta");overlay.classList.remove("ativo");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Abrir menu");};
  toggle.addEventListener("click",()=>{const v=side.classList.toggle("aberta");overlay.classList.toggle("ativo",v);toggle.setAttribute("aria-expanded",String(v));toggle.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");});overlay.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});side.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{if(innerWidth<=900)close();}));
 }
-async function start(){setup();$("contadorResultado").textContent="Carregando dados...";$("btnGerar").disabled=true;try{const s=await api("/api/auth/get-session");if(!s.user){location.href="login.html";return;}const name=s.user.name||s.user.email||"Usuário";$("nomeTopo").textContent=name;$("avatarTopo").textContent=name.trim().charAt(0).toUpperCase()||"U";const c=await api("/api/companies");if(!c.companies?.length)throw new Error("Nenhuma empresa ativa vinculada ao usuário.");db.company=c.companies[0].id;await loadData();$("contadorResultado").textContent="Aguardando consulta";$("descricaoResultado").textContent="Dados carregados: "+db.properties.length+" propriedades, "+db.fields.length+" talhões, "+db.campaigns.length+" campanhas, "+db.points.length+" pontos, "+db.samples.length+" amostras, "+db.analyses.length+" resultados laboratoriais.";}catch(e){console.error("Falha ao carregar relatórios:",e);message(e.message||"Não foi possível carregar os dados.");$("contadorResultado").textContent="Falha ao carregar";}finally{$("btnGerar").disabled=false;}}
+async function start(){setup();$("contadorResultado").textContent="Carregando dados...";$("btnGerar").disabled=true;try{const s=await api("/api/auth/get-session");if(!s.user){location.href="login.html";return;}const name=s.user.name||s.user.email||"Usuário";$("nomeTopo").textContent=name;$("avatarTopo").textContent=name.trim().charAt(0).toUpperCase()||"U";const c=await api("/api/companies");if(!c.companies?.length)throw new Error("Nenhuma empresa ativa vinculada ao usuário.");db.companies=c.companies;await loadData();$("contadorResultado").textContent="Aguardando consulta";$("descricaoResultado").textContent="Dados consolidados de "+db.companies.length+" empresas: "+db.properties.length+" propriedades, "+db.fields.length+" talhões, "+db.campaigns.length+" campanhas, "+db.points.length+" pontos, "+db.samples.length+" amostras, "+db.analyses.length+" resultados laboratoriais.";}catch(e){console.error("Falha ao carregar relatórios:",e);message(e.message||"Não foi possível carregar os dados.");$("contadorResultado").textContent="Falha ao carregar";}finally{$("btnGerar").disabled=false;}}
 document.addEventListener("DOMContentLoaded",start);
 </script>
 </body></html>
