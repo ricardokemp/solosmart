@@ -1006,8 +1006,9 @@
           </div>
 
           <div class="campo">
-            <label for="profundidade">Profundidade (cm)</label>
-            <input id="profundidade" type="number" min="0" step="any" placeholder="Ex.: 20">
+            <label>Profundidade da amostra</label>
+            <input type="text" value="0 a 20 cm" readonly>
+            <span class="campo-ajuda">Padrão adotado para todas as coletas.</span>
           </div>
 
           <div class="campo">
@@ -1155,7 +1156,7 @@
     function formatarCoordenada(valor) {
       if (valor === null || valor === undefined || valor === "") return "-";
       const numero = Number(valor);
-      return !Number.isFinite(numero) ? "-" : numero.toFixed(6);
+      return !Number.isFinite(numero) ? "-" : numero.toFixed(4);
     }
 
     function atualizarEstadoFormulario() {
@@ -1270,10 +1271,10 @@
 
       try {
         const respostas = await Promise.all(listaCampanhas.map(async campanha => {
-          const response = await api(`/api/companies/${encodeURIComponent(campanha.company_id)}/campaigns/${encodeURIComponent(campanha.id)}/points`);
+          const response = await api(`/api/companies/${encodeURIComponent(campanha.company_id)}/campaigns/${encodeURIComponent(campanha.id)}/samples`);
           if (!response.ok) throw new Error(`Erro ao buscar pontos da campanha "${campanha.name}".`);
           const data = await response.json();
-          return (data.points || []).map(ponto => ({
+          return (data.samples || []).map(ponto => ({
             ...ponto,
             campaign_id: campanha.id,
             campaign_name: campanha.name,
@@ -1297,7 +1298,7 @@
     // RENDERIZAR TABELA
     function renderizarTabela(amostras) {
       corpoTabela.replaceChildren();
-      const ativas = amostras.filter(a => a && a.status !== "archived");
+      const ativas = amostras.filter(a => a && a.status !== "rejected");
       
       contadorAmostras.textContent = ativas.length + (ativas.length === 1 ? " amostra" : " amostras");
       contadorAmostras.style.display = "inline-flex";
@@ -1317,11 +1318,11 @@
         
         const linha = document.createElement("tr");
         linha.innerHTML = `
-          <td class="amostra-id">${a.point_code || "-"}</td>
-          <td class="nome-talhao">${nomeTalhao}</td>
-          <td>${a.created_at ? new Date(a.created_at).toLocaleDateString("pt-BR") : "-"}</td>
-          <td class="coordenadas">${a.latitude}, ${a.longitude}</td>
-          <td>${a.altitude_m ? a.altitude_m + " m" : "-"}</td>
+          <td class="amostra-id">${a.sample_code || a.point_code || "-"}</td>
+          <td class="nome-talhao">${a.field_name || nomeTalhao}</td>
+          <td>${formatarData(a.collected_at || a.created_at)}</td>
+          <td class="coordenadas">${formatarCoordenada(a.latitude)}, ${formatarCoordenada(a.longitude)}</td>
+          <td>${Number(a.depth_from_cm ?? 0)} a ${Number(a.depth_to_cm ?? 20)} cm</td>
           <td>
             <button class="btn-excluir" type="button" disabled>Excluir</button>
           </td>
@@ -1349,28 +1350,38 @@
       botaoSalvar.textContent = "Salvando...";
 
       try {
+        const latitudeTexto = document.getElementById("latitude").value.trim();
+        const longitudeTexto = document.getElementById("longitude").value.trim();
+        const latitude = latitudeTexto === "" ? NaN : Number(latitudeTexto);
+        const longitude = longitudeTexto === "" ? NaN : Number(longitudeTexto);
+        if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+            !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+          throw new Error("Informe latitude e longitude válidas para a amostra.");
+        }
+
         const payload = {
-          point_code: "P-" + Date.now().toString().slice(-4),
-          latitude: Number(document.getElementById("latitude").value) || null,
-          longitude: Number(document.getElementById("longitude").value) || null,
+          point_code: "P-" + Date.now().toString().slice(-8),
+          sample_code: "A-" + Date.now().toString(36).toUpperCase(),
+          collected_at: document.getElementById("data_coleta").value || null,
+          latitude,
+          longitude,
           field_id: talhaoId,
-          altitude_m: Number(document.getElementById("profundidade").value) || null,
           notes: document.getElementById("observacoes").value.trim() || null
         };
 
         const campanhaSelecionada = listaCampanhas.find(c => normalizarId(c.id) === normalizarId(campanhaId));
         if (!campanhaSelecionada) throw new Error("A campanha selecionada não foi encontrada.");
-        const response = await api(`/api/companies/${encodeURIComponent(campanhaSelecionada.company_id)}/campaigns/${encodeURIComponent(campanhaId)}/points`, {
+        const response = await api(`/api/companies/${encodeURIComponent(campanhaSelecionada.company_id)}/campaigns/${encodeURIComponent(campanhaId)}/samples`, {
           method: "POST",
           body: JSON.stringify(payload)
         });
 
         if (!response.ok) {
           const erroDados = await response.json();
-          throw new Error(erroDados.message || "Erro ao cadastrar amostra.");
+          throw new Error(erroDados.error || erroDados.message || "Erro ao cadastrar amostra.");
         }
 
-        mostrarMensagem("Amostra cadastrada com sucesso!", "sucesso");
+        mostrarMensagem("Amostra cadastrada com profundidade de 0 a 20 cm.", "sucesso");
         this.reset();
         selectCampanha.replaceChildren(criarOpcao("Selecione a campanha"));
         selectTalhao.replaceChildren(criarOpcao("Selecione o talhão"));
