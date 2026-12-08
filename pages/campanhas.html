@@ -1008,7 +1008,7 @@
   <!-- AUTENTICAÇÃO E LÓGICA DA PÁGINA (INTEGRADO) -->
   <script>
     const API_URL = "https://solosmart-api.kemp-ricardo.workers.dev";
-    let empresaAtualId = null;
+    let empresasVinculadas = [];
     let listaPropriedades = [];
     let cadastroEmAndamento = false;
 
@@ -1092,15 +1092,10 @@
         document.getElementById("avatarTopo").textContent = nome.charAt(0).toUpperCase();
 
         const resEmp = await api("/api/companies");
-        if (resEmp.ok) {
-          const dataEmp = await resEmp.json();
-          if (dataEmp.companies && dataEmp.companies.length > 0) {
-            empresaAtualId = dataEmp.companies[0].id;
-          }
-        }
-
-        if (!empresaAtualId) throw new Error("Nenhuma empresa vinculada.");
-
+        if (!resEmp.ok) throw new Error("Não foi possível consultar as empresas vinculadas.");
+        const dataEmp = await resEmp.json();
+        empresasVinculadas = dataEmp.companies || [];
+        if (!empresasVinculadas.length) throw new Error("Nenhuma empresa vinculada.");
         await carregarSelectPropriedades();
         await carregarCampanhas();
 
@@ -1119,58 +1114,38 @@
       elementoSelectPropriedade.innerHTML = '<option value="">Carregando...</option>';
       listaPropriedades = [];
       atualizarEstadoBotao();
-
-      try {
-        if (!empresaAtualId) throw new Error("Empresa não encontrada.");
-        
-        const response = await api(`/api/companies/${empresaAtualId}/properties`);
-        if (!response.ok) throw new Error("Erro ao buscar propriedades.");
-        
+      const grupos = await Promise.all(empresasVinculadas.map(async empresa => {
+        const response = await api(`/api/companies/${encodeURIComponent(empresa.id)}/properties`);
+        if (!response.ok) throw new Error("Erro ao buscar propriedades de " + empresa.name + ".");
         const dados = await response.json();
-        listaPropriedades = dados.properties || [];
-
-        elementoSelectPropriedade.innerHTML = '<option value="">Selecione uma propriedade</option>';
-
-        listaPropriedades.forEach(prop => {
-          const opcao = document.createElement("option");
-          opcao.value = String(prop.id);
-          opcao.textContent = prop.name || "Propriedade sem nome";
-          elementoSelectPropriedade.appendChild(opcao);
-        });
-
-        elementoSelectPropriedade.disabled = listaPropriedades.length === 0;
-        atualizarEstadoBotao();
-
-        if (listaPropriedades.length === 0) {
-          elementoSelectPropriedade.innerHTML = '<option value="">Cadastre uma propriedade primeiro</option>';
-          mostrarMensagem("Você precisa cadastrar uma propriedade antes de criar uma campanha.", "erro");
-        }
-
-      } catch (erro) {
-        listaPropriedades = [];
-        elementoSelectPropriedade.innerHTML = '<option value="">Erro ao carregar</option>';
-        atualizarEstadoBotao();
-        mostrarMensagem(erro.message || "Erro ao carregar propriedades.", "erro");
-      }
+        return (dados.properties || []).map(prop => ({...prop, company_id: empresa.id, company_name: empresa.name}));
+      }));
+      listaPropriedades = grupos.flat();
+      elementoSelectPropriedade.innerHTML = '<option value="">Selecione uma propriedade</option>';
+      listaPropriedades.forEach(prop => {
+        const opcao = document.createElement("option");
+        opcao.value = String(prop.id);
+        opcao.textContent = prop.name + " · " + prop.company_name;
+        elementoSelectPropriedade.appendChild(opcao);
+      });
+      elementoSelectPropriedade.disabled = listaPropriedades.length === 0;
+      atualizarEstadoBotao();
+      if (!listaPropriedades.length) elementoSelectPropriedade.innerHTML = '<option value="">Cadastre uma propriedade primeiro</option>';
     }
 
-    // LISTAGEM DE CAMPANHAS
     async function carregarCampanhas() {
       elementoLoading.style.display = "flex";
       elementoErro.style.display = "none";
       elementoVazio.style.display = "none";
       elementoContainerTabela.style.display = "none";
-
       try {
-        if (!empresaAtualId) throw new Error("Empresa não encontrada.");
-
-        const response = await api(`/api/companies/${empresaAtualId}/campaigns`);
-        
-        if (!response.ok) throw new Error("Erro ao buscar campanhas no servidor.");
-        
-        const dados = await response.json();
-        renderizarTabela(dados.campaigns || []);
-
+        const grupos = await Promise.all(empresasVinculadas.map(async empresa => {
+          const response = await api(`/api/companies/${encodeURIComponent(empresa.id)}/campaigns`);
+          if (!response.ok) throw new Error("Erro ao buscar campanhas de " + empresa.name + ".");
+          const dados = await response.json();
+          return (dados.campaigns || []).map(c => ({...c, company_id: empresa.id, company_name: empresa.name}));
+        }));
+        renderizarTabela(grupos.flat());
       } catch (erro) {
         elementoErro.textContent = erro.message || "Erro ao carregar campanhas.";
         elementoErro.style.display = "block";
@@ -1208,7 +1183,7 @@
         const linha = document.createElement("tr");
         linha.innerHTML = `
           <td><span class="nome-campanha">${nome}</span></td>
-          <td>${escaparHTML(nomeProp)}</td>
+          <td>${escaparHTML(nomeProp + " · " + (camp.company_name || ""))}</td>
           <td>${formatarData(camp.planned_date)}</td>
           <td>-</td>
           <td><span class="badge ${statusClasse}">${statusTexto}</span></td>
@@ -1253,14 +1228,10 @@
       botao.textContent = "Salvando...";
 
       try {
-        const payload = {
-          name: nome,
-          property_id: propriedadeId,
-          planned_date: dataInicio || null,
-          notes: null
-        };
-
-        const response = await api(`/api/companies/${empresaAtualId}/campaigns`, {
+        const propriedadeSelecionada = listaPropriedades.find(p => String(p.id) === String(propriedadeId));
+        if (!propriedadeSelecionada) throw new Error("A propriedade selecionada não foi encontrada.");
+        const payload = { name: nome, property_id: propriedadeId, planned_date: dataInicio || null, notes: null };
+        const response = await api(`/api/companies/${encodeURIComponent(propriedadeSelecionada.company_id)}/campaigns`, {
           method: "POST",
           body: JSON.stringify(payload)
         });
