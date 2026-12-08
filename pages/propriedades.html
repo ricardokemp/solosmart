@@ -528,7 +528,7 @@
     /* FORMULÁRIO */
     .form-grid {
       display: grid;
-      grid-template-columns: 1.3fr .7fr 1.1fr auto;
+      grid-template-columns: 1.15fr .65fr 1fr 1fr auto;
       gap: 16px;
       align-items: end;
     }
@@ -550,7 +550,7 @@
       color: var(--danger);
     }
 
-    .campo input {
+    .campo input, .campo select {
       width: 100%;
       min-width: 0;
       height: 45px;
@@ -563,6 +563,9 @@
       font-size: 13px;
       transition: border-color .18s, box-shadow .18s;
     }
+
+    .campo select { cursor: pointer; }
+    .campo select option { background: #0b2419; color: var(--text); }
 
     .campo input::placeholder {
       color: var(--text-muted);
@@ -935,7 +938,7 @@
         <div>
           <div class="titulo-identificador">Gestão territorial</div>
           <h1>Propriedades Rurais</h1>
-          <p>Cadastre e gerencie as propriedades rurais vinculadas à sua empresa.</p>
+          <p>Consulte e gerencie as propriedades rurais vinculadas a todas as empresas às quais você tem acesso.</p>
         </div>
       </section>
 
@@ -966,6 +969,11 @@
           </div>
 
           <div class="campo">
+            <label for="empresa">Empresa responsável <span class="obrigatorio">*</span></label>
+            <select id="empresa" name="empresa" required><option value="">Carregando empresas...</option></select>
+          </div>
+
+          <div class="campo">
             <label for="cidade">Endereço / Cidade</label>
             <input id="cidade" name="cidade" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: Ribeirão Preto - SP">
           </div>
@@ -985,7 +993,7 @@
             <div class="cartao-icone">🌾</div>
             <div>
               <h2>Minhas Propriedades</h2>
-              <p class="cartao-descricao">Consulte as propriedades cadastradas e gerencie seus registros.</p>
+              <p class="cartao-descricao">Consulte as propriedades cadastradas em todas as empresas vinculadas ao seu usuário.</p>
             </div>
           </div>
           <span class="lista-contagem" id="contadorPropriedades">Carregando...</span>
@@ -1010,10 +1018,11 @@
             <thead>
               <tr>
                 <th>Nome</th>
+                <th>Empresa</th>
                 <th>Área (ha)</th>
                 <th>Endereço</th>
                 <th>Status</th>
-                <th>Ações</th>
+                
               </tr>
             </thead>
             <tbody id="corpoTabela"></tbody>
@@ -1032,7 +1041,7 @@
   <!-- AUTENTICAÇÃO E LÓGICA DA PÁGINA (INTEGRADO) -->
   <script>
     const API_URL = "https://solosmart-api.kemp-ricardo.workers.dev";
-    let empresaAtualId = null;
+    let empresasDisponiveis = [];
 
     // Funções de API
     async function api(path, options = {}) {
@@ -1100,18 +1109,20 @@
         document.getElementById("nomeTopo").textContent = nome;
         document.getElementById("avatarTopo").textContent = nome.charAt(0).toUpperCase();
 
-        // Busca a empresa do usuário
         const resEmp = await api("/api/companies");
-        if (resEmp.ok) {
-          const dataEmp = await resEmp.json();
-          if (dataEmp.companies && dataEmp.companies.length > 0) {
-            empresaAtualId = dataEmp.companies[0].id;
-          }
-        }
+        if (!resEmp.ok) throw new Error("Não foi possível consultar as empresas vinculadas.");
+        const dataEmp = await resEmp.json();
+        empresasDisponiveis = dataEmp.companies || [];
 
-        if (!empresaAtualId) {
-          throw new Error("Nenhuma empresa vinculada ao seu perfil.");
-        }
+        const seletorEmpresa = document.getElementById("empresa");
+        seletorEmpresa.innerHTML = "";
+        if (!empresasDisponiveis.length) throw new Error("Nenhuma empresa vinculada ao seu perfil.");
+        empresasDisponiveis.forEach(empresa => {
+          const option = document.createElement("option");
+          option.value = empresa.id;
+          option.textContent = empresa.name;
+          seletorEmpresa.appendChild(option);
+        });
 
         await carregarPropriedades();
 
@@ -1125,23 +1136,15 @@
 
     // LISTAGEM
     async function carregarPropriedades() {
-      if (!empresaAtualId) return;
-
       elementoLoading.style.display = "flex";
       elementoErro.style.display = "none";
       elementoVazio.style.display = "none";
       elementoContainerTabela.style.display = "none";
-
       try {
-        const response = await api(`/api/companies/${empresaAtualId}/properties`);
-        
-        if (!response.ok) {
-          throw new Error("Erro ao buscar propriedades no servidor.");
-        }
-
+        const response = await api("/api/overview");
+        if (!response.ok) throw new Error("Erro ao buscar propriedades no servidor.");
         const dados = await response.json();
         renderizarTabela(dados.properties || []);
-
       } catch (erro) {
         elementoErro.textContent = erro.message || "Erro ao carregar propriedades.";
         elementoErro.style.display = "block";
@@ -1154,83 +1157,33 @@
     function renderizarTabela(propriedades) {
       elementoCorpoTabela.innerHTML = "";
       const ativas = propriedades.filter(p => p.status !== "archived");
-      
       elementoContador.textContent = ativas.length + (ativas.length === 1 ? " propriedade" : " propriedades");
-
       if (ativas.length === 0) {
         elementoContainerTabela.style.display = "none";
         elementoVazio.style.display = "block";
         return;
       }
-
       elementoVazio.style.display = "none";
       elementoContainerTabela.style.display = "block";
-
       ativas.forEach(prop => {
         const linha = document.createElement("tr");
         const nome = escaparHTML(prop.name || "-");
+        const empresa = escaparHTML(prop.company_name || "-");
         const area = escaparHTML(prop.total_area_ha ?? "0");
-        const endereco = escaparHTML(prop.municipality || "-");
+        const endereco = escaparHTML([prop.municipality, prop.state_code].filter(Boolean).join(" / ") || "-");
         const status = prop.status || "active";
         const statusTexto = escaparHTML(status === "active" ? "Ativa" : status);
         const statusClasse = status === "active" ? "" : "inativa";
-        const id = escaparHTML(prop.id);
-
         linha.innerHTML = `
           <td><span class="nome-propriedade">${nome}</span></td>
+          <td>${empresa}</td>
           <td><span class="valor-area">${area}</span></td>
           <td>${endereco}</td>
           <td><span class="badge ${statusClasse}">${statusTexto}</span></td>
-          <td>
-            <button class="btn-excluir" type="button" data-id="${id}" aria-label="Excluir propriedade ${nome}">
-              Excluir
-            </button>
-          </td>
         `;
         elementoCorpoTabela.appendChild(linha);
       });
     }
-
-    // EXCLUSÃO
-    async function excluirPropriedade(id, botao) {
-      if (!id || !empresaAtualId) {
-        mostrarMensagem("Identificador não encontrado.", "erro");
-        return;
-      }
-
-      if (!confirm("Tem certeza que deseja excluir esta propriedade?")) {
-        return;
-      }
-
-      botao.disabled = true;
-      botao.textContent = "Excluindo...";
-
-      try {
-        // NOTA: A rota de DELETE ainda não foi implementada no Worker
-        const response = await api(`/api/companies/${empresaAtualId}/properties/${id}`, {
-          method: "DELETE"
-        });
-
-        if (!response.ok) {
-          throw new Error("A rota de exclusão ainda não está ativa no servidor.");
-        }
-
-        mostrarMensagem("Propriedade excluída com sucesso!", "sucesso");
-        await carregarPropriedades();
-
-      } catch (erro) {
-        mostrarMensagem(erro.message || "Não foi possível excluir a propriedade.", "erro");
-        botao.disabled = false;
-        botao.textContent = "Excluir";
-      }
-    }
-
-    elementoCorpoTabela.addEventListener("click", evento => {
-      const botao = evento.target.closest(".btn-excluir");
-      if (!botao || botao.disabled) return;
-      const id = botao.getAttribute("data-id");
-      excluirPropriedade(id, botao);
-    });
 
     // CADASTRO
     document.getElementById("formPropriedade").addEventListener("submit", async function(evento) {
@@ -1251,7 +1204,8 @@
       botao.innerHTML = "Salvando...";
 
       try {
-        if (!empresaAtualId) throw new Error("Empresa não identificada.");
+        const empresaId = document.getElementById("empresa").value;
+        if (!empresaId) throw new Error("Selecione a empresa responsável pela propriedade.");
 
         const payload = {
           name: nome,
@@ -1259,7 +1213,7 @@
           municipality: cidade || null
         };
 
-        const response = await api(`/api/companies/${empresaAtualId}/properties`, {
+        const response = await api(`/api/companies/${empresaId}/properties`, {
           method: "POST",
           body: JSON.stringify(payload)
         });
