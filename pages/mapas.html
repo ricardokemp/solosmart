@@ -779,7 +779,7 @@
     const API_URL = "https://solosmart-api.kemp-ricardo.workers.dev";
     let mapa = null;
     let marcadores = [];
-    let empresaAtualId = null;
+    let empresasVinculadas = [];
 
     const elementoLoading = document.getElementById("loading-mapa");
     const textoLoading = document.getElementById("textoLoading");
@@ -898,15 +898,10 @@
         document.getElementById("avatarTopo").textContent = nome.charAt(0).toUpperCase();
 
         const resEmp = await api("/api/companies");
-        if (resEmp.ok) {
-          const dataEmp = await resEmp.json();
-          if (dataEmp.companies && dataEmp.companies.length > 0) {
-            empresaAtualId = dataEmp.companies[0].id;
-          }
-        }
-
-        if (!empresaAtualId) throw new Error("Nenhuma empresa vinculada.");
-
+        if (!resEmp.ok) throw new Error("Não foi possível consultar as empresas vinculadas.");
+        const dataEmp = await resEmp.json();
+        empresasVinculadas = dataEmp.companies || [];
+        if (!empresasVinculadas.length) throw new Error("Nenhuma empresa vinculada.");
         inicializarMapa();
         await carregarAmostrasNoMapa();
 
@@ -916,78 +911,35 @@
     })();
 
     async function carregarAmostrasNoMapa() {
-      mostrarLoading("Buscando amostras...");
-      atualizarStatus("Consultando amostras");
-      limparMarcadores();
-
+      mostrarLoading("Buscando pontos de todas as empresas...");
+      atualizarStatus("Consultando amostras"); limparMarcadores();
       try {
-        const resCamp = await api(`/api/companies/${empresaAtualId}/campaigns`);
-        if (!resCamp.ok) throw new Error("Erro ao buscar campanhas.");
-        const dataCamp = await resCamp.json();
-        const campanhas = dataCamp.campaigns || [];
-
-        let todasAmostras = [];
-
-        for (const camp of campanhas) {
-           const resPoints = await api(`/api/companies/${empresaAtualId}/campaigns/${camp.id}/points`);
-           if (resPoints.ok) {
-               const dataPoints = await resPoints.json();
-               if (dataPoints.points) {
-                   todasAmostras = todasAmostras.concat(dataPoints.points);
-               }
-           }
-        }
-
-        if (todasAmostras.length === 0) {
-          mostrarLoading("Nenhuma amostra ativa encontrada.");
-          atualizarStatus("Nenhuma amostra encontrada");
-          return;
-        }
-
-        const iconeVerde = criarIconeVerde();
-        const limites = [];
-        let coordenadasInvalidas = 0;
-
-        todasAmostras.forEach(amostra => {
-          const lat = normalizarCoordenada(amostra.latitude, "latitude");
-          const lng = normalizarCoordenada(amostra.longitude, "longitude");
-
-          if (lat === null || lng === null) {
-            coordenadasInvalidas++;
-            return;
-          }
-
-          const marker = L.marker([lat, lng], { icon: iconeVerde }).addTo(mapa);
-
-          const popup = `
-            <div>
-              <h4>Amostra ${amostra.point_code || "-"}</h4>
-              <p><strong>Latitude:</strong> ${lat}</p>
-              <p><strong>Longitude:</strong> ${lng}</p>
-              <p><strong>Altitude:</strong> ${amostra.altitude_m ? amostra.altitude_m + ' m' : 'Não informada'}</p>
-              <p><strong>Obs:</strong> ${amostra.notes || 'Sem observações'}</p>
-            </div>
-          `;
-
-          marker.bindPopup(popup);
-          marcadores.push(marker);
-          limites.push([lat, lng]);
+        const grupos=await Promise.all(empresasVinculadas.map(async empresa=>{
+          const resCamp=await api(`/api/companies/${encodeURIComponent(empresa.id)}/campaigns`);
+          if(!resCamp.ok)throw new Error("Erro ao buscar campanhas de "+empresa.name+".");
+          const dataCamp=await resCamp.json();
+          const pointGroups=await Promise.all((dataCamp.campaigns||[]).map(async camp=>{
+            const response=await api(`/api/companies/${encodeURIComponent(empresa.id)}/campaigns/${encodeURIComponent(camp.id)}/points`);
+            if(!response.ok)throw new Error("Erro ao buscar pontos da campanha "+camp.name+".");
+            const data=await response.json();
+            return (data.points||[]).map(p=>({...p,campaign_name:camp.name,company_name:empresa.name,company_id:empresa.id}));
+          }));
+          return pointGroups.flat();
+        }));
+        const todasAmostras=grupos.flat();
+        if(!todasAmostras.length){mostrarLoading("Nenhum ponto de coleta encontrado.");atualizarStatus("Nenhum ponto encontrado");return;}
+        const iconeVerde=criarIconeVerde(),limites=[];let coordenadasInvalidas=0;
+        todasAmostras.forEach(amostra=>{
+          const lat=normalizarCoordenada(amostra.latitude,"latitude"),lng=normalizarCoordenada(amostra.longitude,"longitude");
+          if(lat===null||lng===null){coordenadasInvalidas++;return;}
+          const marker=L.marker([lat,lng],{icon:iconeVerde}).addTo(mapa);
+          marker.bindPopup(`<div><h4>Ponto ${amostra.point_code||"-"}</h4><p><strong>Empresa:</strong> ${amostra.company_name||"-"}</p><p><strong>Campanha:</strong> ${amostra.campaign_name||"-"}</p><p><strong>Latitude:</strong> ${lat}</p><p><strong>Longitude:</strong> ${lng}</p><p><strong>Altitude:</strong> ${amostra.altitude_m?amostra.altitude_m+" m":"Não informada"}</p><p><strong>Obs:</strong> ${amostra.notes||"Sem observações"}</p></div>`);
+          marcadores.push(marker);limites.push([lat,lng]);
         });
-
-        if (limites.length > 0) {
-          mapa.fitBounds(limites, { padding: [45, 45], maxZoom: 16 });
-          esconderLoading();
-          atualizarStatus(coordenadasInvalidas > 0 ? "Mapa atualizado (alguns pontos sem coordenadas)" : "Mapa atualizado", true);
-        } else {
-          mostrarLoading("As amostras foram encontradas, mas nenhuma possui coordenadas válidas.");
-          atualizarStatus("Sem coordenadas válidas");
-        }
-
-        requestAnimationFrame(() => { if (mapa) mapa.invalidateSize(true); });
-
-      } catch (erro) {
-        mostrarErro("Erro ao carregar amostras: " + erro.message);
-      }
+        if(limites.length){mapa.fitBounds(limites,{padding:[45,45],maxZoom:16});esconderLoading();atualizarStatus(coordenadasInvalidas>0?"Mapa atualizado, alguns pontos sem coordenadas":"Mapa atualizado",true);}
+        else{mostrarLoading("Os pontos foram encontrados, mas nenhum possui coordenadas válidas.");atualizarStatus("Sem coordenadas válidas");}
+        requestAnimationFrame(()=>{if(mapa)mapa.invalidateSize(true);});
+      }catch(erro){mostrarErro("Erro ao carregar amostras: "+erro.message);}
     }
 
     // Logout e Menu
